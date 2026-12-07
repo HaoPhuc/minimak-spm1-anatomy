@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 S, O = os.path.join(HERE, 'shots'), os.path.join(HERE, 'img')
 os.makedirs(O, exist_ok=True)
 
-FULL = ['first', 'guide', 'inspect', 'apart', 'sheets', 'showme', 'explode', 'desk', 'greyscale', 'blueprint', 'hologram']
+FULL = ['first', 'run', 'inspect', 'apart', 'sheets', 'showme', 'explode', 'greyscale', 'blueprint', 'hologram']
 PHONE = ['phone', 'phone-inspect', 'phone-more']
 CROPS = {
     'bar': ('apart', 16, 48, 1264, 102),        # the Inspecting tab's tools, without the step's caption
@@ -20,17 +20,11 @@ CROPS = {
     'triad': ('first', 1166, 113, 1264, 211),
     'hero': ('first', 346, 203, 836, 720),      # the cover: the model alone, on the view's ground, as wide as the box
     'select': ('select', 306, 242, 674, 464),    # the selected coils on the assembled machine
-    'selection-tools': ('select', 966, 48, 1266, 220),  # selection chip and the actions in Details
-    'wheel': ('wheel', 16, 275, 540, 700),       # the groups' wheel with the magnets fanned out
+    'selection-tools': ('select', 912, 112, 1266, 262),  # the Part tab's actions and heading
+    'example': ('example', 912, 112, 1266, 336),  # the worked viewport example on Overview
     'joint': ('joint', 16, 112, 954, 765),       # the view only, without the panels
-    'tour': ('tour', 16, 48, 1264, 765),
-    'quiz': ('quiz', 16, 112, 1264, 765),
-    # The control desk's monitor in three states: VIDEO 1, its options and what the tracking reads.
-    'desk-glow': ('desk-glow', 980, 288, 1252, 590),
-    'desk-tf': ('desk', 980, 288, 1252, 590),
-    'desk-pf': ('desk-pf', 980, 288, 1252, 590),
 }
-PHOTO = {'select', 'wheel', 'joint', 'tour', 'quiz'}               # crops with much of the model in them go as JPEG
+PHOTO = {'select', 'joint'}               # crops with much of the model in them go as JPEG
 
 def shot(n):
     return Image.open(os.path.join(S, f'{n}.png')).convert('RGB')

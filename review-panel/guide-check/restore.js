@@ -1,36 +1,18 @@
-// The incoming state: a deep link with its sheet kept and folded, and the table hidden.
-A.applyLink('#part=gaskets&piece=right-back&sheets=ofhc-copper-gasket');
-await sleep(3500);
-document.querySelector('.screen[data-key="pin|gaskets|OFHC copper gasket"] .fold-btn')?.click();
-document.querySelector('#tree .ti[data-part="table"] .eye')?.click();
-await sleep(1200);
-const before = snap();
-log.push('incoming: ' + JSON.stringify({ part: before.part, focus: before.focus, pins: before.pins, folded: before.folded, hidden: before.hidden, hash: before.url.split('#')[1] }));
-$('bGuide').click();
-await sleep(300);
-for (let k = 0; k < 12; k++) { $('gNext').click(); await sleep(90); }
-for (let k = 0; k < 5; k++) { $('gBack').click(); await sleep(70); }
-await until(() => A.guide.ready);
-log.push(`rapid Next x12, Back x5: settled on step ${A.guide.i + 1} (${A.GUIDE_STEPS[A.guide.i].id}), ready=${A.guide.ready}`);
-for (const id of ['inside.themes', 'inside.dims', 'use.settings', 'find.hide', 'orient.panels', 'inside.explode', 'inside.spread', 'evidence.float', 'first.sheet', 'connect.ghost']) { await go(id); await A.gShowStep(); await sleep(900); }
-const during = snap();
-log.push(`during the guide: history ${during.hl === before.hl ? 'unchanged' : 'CHANGED'}, storage ${during.ls === before.ls ? 'unchanged' : 'CHANGED'}, address ${during.url === before.url ? 'unchanged' : 'CHANGED'}`);
-A.guideGo(idx('first.find')); await sleep(120);
-$('gExit').click();
-await sleep(3000);
-const after = snap();
-const d = diff(before, after);
-log.push(d.length ? 'EXIT DIFF: ' + d.join(' ; ') : 'Exit mid-glide: everything as it was');
-log.push(`focus after Exit: ${document.activeElement?.id || document.activeElement?.tagName}`);
-await sleep(3000);
-const d2 = diff(after, snap());
-log.push(d2.length ? 'STALE CHANGES: ' + d2.join(' ; ') : 'no stale callbacks 3 s after Exit');
-$('bGuide').click();
-await until(() => A.guide.ready);
-log.push(`replay: ${[...document.querySelectorAll('#gStep button')].map((b) => b.textContent).join(',') || 'no resume'}`);
-await go(A.GUIDE_STEPS.at(-1).id);
-$('gNext').click();
-await sleep(3000);
-const d3 = diff(before, snap());
-log.push(d3.length ? 'FINISH DIFF: ' + d3.join(' ; ') : 'Finish: everything as it was');
-return log;
+// Follow a documented connection, then return to the piece and its sheet.
+const flange = document.querySelector('#viewportExample a[href*="viewport-flange"]');
+flange.click();
+await until(() => A.iso.focus && A.state.pins.some(p => p.sub === 'Viewport flange'));
+const left = A.iso.focus;
+const mate = id => document.querySelector('#inspBody .joins [data-fk="link:' + id + '"]');
+ok('the example locates the left DN100CF flange and lateral port', left?.userData.label.startsWith('Left viewport') && mate('lateral')?.parentElement.textContent.includes('DN100CF'));
+const sheet = document.querySelector('#sheetList .screen');
+const holes = [...sheet.querySelectorAll('tr')].find(row => row.textContent.includes('8.4 mm'));
+ok('the flange gives a hole size and its S9 source', holes?.querySelector('button.ref')?.textContent === 'S9');
+const leftAddress = location.hash;
+mate('camera').click();
+await until(() => location.hash.includes('part=camera'));
+ok('the camera connection opens its own record', A.iso.part === 'camera' && A.tab() === 'part');
+history.back();
+await until(() => A.iso.focus === left);
+ok('Back restores the left piece, its sheet and record', location.hash.includes('part=viewport') && leftAddress.includes('piece=left') && A.iso.focus === left && A.state.pins.some(p => p.sub === 'Viewport flange') && A.tab() === 'part');
+return finish();

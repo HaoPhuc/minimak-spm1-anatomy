@@ -1,29 +1,19 @@
-// Every step in turn: opened, then Show this step where it has one. One line per step.
-const S = __spm1.GUIDE_STEPS, g = __spm1.guide, out = [];
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const ring = () => !document.getElementById('gRing').hidden;
-document.getElementById('bGuide').click();
-for (let i = 0; i < S.length; i++) {
-  const s = S[i];
-  __spm1.guideGo(i);
-  const t0 = performance.now();
-  while (!g.ready && performance.now() - t0 < 9000) await sleep(50);
-  // guide.ready is set by guideGo; the ring is painted by the next guideTick.
-  // Wait for that frame (and its layout), including on a busy touch renderer.
-  await new Promise(requestAnimationFrame);
-  await new Promise(requestAnimationFrame);
-  const ready = g.ready, before = g.ok, r0 = ring(), reach = document.getElementById('gReach').textContent;
-  let tools = '';
-  if (s.id.startsWith('orient.') && ['orient.pan','orient.axis','orient.zoom','orient.views','orient.home'].includes(s.id)) {
-    const target = s.target?.();
-    if (target instanceof Element && document.getElementById('viewbar').contains(target)) {
-      const b = target.getBoundingClientRect(), g = document.getElementById('gRing').getBoundingClientRect();
-      const hit = document.elementFromPoint((b.left+b.right)/2,(b.top+b.bottom)/2);
-      tools = ' targetClear=' + !!(target.contains(hit) && b.left >= g.left && b.right <= g.right && b.top >= g.top && b.bottom <= g.bottom);
-    }
-  }
-  let after = '-';
-  if (s.act && !/use\.(tour|quiz|desk)/.test(s.id)) { await __spm1.gShowStep(); await sleep(2400); after = g.ok; }
-  out.push(`${i + 1} ${s.id}: ready=${ready} before=${before} after=${after} ring=${r0}${tools}${reach ? ' reach=' + reach : ''}`);
-}
-return out;
+const example = document.querySelector('a[href="#example=viewport"]');
+example.click(); await until(() => document.activeElement.id === 'viewportExample');
+ok('example is reachable by ordinary navigation', document.activeElement.id === 'viewportExample');
+document.querySelector('#viewportExample a[href*="16-bolts"]').click();
+await until(() => A.iso.part === 'viewport' && A.state.pins.length);
+const piece = A.iso.focus, sheet = document.querySelector('#sheetList .screen');
+ok('example opens the left viewport bolt sheet', piece?.userData.label.startsWith('Left viewport') && sheet?.innerText.includes('16 bolts'));
+const row = [...sheet.querySelectorAll('tr')].find(r => r.textContent.includes('Holes they pass'));
+ok('the hole row gives the cited dimension', row.textContent.includes('8.4 mm') && row.querySelector('button').textContent === 'S9');
+ok('thread is a reference and length is derived', /Thread.*Standard reference/.test(sheet.textContent) && /Length.*Derived/.test(sheet.textContent));
+const ref = row.querySelector('button'); ref.focus(); ref.click(); await until(() => document.activeElement.id === 'src-S9');
+ok('S9 receives focus', document.activeElement.id === 'src-S9');
+document.querySelector('#src-S9 .src-back').click(); await until(() => document.activeElement === ref);
+ok('Back restores the same row, piece and sheet', document.activeElement === ref && A.iso.focus === piece && sheet.isConnected);
+ok('there is one part record', !document.querySelector('#sheets .screen.part') && !!document.querySelector('#inspBody h2'));
+ok('the example has no guide overlay or gated input', !$('guide') && !A.guide);
+history.back(); await until(() => !A.iso.part);
+ok('history returns to the overview', !A.iso.part && A.tab() === 'machine' && document.activeElement === $('viewportExample'));
+return finish();

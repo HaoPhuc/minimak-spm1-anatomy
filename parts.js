@@ -132,7 +132,7 @@
         ['Joints', '4, so 8 flanges', 'S1'],
       ],
       connects: ['vessel', 'gaskets', 'posts'],
-      know: 'A CF gasket is used once. Tighten in a star pattern in small steps until the flange faces meet evenly.',
+      know: 'A CF gasket is used once. The numbers on the bolt heads illustrate a star pattern in the drawing.',
       sources: ['S4', 'S5', 'S6'],
     },
     {
@@ -596,22 +596,10 @@
 
   // How a run goes, in the order of the webinar (S4 slides 16–27). No operating procedure is published.
   const RUN = [
-    { title: 'Pump down', text: 'The rotary vane pump empties the chamber through the pump port and the bellows line, and the gauge on the top stack reads the pressure.', parts: ['pump', 'hose', 'pumpPort', 'gauge'], tags: ['S4'] },
-    { title: 'Let in a little gas', text: 'A needle valve on the stack bleeds nitrogen or helium in against the pump, so the pressure settles at the fill you want.', parts: ['needle', 'stack'], tags: ['S2', 'assumed'] },
-    { title: 'Strike the glow', text: 'The 4 kV pulsed supply puts high voltage between the electrodes, the anode, and the chamber wall, the cathode. The gas breaks down into a glow that fills the vessel.', parts: ['hv', 'electrode', 'vessel', 'plasma'], tags: ['S4'] },
-    { title: 'Add the magnetic field', text: 'Each coil runs on its own supply. The TF coils brighten the glow and gather it into a ring; changing the current in PF1 and PF2 moves it up or down.', parts: ['tf', 'pfInner', 'satellite', 'solenoid', 'psu'], tags: ['S4'] },
-  ];
-
-  // The guided tour: stops in the order of a run, each a part and why it matters at that point.
-  const TOUR = [
-    { part: 'vessel', text: 'Everything happens inside this ring: four stainless quarters bolted into a sealed torus that holds the gas and, later, the glow.', tags: ['S1'] },
-    { part: 'pump', text: 'First the air comes out. This rotary vane pump under the table empties the chamber through the bellows line.', tags: ['S4'] },
-    { part: 'gauge', text: 'The gauge on top of the back quarter tells you when the chamber is empty enough, and later how much gas you have let in.', tags: ['S4'] },
-    { part: 'needle', text: 'Then a little nitrogen or helium is let back in through this valve, against the pump, until the pressure settles where a glow will strike.', tags: ['S2', 'assumed'] },
-    { part: 'electrode', text: 'High voltage between these electrodes and the chamber wall breaks the gas down into a glow.', tags: ['S4'] },
-    { part: 'tf', text: 'The eight TF coils add a field the long way round the ring. It traps the glow’s electrons, so the glow brightens and gathers into a ring.', tags: ['S4'] },
-    { part: 'pfInner', text: 'PF1 and PF2 add a vertical field. Changing their current pushes the glow up or down: the webinar’s dipole position control.', tags: ['S4'] },
-    { part: 'plasma', text: 'The result: a cold glow of 1–5 eV filling the chamber, shaped by the coils. No fusion and no plasma current, but a tokamak’s magnets.', tags: ['S2'] },
+    { title: 'Pump down', text: 'Four bolted stainless quarters enclose the gas. The rotary vane pump under the table empties the chamber through the pump port and the bellows line, and the gauge on the top stack reads the pressure.', parts: ['vessel', 'pump', 'hose', 'pumpPort', 'gauge'], tags: ['S1', 'S4'] },
+    { title: 'Let in a little gas', text: 'A needle valve on the stack bleeds nitrogen or helium in against the pump, so the pressure settles at the fill pressure.', parts: ['needle', 'stack'], tags: ['S2', 'assumed'] },
+    { title: 'Strike the glow', text: 'The 4 kV pulsed supply puts high voltage between the electrodes, the anode, and the chamber wall, the cathode. The gas breaks down into a glow that fills the vessel with a cold plasma of 1–5 eV.', parts: ['hv', 'electrode', 'vessel', 'plasma'], tags: ['S4', 'S2'] },
+    { title: 'Add the magnetic field', text: 'Each coil runs on its own supply. The eight TF coils trap electrons along the ring and brighten the glow. Changing the vertical field from PF1 and PF2 moves it up or down.', parts: ['tf', 'pfInner', 'satellite', 'solenoid', 'psu'], tags: ['S4'] },
   ];
 
   // The order a part's sub-parts come off when it is taken apart, one list per step (what is in one step comes off
@@ -620,15 +608,6 @@
   // and its seal comes out last. A part not listed here takes its order by the same rule (index.html): nuts, then bolts
   // and screws, then the rest in the reverse of the order it was built, a seal last. What does not come off (a weld, the
   // winding a coil is built round) is no step.
-  // Where does it go? (index.html): the parts it asks about, each with the parts it sits on. Each pair is one of the
-  // part's `connects` (checked in development), read one way: a viewport goes on a lateral port, not on the webcam that
-  // looks through it. Parts that hang between two others (the bellows line) or stand apart from where they plug in
-  // (the webcam, the spectrometer) are not asked.
-  const QUIZ = {
-    gauge: ['stack'], viewport: ['lateral'], laser: ['diagPorts'], probe: ['diagPorts'], electrode: ['diagPorts'],
-    stack: ['diagPorts'], needle: ['stack'], pumpPort: ['lateral'], gaskets: ['joints'], solenoid: ['former'],
-    pfInner: ['former'], satellite: ['table', 'posts'],
-  };
   const ORDER = {
     viewport: [['8 bolts into the reducer'], ['DN63CF viewport flange', 'DN63CF window glass'], ['DN63CF copper gasket'], ['16 nuts'], ['16 bolts'], ['Viewport flange', 'Window glass, sealed into the flange', 'Zero-length reducer, DN100CF to DN63CF'], ['Copper gasket']],
     laser: [['6 nuts'], ['6 bolts'], ['DN40CF viewport flange', 'Window glass'], ['Copper gasket']],
@@ -1302,5 +1281,5 @@
   };
 
   PARTS.forEach((p, i) => { p.n = i + 1; });
-  root.SPM1_DOCS = { SOURCES, GROUPS, PARTS, NOT_DRAWN, JOINS, RUN, TOUR, ORDER, QUIZ, GLOSSARY, SUBDOCS, SUBMAP };
+  root.SPM1_DOCS = { SOURCES, GROUPS, PARTS, NOT_DRAWN, JOINS, RUN, ORDER, GLOSSARY, SUBDOCS, SUBMAP };
 })(typeof window !== 'undefined' ? window : globalThis);

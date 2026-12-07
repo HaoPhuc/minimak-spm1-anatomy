@@ -41,21 +41,24 @@
     ]
   },
   {
-    "name": "tabs",
-    "w": 1280,
-    "h": 800,
+    "name": "study-selection-history",
+    "w": 1440, "h": 900, "theme": "light", "reduced": true,
+    "steps": [{ "jsFile": ["settled.js", "common.js", "tabs.js"] }]
+  },
+  {
+    "name": "study-arrival",
+    "w": 1440,
+    "h": 900,
     "theme": "light",
     "steps": [
-      {
-        "jsFile": "settled.js"
-      },
       {
         "jsFile": [
           "settled.js",
           "common.js",
-          "tabs.js"
+          "arrival.js"
         ]
-      }
+      },
+      { "jsFile": ["settled.js", "common.js", "learn.js"] }
     ]
   },
   {
@@ -95,127 +98,6 @@
     ]
   },
   {
-    "name": "learn",
-    "w": 1280,
-    "h": 800,
-    "theme": "light",
-    "steps": [
-      {
-        "jsFile": "settled.js"
-      },
-      {
-        "jsFile": [
-          "settled.js",
-          "common.js",
-          "learn.js"
-        ]
-      }
-    ]
-  },
-  {
-    "name": "start-dismiss",
-    "w": 1280,
-    "h": 800,
-    "theme": "light",
-    "steps": [
-      {
-        "jsFile": "settled.js"
-      },
-      {
-        "js": "window.__startMode=\"dismiss\""
-      },
-      {
-        "jsFile": [
-          "settled.js",
-          "common.js",
-          "start.js"
-        ]
-      }
-    ]
-  },
-  {
-    "name": "start-tour",
-    "w": 1280,
-    "h": 800,
-    "theme": "light",
-    "steps": [
-      {
-        "jsFile": "settled.js"
-      },
-      {
-        "js": "window.__startMode=\"tour\""
-      },
-      {
-        "jsFile": [
-          "settled.js",
-          "common.js",
-          "start.js"
-        ]
-      }
-    ]
-  },
-  {
-    "name": "start-about",
-    "w": 1280,
-    "h": 800,
-    "theme": "light",
-    "steps": [
-      {
-        "jsFile": "settled.js"
-      },
-      {
-        "js": "window.__startMode=\"about\""
-      },
-      {
-        "jsFile": [
-          "settled.js",
-          "common.js",
-          "start.js"
-        ]
-      }
-    ]
-  },
-  {
-    "name": "start-select",
-    "w": 1280,
-    "h": 800,
-    "theme": "light",
-    "steps": [
-      {
-        "jsFile": "settled.js"
-      },
-      {
-        "js": "window.__startMode=\"select\""
-      },
-      {
-        "jsFile": [
-          "settled.js",
-          "common.js",
-          "start.js"
-        ]
-      }
-    ]
-  },
-  {
-    "name": "start-return",
-    "w": 1280,
-    "h": 800,
-    "theme": "light",
-    "setup": "localStorage.setItem('spm1-start','0')",
-    "steps": [
-      {
-        "jsFile": "settled.js"
-      },
-      {
-        "jsFile": [
-          "settled.js",
-          "common.js",
-          "arrival.js"
-        ]
-      }
-    ]
-  },
-  {
     "name": "part-address",
     "w": 1280,
     "h": 800,
@@ -243,85 +125,16 @@
     "theme": "light",
     "steps": [
       {
-        "jsFile": "settled.js"
-      },
-      {
-        "js": "document.getElementById('tsExplore').focus()"
-      },
-      {
         "keys": [
-          "Tab"
-        ]
-      },
-      {
-        "js": "window.__keyPhase=\"learn\""
-      },
-      {
-        "jsFile": [
-          "settled.js",
-          "common.js",
-          "keyboard.js"
+          "/"
         ]
       },
       {
         "keys": [
-          "Enter",
-          "Tab"
-        ]
-      },
-      {
-        "js": "window.__keyPhase=\"run\""
-      },
-      {
-        "jsFile": [
-          "settled.js",
-          "common.js",
-          "keyboard.js"
-        ]
-      },
-      {
-        "keys": [
+          "Tab",
+          "ArrowDown",
           "Enter"
         ]
-      },
-      {
-        "wait": 700
-      },
-      {
-        "js": "window.__keyPhase=\"desk\""
-      },
-      {
-        "jsFile": [
-          "settled.js",
-          "common.js",
-          "keyboard.js"
-        ]
-      },
-      {
-        "keys": [
-          "Tab"
-        ]
-      },
-      {
-        "js": "window.__keyPhase=\"part\""
-      },
-      {
-        "jsFile": [
-          "settled.js",
-          "common.js",
-          "keyboard.js"
-        ]
-      },
-      {
-        "keys": [
-          "Enter"
-        ]
-      },
-      {
-        "wait": 1800
-      },
-      {
-        "js": "window.__keyPhase=\"inspect\""
       },
       {
         "jsFile": [
@@ -340,10 +153,7 @@
     "theme": "light",
     "steps": [
       {
-        "jsFile": "settled.js"
-      },
-      {
-        "tap": "(()=>{const r=document.getElementById('tsLearn').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()"
+        "tap": "(()=>{const r=document.getElementById('search').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()"
       },
       {
         "jsFile": [
@@ -351,9 +161,6 @@
           "common.js",
           "phone.js"
         ]
-      },
-      {
-        "shot": "phone"
       }
     ]
   },
@@ -1746,7 +1553,7 @@
         ]
       },
       {
-        "js": "document.getElementById('bStartX').click();document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
+        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -1944,7 +1751,7 @@
         ]
       },
       {
-        "js": "document.getElementById('bStartX').click();document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
+        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -2142,7 +1949,7 @@
         ]
       },
       {
-        "js": "document.getElementById('bStartX').click();document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
+        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -2340,7 +2147,7 @@
         ]
       },
       {
-        "js": "document.getElementById('bStartX').click();document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
+        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -2538,7 +2345,7 @@
         ]
       },
       {
-        "js": "document.getElementById('bStartX').click();document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
+        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -2736,7 +2543,7 @@
         ]
       },
       {
-        "js": "document.getElementById('bStartX').click();document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
+        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -2854,27 +2661,6 @@
       },
       {
         "js": "window.__auroraMode=\"blueprint\""
-      },
-      {
-        "jsFile": [
-          "settled.js",
-          "common.js",
-          "aurora.js"
-        ]
-      }
-    ]
-  },
-  {
-    "name": "aurora-desk",
-    "w": 1440,
-    "h": 900,
-    "theme": "dark",
-    "steps": [
-      {
-        "jsFile": "settled.js"
-      },
-      {
-        "js": "window.__auroraMode=\"desk\""
       },
       {
         "jsFile": [

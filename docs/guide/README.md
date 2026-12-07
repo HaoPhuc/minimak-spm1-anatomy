@@ -1,6 +1,6 @@
 # The user guide
 
-[`../user-guide.pdf`](../user-guide.pdf) is printed from [`guide.html`](guide.html), 16 A4 pages. Its pictures are
+[`../user-guide.pdf`](../user-guide.pdf) is printed from [`guide.html`](guide.html), 14 A4 pages: a cover and one page per section. Its pictures are
 screenshots of the app, so after a change to the page they can be taken again and the guide printed again. From the
 repository's root:
 
@@ -30,5 +30,5 @@ repository's root:
   Each `shot` step names a screenshot. Many scenarios open a part from a link (`__spm1.applyLink('#part=…')`).
 - The crop boxes in [`prep.py`](prep.py), the numbered markers on a screenshot and the labels on the inspect bar
   (`data-at` in `guide.html`) are in CSS px of the 1280 × 800 view. If the page's layout moves, look at the markers
-  on pages 2, 3, 7, 8 and 12. Check that page 5 shows the selection chip and Details together, and that each label on page 6 points to its control in the Inspecting row.
+  on pages 2, 3, 4, 7 and 8, keeping each one beside its control rather than on its label. Check that page 5 shows the Part tab's actions, page 3 the viewport example, and that each label on page 6 points to its control in the Inspecting row.
 - Each section starts a page and should fit on it, as the page numbers in the contents are written by hand.
