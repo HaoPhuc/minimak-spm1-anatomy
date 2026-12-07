@@ -1,25 +1,19 @@
-# Guided analysis checks
+# Viewport example checks
 
-Scenarios for [`../shot.mjs`](../shot.mjs) that drive the guided analysis in headless Chrome and print what they find.
-From the repository's root:
+This folder kept its old name, `guide-check`, from the guided analysis that phase 1 removed. It now checks the short
+worked example that replaced it: the **Viewport example** on the Overview tab. Scenarios for [`../shot.mjs`](../shot.mjs),
+run in headless Chrome; each prints a line per thing checked, `PASS` or `FAIL`. From the repository's root:
 
 ```bash
 node review-panel/shot.mjs . review-panel/guide-check/checks.json <temporary-output-folder>
 ```
 
-The nine scenarios take about 8.5 minutes. They report observed states and any console errors. Compare them with the pass conditions below. This suite emits no `PASS` or `FAIL` strings.
+It runs 61 checks in a few minutes. Any console error fails its scenario.
 
 | Scenario | What it does | It passes when |
 | --- | --- | --- |
-| `walk-desktop`, `walk-phone` | Opens every step in turn. Where a step has **Show this step**, presses it. | Every step settles (`ready=true`). Every step that checks its state goes from `before=false` to `after=true`. Where it rings a control, `ring=true`. The `orient.*` steps that target view buttons also report `targetClear=true`: the ring contains the actual button and its centre receives pointer input in its new position. On a phone, a control under ⋯ says so (`reach=…`). `orient.scale` targets `scale2` on a non-Blueprint desktop and `scale` on a phone or Blueprint. `use.history` and `use.finish` have no target (ring=false); read-only steps have before=null; `use.link` has no automatic action; the desktop loupe is informational (after=null). |
-| `restore` | Starts from `#part=gaskets&piece=right-back&sheets=ofhc-copper-gasket`, with the sheet folded and the table hidden. Presses Next 12 times and Back 5 times during the glides. Runs steps that change the theme, dimensions, text size, hidden parts, panels, Explode, Spread, a floating sheet, the kept sheets and Ghost. Exits in the middle of a glide, waits, opens the guide again and finishes it. | History, storage and the address are unchanged during the guide. After Exit and after Finish, every value is as it was. Nothing changes after Exit. |
-| `back` | Inspects the TF coils, then the pump, so history has a step back. Opens the guide, changes the theme, then presses browser Back. | The guide closes and gives everything back, and Back lands on the TF coils as usual. |
-| `handoff` | Starts the tour, then the quiz, then the control desk, from their steps. Uses the standalone controls afterwards. | The guide is off when each starts, and all three work. Explode, Cutaway, inspect, Take apart, the steps and Done in the inspect row work, and the address is written again. |
-| `keyboard` | Opens Learn, focuses its launcher, then opens the guide with Enter and walks it with Tab, Enter and Esc. | Focus goes to the question, then Show this step, then Next. Enter on Next moves on and keeps focus there. Esc closes the chapter list. Exit gives focus back to the launcher. |
-| `reduced` | Runs with `prefers-reduced-motion: reduce`. | No transition or animation, and the camera is at its goal at once. |
-| `phone` | Runs at 390 × 844 with touch. | The card sits under the view. Take apart rings ⋯ until ⋯ opens, then rings Take apart. The sheet is pulled up to read S9. The bottom sheet step works. |
-| `fresh` | Starts from a fresh visit on Learn; opens the guide, reads the desktop scale, then exits. | Storage is unchanged; scale2 is ringed; Exit restores the snapshot and toolstrip state, with focus on the launcher. |
+| `guide-check-desktop` | Opens the example from Overview, locates the 16 bolts, follows the S9 tag on the hole row and comes back; reads the flange, follows the camera connection, and uses Back; inspects with the inspector folded. | The left viewport's bolt sheet opens; the hole row gives 8.4 mm with S9; the thread is a *Standard reference* and the length *Derived*; S9 takes focus and its back link returns to the same row, piece and sheet; there is one part record and no guide overlay; history returns to the overview; the folded panel preference is kept. |
+| `guide-check-reduced` | The same with `prefers-reduced-motion: reduce`. | As above, and the restored piece is at its view at once. |
+| `guide-check-phone` | The same at 390 × 844 with touch. | As above; Take apart is under ⋯; the expanded drawer holds the flange sheet. |
 
-The keyboard launcher is selected explicitly because its position moved to Learn; subsequent Tab and Enter events are native driver events. The handoff chooses a known correct quiz place. On a main baseline without a control desk, only that unavailable handoff is skipped.
-
-The walk waits for two animation frames after a step becomes ready, because `guideTick` places the ring on a rendered frame. The phone `use.loupe` target remains `stage` and must report `ring=true`. Its demonstration closes the loupe before returning, so `after=null` is expected on both desktop and phone.
+`out/` is not committed.

@@ -1,13 +1,12 @@
-// Browser Back during the guide gives everything back first, then goes back as usual.
-A.applyLink('#part=tf');
-await sleep(2500);
+// Loading a part while the record is folded must preserve the reader's panel preference.
+$('tsExplore').click();
+await until(() => !location.hash.includes('part='));
+A.setPanel('insp', false);
+const panelsBefore = localStorage.getItem('spm1-panels');
 A.inspect('pump');
-await sleep(2500);
-const h0 = history.length;
-$('bGuide').click(); await until(() => A.guide.ready);
-await go('inside.themes'); await A.gShowStep(); await sleep(600);
-log.push(`in the guide: theme ${document.documentElement.dataset.theme}, part ${A.iso.part}, history ${history.length} (was ${h0})`);
+await until(() => location.hash.includes('part=pump'));
+ok('inspection temporarily opens the folded record', A.panels.insp && shown($('inspPanel')));
+ok('inspection preserves the saved panel preference', localStorage.getItem('spm1-panels') === panelsBefore);
 history.back();
-await sleep(3000);
-log.push(`after Back: guide.on=${A.guide.on}, quiet=${A.store.quiet}, part=${A.iso.part}, theme=${document.documentElement.dataset.theme}, address ${location.hash.split('&')[0]}`);
-return log;
+ok('Back restores the assembly and folded record', await until(() => !A.iso.part && !A.state.select && !A.panels.insp));
+return finish();

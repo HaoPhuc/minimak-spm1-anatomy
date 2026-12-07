@@ -9,7 +9,7 @@ const pick = async theme => {
 };
 // Use mounted surfaces where present, CSS fixtures for unmounted sheets/desk.
 const surfaces = active => {
-  for (const cls of ['top', 'panel', 'screen', 'startcard', 'guide', 'desk']) {
+  for (const cls of ['top', 'panel', 'screen']) {
     let e = document.querySelector('.' + cls), fixture = !e;
     if (fixture) { e = document.createElement('div'); e.className = cls; document.body.append(e); }
     const s = getComputedStyle(e, '::after'), n = (s.backgroundImage.match(/radial-gradient/g) || []).length;
@@ -31,7 +31,6 @@ if (['light', 'greyscale', 'blueprint'].includes(mode)) {
   await pick('dark'); ok('runtime Hologram starts all six', animations().length === 6); surfaces(true);
   root.classList.add('holo-glow', 'holo-ramping', 'holo-paused');
   await pick(mode);
-  ok('leaving Hologram clears glow and ramping', !has('glow') && !has('ramping'));
   const defaults = () => ['--holo-tint', '--holo-gain'].map(p => getComputedStyle(root).getPropertyValue(p)).join('|');
   const before = defaults();
   root.classList.add('holo-glow', 'holo-ramping', 'holo-paused');
@@ -60,7 +59,6 @@ if (['light', 'greyscale', 'blueprint'].includes(mode)) {
   plain('table.specs', 'table', 'specs', 'rgb(8, 23, 37)');
   plain('table.ptab', 'table', 'ptab', 'rgb(8, 23, 37)');
   plain('.search', 'input', 'search', 'rgb(8, 23, 37)');
-  plain('.dk-set', 'input', 'dk-set', 'rgb(8, 23, 37)');
   const off = (w) => [...new Set(w.filter(m => m.dim !== 2.6).map(m => m.sub + '=' + m.dim))].join(', ');
   let weights = A.tableWeights();
   ok('table: nothing selected or inspected', !A.state.select && !A.iso.part);
@@ -77,31 +75,5 @@ if (['light', 'greyscale', 'blueprint'].includes(mode)) {
     Object.defineProperty(document, 'hidden', { configurable: true, value: false }); document.dispatchEvent(new Event('visibilitychange'));
     ok('visible tab resumes all six', !has('paused') && animations().every(a => a.playState === 'running'));
   } finally { if (descriptor) Object.defineProperty(document, 'hidden', descriptor); else delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); }
-} else if (mode === 'desk') {
-  const d = A.desk, tint = () => getComputedStyle(root).getPropertyValue('--holo-tint').trim();
-  $('tsRun').click(); await settled();
-  ok('desk alone: no glow or ramp', !has('glow') && !has('ramping'));
-  ok('desk at rest has no filaments or sparks', +getComputedStyle(document.querySelector('.panel'),'::before').opacity === 0);
-  $('dkInit').click(); $('dkPump').click(); set('dkGas', 45);
-  ok('INITIALISE and pump do not light aurora', d.io && d.pump && !has('glow'));
-  ok('pump reaches glow pressure', await until(() => Math.abs(d.p - .4) < .02));
-  const initial = tint(); $('dkHv').click();
-  ok('plasma fades over about a second', getComputedStyle(document.querySelector('.panel'),'::before').transitionDuration === '1.1s');
-  ok('GLOW ON sets holo-glow', d.hv && has('glow'));
-  await sleep(1400);
-  ok('glow eases tint to violet and increases gain', initial !== tint() && tint() === 'rgb(177, 135, 237)' && +getComputedStyle(root).getPropertyValue('--holo-gain') === .23, tint());
-  const hot = (sel = '.panel') => +getComputedStyle(document.querySelector(sel), '::before').opacity;
-  ok('glow lights the plasma\'s hot rims', Math.abs(hot() - .45) < .02, hot());
-  ok('the toolstrip\'s hot rims glow at half strength', Math.abs(hot('.top') - .225) < .02, hot('.top'));
-  const input = $('dkSet-tf1'); input.value = 40; input.dispatchEvent(new Event('change', { bubbles: true })); $('dkCoil-tf1').click();
-  ok('coil ramp sets holo-ramping', await until(() => has('ramping'), 1000));
-  ok('settled coil clears holo-ramping', await until(() => !has('ramping')));
-  A.deskTrip(); ok('trip clears glow', d.trip && !has('glow'));
-  ok('trip fades every filament and spark out', await until(() => hot() === 0, 2500));
-  $('dkInit').click(); $('dkHv').click(); ok('reset permits glow again', has('glow'));
-  $('dkStop').click(); ok('STOP clears glow', !has('glow'));
-  $('dkHv').click(); ok('glow on before Done', has('glow'));
-  $('bDeskDone').click(); ok('Done clears glow and ramping', !d.on && !has('glow') && !has('ramping'));
-  ok('Done eases the hot rims off', await until(() => hot() === 0, 2500), hot());
 }
 return finish();

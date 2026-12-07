@@ -11,11 +11,6 @@ const inside = (a, b, eps = 1) => a.left >= b.left - eps && a.right <= b.right +
 const clear = (a, b) => a.right <= b.left + .5 || b.right <= a.left + .5 || a.bottom <= b.top + .5 || b.bottom <= a.top + .5;
 const set = (id, value) => { const e = $(id); e.value = value; e.dispatchEvent(new Event('input', { bubbles: true })); };
 const key = (value, e = document.activeElement) => e.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true }));
-const page = (name) => {
-  const names = ['explore', 'part', 'learn', 'run'];
-  ok(name + ': only its page is visible and exposed', names.every((n) => { const e = $('row' + n[0].toUpperCase() + n.slice(1)); return shown(e) === (n === name) && e.hidden === (n !== name); }));
-  ok(name + ': selected tab agrees with the page', names.every((n) => $('ts' + n[0].toUpperCase() + n.slice(1)).getAttribute('aria-selected') === String(n === name)) && A.strip.tab === name);
-};
 // The driver also reports startup errors from before these listeners exist.
 if (!window.__stripErrors) {
   window.__stripErrors = [];

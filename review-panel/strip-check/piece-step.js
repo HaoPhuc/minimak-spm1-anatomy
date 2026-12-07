@@ -10,10 +10,10 @@ for (const name of ['Left', 'Back']) checkFigure('viewport', name, ['90.0', 'DN1
 checkFigure('diagPorts', null, ['69.9', 'front/left, DN40CF reference', '114.3', 'back gauge port, DN63CF reference', 'S9']);
 checkFigure('diagPorts', 'Back', ['114.3', 'DN63CF reference', 'S9'], '69.9');
 checkFigure('diagPorts', 'Left', ['69.9', 'DN40CF reference', 'S9'], '114.3');
-checkFigure('satellite', 'Lower', ['604', 'lower centre line, drawn as upper', 'assumed'], 'measured');
-checkFigure('satellite', 'Upper', ['604', 'upper centre line, top-down photo', 'measured'], 'assumed');
-checkFigure('pfInner', 'PF1', ['240', 'inside, measured on the upper coil', 'measured']);
-checkFigure('pfInner', 'PF2', ['26', 'Height', 'assumed'], '240');
+checkFigure('satellite', 'Lower', ['604', 'lower centre line, drawn as upper', 'Assumed'], 'Photo measurement');
+checkFigure('satellite', 'Upper', ['604', 'upper centre line, top-down photo', 'Photo measurement'], 'Assumed');
+checkFigure('pfInner', 'PF1', ['240', 'inside, measured on the upper coil', 'Photo measurement']);
+checkFigure('pfInner', 'PF2', ['26', 'Height', 'Assumed'], '240');
 checkFigure('viewport', 'Front', ['65.0', 'Clear view', 'front, DN63CF reference', 'S10'], '90.0');
 A.setApart(true); A.keepSheet('viewport', '16 bolts'); A.setStep(1);
 await settled();

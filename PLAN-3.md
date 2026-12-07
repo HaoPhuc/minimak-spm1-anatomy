@@ -1,5 +1,8 @@
 # Plan 3: Guided analysis
 
+> **Historical.** This plan describes the guided analysis, the tour and the quiz, which were removed in phase 1 of the move to
+> a study reference (see [README.md](README.md)). Its control inventory describes the interface before that change.
+
 A walkthrough of the viewer that a first-time visitor starts from one button. It teaches them to answer three
 questions with the page's own controls: *Where is this part?*, *How does it attach?* and *Where did that dimension
 come from?* **Take the tour**, the eight stops of a run, and **Where does it go?**, the placement quiz, stay as they

@@ -105,8 +105,6 @@
   section.inspect > figure { width: 152mm; margin-left: auto; margin-right: auto; }
   section.apart > .shot { width: 156mm; margin-left: auto; margin-right: auto; }
   section.sheets > .shot { width: 152mm; margin-left: auto; margin-right: auto; }
-  section.desk > .shot { width: 144mm; margin-left: auto; margin-right: auto; }
-  section.desk .legend { font-size: 8.6pt; line-height: 1.35; row-gap: 1mm; }
 </style>
 </head>
 <body>
@@ -125,13 +123,13 @@
       <p>A 3D model you can turn, take apart and read. For each of the machine’s 29 components it shows what the part is, how it attaches to the next one, what it is made of, and where each number comes from. It does not simulate the plasma physics.</p>
       <h2>Opening it</h2>
       <p>Open <code>index.html</code> in a recent browser (Chrome, Edge, Firefox or Safari). There is nothing to install. The first time it opens, it needs an internet connection to load its 3D library.</p>
-      <p>This guide is on the page too: <b>User guide (PDF)</b> on the toolstrip’s <b>Learn</b> tab downloads it.</p>
+      <p>This guide is on the page too: <b>User guide (PDF)</b> on the inspector’s <b>Controls</b> tab downloads it.</p>
     </div>
     <div>
       <h2 style="margin-top:0">In this guide</h2>
       <ol class="toc">
         <li><span>1</span><span>The page at a glance</span><span>2</span></li>
-        <li><span>2</span><span>Guided analysis</span><span>3</span></li>
+        <li><span>2</span><span>Studying the machine</span><span>3</span></li>
         <li><span>3</span><span>Moving round the model</span><span>4</span></li>
         <li><span>4</span><span>Finding a part</span><span>5</span></li>
         <li><span>5</span><span>Inspecting a part</span><span>6</span></li>
@@ -139,12 +137,10 @@
         <li><span>7</span><span>Sheets and Show me</span><span>8</span></li>
         <li><span>8</span><span>Where the numbers come from</span><span>9</span></li>
         <li><span>9</span><span>The whole machine: Explode and Cutaway</span><span>10</span></li>
-        <li><span>10</span><span>Learning the machine: the tour and the quiz</span><span>11</span></li>
-        <li><span>11</span><span>Running it: the control desk</span><span>12</span></li>
-        <li><span>12</span><span>Four themes</span><span>13</span></li>
-        <li><span>13</span><span>Phones and tablets</span><span>14</span></li>
-        <li><span>14</span><span>Links, settings and access</span><span>15</span></li>
-        <li><span>15</span><span>Keys and gestures</span><span>16</span></li>
+        <li><span>10</span><span>Four themes</span><span>11</span></li>
+        <li><span>11</span><span>Phones and tablets</span><span>12</span></li>
+        <li><span>12</span><span>Links, settings and access</span><span>13</span></li>
+        <li><span>13</span><span>Keys and gestures</span><span>14</span></li>
       </ol>
     </div>
   </div>
@@ -153,89 +149,77 @@
 <!-- ============================================================ 1 -->
 <section>
   <h1><span class="n">1</span>The page at a glance</h1>
-  <p class="lede">The toolstrip starts with <b>Explore</b>, <b>Learn</b> and <b>Run</b>. Select a part on Explore and its chip appears beside the tools. Inspect it and a tab labelled <b>Inspecting ·</b> followed by its name opens. On a first desktop visit both panels are folded, with the wheel at the left and a <b>Start here</b> card beside the model.</p>
+  <p class="lede">The page opens on <b>Study</b>: the assembly list with its search box on the left, the model in the middle and the inspector’s <b>Overview</b> on the right. Inspect a part and a tab labelled <b>Inspecting ·</b> followed by its name opens beside Study.</p>
   <figure class="shot" data-css="1280,800">
-    <img src="img/first.jpg" alt="The page on a first visit: the toolstrip, groups’ wheel, model and Start here card">
-    <i class="m" data-at="973,48">1</i>
-    <i class="m" data-at="164,434">2</i>
-    <i class="m" data-at="406,280">3</i>
-    <i class="m" data-at="232,136">4</i>
-    <i class="m" data-at="1176,195">5</i>
-    <i class="m" data-at="640,766">6</i>
-    <i class="m" data-at="290,765">7</i>
-    <i class="m" data-at="1056,765">8</i>
-    <i class="m" data-at="680,48">9</i>
-    <i class="m" data-at="239,100">10</i>
-    <i class="m" data-at="365,100">11</i>
-    <i class="m" data-at="1135,48">12</i>
-    <i class="m" data-at="1085,312">13</i>
-    <i class="m" data-at="757,48">14</i>
+    <img src="img/first.jpg" alt="The page on a first visit: the toolstrip, the assembly list with search, the model and the Overview tab">
+    <i class="m" data-at="626,26">1</i>
+    <i class="m" data-at="250,170">2</i>
+    <i class="m" data-at="608,370">3</i>
+    <i class="m" data-at="270,136">4</i>
+    <i class="m" data-at="905,161">5</i>
+    <i class="m" data-at="619,784">6</i>
+    <i class="m" data-at="14,784">7</i>
+    <i class="m" data-at="1084,784">8</i>
+    <i class="m" data-at="256,66">9</i>
+    <i class="m" data-at="22,66">10</i>
+    <i class="m" data-at="136,66">11</i>
+    <i class="m" data-at="1040,29">12</i>
+    <i class="m" data-at="1013,112">13</i>
+    <i class="m" data-at="1232,322">14</i>
   </figure>
   <ol class="legend">
-    <li data-n="1"><b>Find a part.</b> Opens the assembly list with the cursor in its search box; <kbd>/</kbd> does the same (page 5).</li>
-    <li data-n="2"><b>Groups’ wheel.</b> The seven groups on a half-wheel at the left edge. Rest the pointer on one and its parts fan out as pictures (page 5).</li>
-    <li data-n="3"><b>The 3D view.</b> Drag to turn, right-drag to pan, scroll to zoom. Until you touch it, it turns slowly on its own.</li>
+    <li data-n="1"><b>Study</b>, the one workspace. Inspecting a part adds its own tab beside it.</li>
+    <li data-n="2"><b>Find a part or size.</b> Searches names, sizes, seals and every sheet; <kbd>/</kbd> puts the cursor here (page 5).</li>
+    <li data-n="3"><b>The 3D view.</b> Drag to turn, right-drag to pan, scroll to zoom.</li>
     <li data-n="4"><b>View strip.</b> At the view’s top left: Home, <b>Views</b> (a side), zoom, pan and the axis lock (page 4).</li>
     <li data-n="5"><b>Axis triad.</b> Shows which way is up; click an axis end to look along it.</li>
     <li data-n="6"><b>Scale bar.</b> True at every zoom: the view has no perspective, so sizes can be compared anywhere in it.</li>
     <li data-n="7"><b>Hint.</b> What a click or a drag does right now. It changes as you go.</li>
     <li data-n="8"><b>Readout.</b> The view’s angles and zoom, and what is shown or selected.</li>
-    <li data-n="9"><b>Learn</b> holds Guided analysis (page 3), the tour and quiz (page 11), User guide (PDF), Keys and gestures, and Sources.</li>
-    <li data-n="10"><b>Explore → Model.</b> Explode takes every component off the machine; Spread sets the distance (page 10).</li>
-    <li data-n="11"><b>Explore → Model → Cutaway.</b> Cuts the top off the vessel to show the plasma inside.</li>
-    <li data-n="12"><b>Colour.</b> Opens the theme menu: Colour, Greyscale, Blueprint or Hologram (page 13).</li>
-    <li data-n="13"><b>Start here.</b> Take the tour, or About the machine to open the inspector: Machine, Details, Sources and Controls.</li>
-    <li data-n="14"><b>Run</b> opens the control desk (page 12). Its second row shows the machine’s state and <b>Done</b>.</li>
+    <li data-n="9"><b>How a run works</b>: the four steps of a run, with their sources and parts (page 3).</li>
+    <li data-n="10"><b>Diagram → Explode.</b> Takes every component off the machine; Spread sets the distance (page 10).</li>
+    <li data-n="11"><b>Diagram → Cutaway.</b> Cuts the top off the vessel to show the plasma inside.</li>
+    <li data-n="12"><b>Colour.</b> Opens the theme menu: Colour, Greyscale, Blueprint or Hologram (page 11).</li>
+    <li data-n="13"><b>The inspector</b>: Overview, Part, Sources and Controls. <b>Controls</b> also has this guide as a PDF.</li>
+    <li data-n="14"><b>Viewport example</b>: a worked example of reading a part, its sheet and its source (page 3).</li>
   </ol>
-  <div class="tip"><b>Make room.</b> Drag the edge between a side panel and the view to size the panel; double-click the edge for the default width. The toolstrip’s panels button, or <kbd>F</kbd>, folds or unfolds both panels. <b>Explore → Parts</b> switches between <b>Wheel</b> and <b>List</b>; <b>Share → Copy link</b> shares the view. The <b>?</b> button opens help.</div>
+  <div class="tip"><b>Make room.</b> Drag the edge between a side panel and the view to size the panel; double-click the edge for the default width. The toolstrip’s panels button, or <kbd>F</kbd>, folds or unfolds both panels; folded, the list comes back with <b>Find a part</b>. <b>Share → Copy link</b> shares the view. The <b>?</b> button opens help.</div>
 </section>
 
 <!-- ============================================================ 2 -->
-<section class="analysis">
-  <h1><span class="n">2</span>Guided analysis</h1>
-  <p class="lede">Open <b>Learn → Guided analysis</b> (<b>Guide</b> in a narrower window). It teaches the viewer on the SPM1, one question at a time: where a part is, how it attaches, and where its numbers come from. You use the page’s own controls: the guide darkens the page round the one it is showing, and only that control takes a click.</p>
+<section>
+  <h1><span class="n">2</span>Studying the machine</h1>
+  <p class="lede"><b>Overview</b> explains the machine in two sentences, with its key figures and a plan view. Two links at the top lead further: <b>How a run works</b> and the <b>Viewport example</b>. Both use the page’s ordinary controls, and browser Back returns to the overview.</p>
   <figure class="shot" data-css="1280,800">
-    <img src="img/guide.jpg" alt="The guided analysis at step 6 of 8: the S9 tag on the bolts’ sheet is ringed">
-    <i class="m" data-at="738,47">1</i>
-    <i class="m" data-at="318,454">2</i>
-    <i class="m" data-at="438,548">3</i>
-    <i class="m" data-at="904,529">4</i>
-    <i class="m" data-at="438,650">5</i>
-    <i class="m" data-at="150,747">6</i>
-    <i class="m" data-at="389,747">7</i>
-    <i class="m" data-at="17,525">8</i>
+    <img src="img/run.jpg" alt="How a run works: the first steps of a run in the inspector, each with its sources and its parts">
+    <i class="m" data-at="256,66">1</i>
+    <i class="m" data-at="991,200">2</i>
+    <i class="m" data-at="1226,325">3</i>
+    <i class="m" data-at="996,371">4</i>
+    <i class="m" data-at="1166,565">5</i>
+    <i class="m" data-at="1166,696">6</i>
   </figure>
   <ol class="legend">
-    <li data-n="1"><b>Learn → Guided analysis</b> opens it, and closes it again. <b>Exit</b> on the card is always at hand.</li>
-    <li data-n="2"><b>Chapters</b> jumps to any of the seven. <b>Exit</b> leaves, and gives back your view, sheets and settings.</li>
-    <li data-n="3"><b>The question</b> the step asks, then the real control to use, by its name on the page, with its key.</li>
-    <li data-n="4"><b>The spotlight</b>: the page darkens round that control, ringed; use the control itself. If it is hidden, the ring shows the way in: another toolstrip tab, the theme menu, <b>Find a part</b>, the panels button, or <b>⋯</b> on a phone.</li>
-    <li data-n="5"><b>Look for</b>: what shows when it works. It turns into a tick, <i>That’s it</i>, once the page is in that state.</li>
-    <li data-n="6"><b>Show this step</b> does it for you, with the same action a click makes.</li>
-    <li data-n="7"><b>Next ›</b> and <b>‹ Back</b> move between steps; the last one is <b>Finish</b>.</li>
-    <li data-n="8"><b>Where you are</b>: the step in its chapter, and in all 57.</li>
+    <li data-n="1"><b>How a run works</b> on the toolstrip, or the link on Overview, opens the run.</li>
+    <li data-n="2"><b>Four steps</b>: pump down, let in a little gas, strike the glow, add the magnetic field.</li>
+    <li data-n="3"><b>Source tags.</b> Click one to read the reference behind the sentence (page 9).</li>
+    <li data-n="4"><b>Part pictures.</b> Click one to select that part on the machine.</li>
+    <li data-n="5"><b>Assumed</b> marks what the sources do not say; the order follows the webinar, and no operating procedure is published.</li>
+    <li data-n="6"><b>Published values</b>, such as the 4 kV pulsed glow supply, are shown with the step that uses them.</li>
   </ol>
-  <div class="cols" style="margin-top:3mm">
+  <div class="cols" style="grid-template-columns:70mm 1fr;align-items:start;margin-top:3mm">
+    <figure class="bare" style="margin:0">
+      <img src="img/example.png" alt="The viewport example on Overview, with Locate the 16 bolts and Read the flange dimensions" style="border:0.25mm solid var(--rule);border-radius:1.6mm">
+      <figcaption>The worked example on Overview.</figcaption>
+    </figure>
     <div>
-      <h2 style="margin-top:0">Seven chapters</h2>
-      <ol style="padding-left:5mm;margin:0">
-        <li><b>A viewport, bolt by bolt</b>: find it, take it apart, measure one bolt, follow its number to its source and back, and watch it go home.</li>
-        <li><b>Orient the view</b>: turn and the turntable, pan, the axis lock, zoom, the scale, a side, home, the panels.</li>
-        <li><b>Find hardware</b>: the groups’ wheel, search for M8, select or inspect, hide and show, what is listed but not drawn.</li>
-        <li><b>See inside</b>: Cutaway, Explode, Spread, the themes, Blueprint’s dimensions.</li>
-        <li><b>Inspect a connection</b>: pieces, Ghost, How it attaches, steps, a joint opened, Turn to see.</li>
-        <li><b>Read the evidence</b>: callouts, previews, sheets, Show me, sources, tags, the glossary.</li>
-        <li><b>Use the result</b>: Copy link, Back, the run, the tour, the quiz, the control desk, settings.</li>
-      </ol>
-    </div>
-    <div>
-      <h2 style="margin-top:0">Good to know</h2>
+      <h2 style="margin-top:0">The viewport example</h2>
+      <p>A short worked example of reading the page, on the left viewport, which bolts directly to its lateral port.</p>
       <ul>
-        <li>Only the spotlight and the card take a click, and only the keys the step names work. Once a step is done, the shade lightens to show what changed.</li>
-        <li>Nothing is saved, and nothing is added to the browser’s history. <b>Exit</b> or <b>Finish</b> puts back your view, the part and sheets you had open, hidden parts, panels, theme and settings.</li>
-        <li><b>Take the tour</b> and <b>Where does it go?</b> close the guide first. Open it again and <b>Resume</b> picks up at the step you left.</li>
-        <li>From the keyboard, focus goes to the question, and <kbd>Tab</kbd> reaches <b>Show this step</b> and <b>Next ›</b>. Each step is announced to screen readers.</li>
-        <li>The card sits at the view’s lower left, or under the view on a phone. With reduced motion, every change happens at once.</li>
+        <li><b>Locate the 16 bolts</b> inspects the left viewport with the bolts’ sheet open. The hole row gives Ø8.4 mm, tagged <b>S9</b>.</li>
+        <li>The sheet says how far to trust each row: the thread is a <i>Standard reference</i>, the drawn length is <i>Derived</i>.</li>
+        <li>Click <b>S9</b> to read the source; its back link returns to the same row, piece and sheet.</li>
+        <li><b>Read the flange dimensions</b> opens the flange’s sheet in the same way.</li>
       </ul>
     </div>
   </div>
@@ -282,7 +266,7 @@
 <section>
   <h1><span class="n">4</span>Finding a part</h1>
   <div class="cols" style="grid-template-columns:1fr 68mm;align-items:start">
-    <p class="lede">Point at a part for its name. Click to highlight it on the machine and open <b>Details</b> in the inspector. Explore stays open. Its chip names the part and offers <b>Inspect</b> and <b>✕</b> to clear the selection. Details also offers <b>Inspect</b>, <b>Zoom to it</b> and <b>Hide</b>.</p>
+    <p class="lede">Point at a part for its name. Click to highlight it on the machine and open the inspector’s <b>Part</b> tab, which describes it and offers <b>Inspect</b>, <b>Zoom to it</b> and <b>Hide</b>. You stay on Study; <kbd>Esc</kbd> clears the selection.</p>
     <figure class="bare" style="margin:0">
       <img src="img/tooltip.png" alt="A tooltip naming the rotary vane pump" style="border:0.25mm solid var(--rule);border-radius:1.6mm">
       <figcaption>Pointing at a part names it and lights it.</figcaption>
@@ -290,29 +274,13 @@
   </div>
   <div class="cols" style="grid-template-columns:82mm 1fr;align-items:start">
     <figure>
-      <img src="img/wheel-crop.jpg" alt="The groups’ wheel, with the magnets’ five parts fanned out as pictures">
-      <figcaption>The magnets’ five parts, fanned out from the wheel.</figcaption>
-    </figure>
-    <div>
-      <h2 style="margin-top:0">The groups’ wheel</h2>
-      <p>Choose <b>Explore → Parts → Wheel</b>. The seven groups stand on a half-wheel at the view’s left edge: a wedge each, with its sign, its numeral and a dot for each of its parts. The group of the selected part is outlined; the wheel hides while a part is open.</p>
-      <ul>
-        <li><b>Rest the pointer</b> on a wedge, or click it: the group’s parts fan out beside the wheel as pictures, each with its count and its basis dot.</li>
-        <li><b>Click</b> a picture to select the part; <b>double-click</b> to inspect it. Pointing at one lights it on the model.</li>
-        <li>Moving away folds the fan; one opened with a click stays until <kbd>Esc</kbd> or a click elsewhere. From the keyboard, <kbd>Enter</kbd> opens a group and the arrows step through its parts.</li>
-        <li>On a phone, or in a window too short for it, the wheel steps aside and the list is the way in.</li>
-      </ul>
-    </div>
-  </div>
-  <div class="cols" style="grid-template-columns:82mm 1fr;align-items:start">
-    <figure>
       <img src="img/select-crop.jpg" alt="The toroidal field coils selected">
-      <img src="img/selection-tools.png" alt="Toroidal field coils chip with Inspect and ✕ above the inspector’s Details tab" style="margin-top:1.5mm">
-      <figcaption>The coils stay on the machine. Use Inspect on the chip or in Details to lift them out.</figcaption>
+      <img src="img/selection-tools.png" alt="The inspector’s Part tab for the toroidal field coils, with Inspect, Zoom to it and Hide" style="margin-top:1.5mm">
+      <figcaption>The coils stay on the machine. Inspect lifts them out.</figcaption>
     </figure>
     <div>
       <h2 style="margin-top:0">The assembly list</h2>
-      <p>Open it with <b>Explore → Parts → List</b>.</p>
+      <p>It is open on the left from the first visit.</p>
       <ul>
         <li><b>Click</b> a name to select the part; <b>double-click</b> to inspect it.</li>
         <li><b>×4</b> after a name is how many pieces the part has.</li>
@@ -333,7 +301,7 @@
     <img src="img/inspect.jpg" alt="The left viewport inspected">
     <figcaption>Inspecting the viewports, on the left one (piece 2 of 3). The parts it bolts to are drawn half solid with their bolts and nuts; the rest of the machine is a ghost.</figcaption>
   </figure>
-  <p><b>To inspect a part:</b> double-click it in the view or in the list, press <b>Inspect</b> on the selection chip or in <b>Details</b>, or select it and press <kbd>I</kbd>.</p>
+  <p><b>To inspect a part:</b> double-click it in the view or in the list, press <b>Inspect</b> in the inspector’s <b>Part</b> tab, or select it and press <kbd>I</kbd>.</p>
   <h2>The toolstrip’s Inspecting tab</h2>
   <div class="callfig" data-css="16,48,1264,102" data-pad="11,17">
     <img src="img/bar.png" alt="The Inspecting tab’s Piece, Take apart, Show, Share and Leave groups">
@@ -349,7 +317,7 @@
   </div>
   <div class="cols">
     <div>
-      <h2 style="margin-top:1mm">The inspector’s Details tab</h2>
+      <h2 style="margin-top:1mm">The inspector’s Part tab</h2>
       <ul>
         <li><b>What it does</b>, and what it is made of.</li>
         <li><b>How it attaches</b>: one sentence for each part it connects to. Click a name to inspect that part; <b>← name</b> in the toolstrip’s Piece group, or <kbd>Backspace</kbd>, goes back.</li>
@@ -456,9 +424,9 @@
           <tr><td><span class="tag">assumed</span></td><td>Not published; picked for the drawing.</td></tr>
         </tbody>
       </table>
-      <p class="muted" style="margin-top:1.5mm">A key at the foot of each sheet and of the inspector’s Details tab explains the tags it uses.</p>
+      <p class="muted" style="margin-top:1.5mm">A key at the foot of each sheet and of the inspector’s Part tab explains the tags it uses.</p>
       <h2>How far to trust a shape</h2>
-      <p>The inspector’s Details tab says what the part’s shape and position are drawn from, with the same dot as the list:</p>
+      <p>The inspector’s Part tab says what the part’s shape and position are drawn from, with the same dot as the list:</p>
       <ul>
         <li><span class="dot spec"></span> <b>published spec</b>: the size or placement is published.</li>
         <li><span class="dot photo"></span> <b>photos</b>: scaled or placed from photos.</li>
@@ -484,7 +452,7 @@
 <!-- ============================================================ 8 -->
 <section>
   <h1><span class="n">9</span>The whole machine: Explode and Cutaway</h1>
-  <p class="lede">On <b>Explore → Model</b>, <b>Explode</b> (<kbd>E</kbd>) takes every component off the machine at once, so you can see how it all fits together.</p>
+  <p class="lede">On <b>Study → Diagram</b>, <b>Explode</b> (<kbd>E</kbd>) takes every component off the machine at once, so you can see how it all fits together.</p>
   <figure>
     <img src="img/explode.jpg" alt="The machine exploded">
     <figcaption>Exploded and zoomed to fit (<kbd>A</kbd>). The quarters move out, the coils and ports lift off them, the PF and satellite coils rise, and the table, supplies and pump drop away. Cables and the pump hose stay plugged in at both ends.</figcaption>
@@ -500,104 +468,17 @@
     <div>
       <h2 style="margin-top:0">Cutaway and hiding</h2>
       <ul>
-        <li><b>Cutaway</b> on <b>Explore → Model</b> (<kbd>C</kbd>) cuts away the top of the vessel to show the glow inside. Every visit opens with it off, the vessel closed.</li>
-        <li><b>Hide</b> a part with its eye in the list, the <b>Hide</b> button in the inspector’s Details tab, or <kbd>H</kbd> for the selected part. The eye on a group hides the whole group.</li>
+        <li><b>Cutaway</b> on <b>Study → Diagram</b> (<kbd>C</kbd>) cuts away the top of the vessel to show the glow inside. Every visit opens with it off, the vessel closed.</li>
+        <li><b>Hide</b> a part with its eye in the list, the <b>Hide</b> button in the inspector’s Part tab, or <kbd>H</kbd> for the selected part. The eye on a group hides the whole group.</li>
         <li><b>Fit</b> (<kbd>A</kbd>) zooms to whatever is shown, at the current angle.</li>
       </ul>
     </div>
   </div>
 </section>
 
-<!-- ============================================================ 9 -->
-<section>
-  <h1><span class="n">10</span>Learning the machine: the tour and the quiz</h1>
-  <p class="lede">The <b>Machine</b> tab starts with key figures and source tags. Its live <b>plan view</b> draws the assembled table, vessel, plasma, coils, ports, viewports, pump and hose from above. It lights the part under the pointer in the view, list or wheel; point at the plan or its key to light the model, click to select, double-click to inspect. The four-step <b>run timeline</b> goes from pump down through gas and glow to magnetic field, with part pictures you can click. It follows S4, not an operating procedure. <b>Learn</b> holds the tour, quiz and guided analysis (page 3); <b>Run</b> opens the desk (page 12).</p>
-  <div class="cols" style="grid-template-columns:1fr 104mm;align-items:start;margin-bottom:5mm">
-    <div>
-      <h2 style="margin-top:0">Take the tour</h2>
-      <p>Inspects the parts in the order of a run, in eight stops from the empty chamber to the glow: the vessel, the pump, the gauge, the gas valve, the electrodes, the TF coils, PF1 and PF2, and the plasma.</p>
-      <ul>
-        <li>At each stop, a line in the inspector’s Details tab says why that part matters at that point in the run.</li>
-        <li><b>Next ›</b> in <b>Inspecting → Tour</b> goes on; it shows <i>Stop 6 of 8</i>.</li>
-        <li>You can look around at any stop: take the part apart, open sheets, follow links. <kbd>Esc</kbd> stops at the whole part. Only <b>Done</b> in the inspect row leaves the tour.</li>
-      </ul>
-    </div>
-    <figure>
-      <img src="img/tour-crop.jpg" alt="Stop 6 of the tour: the toroidal field coils">
-      <figcaption>Stop 6 of 8: the toroidal field coils. The inspector’s Details tab says why they matter now.</figcaption>
-    </figure>
-  </div>
-  <div class="cols" style="grid-template-columns:1fr 104mm;align-items:start">
-    <div>
-      <h2 style="margin-top:0">Where does it go?</h2>
-      <p>A quiz of five questions. Each lifts a part out above the machine; click the place it belongs on the model, or pick one of four parts in the bar.</p>
-      <ul>
-        <li>A wrong answer names what you clicked and gives you one more try. Then the part flies home, its place is outlined, and the bar says how the two are joined.</li>
-        <li>The round is scored on first tries; <b>New round</b> asks five more.</li>
-        <li>A lecturer can send a round as a link (page 15).</li>
-      </ul>
-    </div>
-    <figure>
-      <img src="img/quiz-crop.jpg" alt="The first question of Where does it go?">
-      <figcaption>The vacuum gauge is lifted out: click where it belongs, or pick in the bar.</figcaption>
-    </figure>
-  </div>
-</section>
-
-<!-- ============================================================ The control desk -->
-<section class="desk">
-  <h1><span class="n">11</span>Running it: the control desk</h1>
-  <p class="lede"><b>Run</b> on the toolstrip opens the control desk and lets you run the machine with a stand-in for its own control software: the real program’s buttons, in its order. The glow on the model answers as it does in the maker’s demonstrations.</p>
-  <figure class="shot" data-css="1280,800">
-    <img src="img/desk.jpg" alt="The control desk with a glow in the toroidal field: the desk at the view’s left, its monitor in the Machine tab">
-    <i class="m" data-at="333,185">1</i>
-    <i class="m" data-at="333,239">2</i>
-    <i class="m" data-at="330,349">3</i>
-    <i class="m" data-at="333,522">4</i>
-    <i class="m" data-at="333,573">5</i>
-    <i class="m" data-at="333,610">6</i>
-    <i class="m" data-at="228,68">7</i>
-    <i class="m" data-at="963,308">8</i>
-    <i class="m" data-at="955,755">9</i>
-    <i class="m" data-at="680,477">10</i>
-  </figure>
-  <ol class="legend">
-    <li data-n="1"><b>INITIALISE</b> opens the link to the supplies; the light beside it turns green. No supply switches on before it.</li>
-    <li data-n="2"><b>Vacuum</b>: the <b>PUMP</b>, the <b>gas valve</b> and the gauge’s pressure. On the real machine these are worked by hand.</li>
-    <li data-n="3"><b>Magnets</b>: the two TF banks, the solenoid and PF1 to PF3. Each has a switch, a setpoint up to 40 A, and the current it has reached. The coils that are on are lit on the model.</li>
-    <li data-n="4"><b>GLOW ON</b>: the high voltage. Its readback says whether the glow has struck.</li>
-    <li data-n="5"><b>SEQUENCE</b> runs a program, a step each interval: a TF ramp, a PF sweep or pulses.</li>
-    <li data-n="6"><b>STOP</b> switches the high voltage and the coils off; <b>SHUT DOWN</b> the pump, the gas and the link too.</li>
-    <li data-n="7"><b>The Run row</b> says what state the machine is in. <b>Done</b>, or <kbd>Esc</kbd>, leaves and puts your view back.</li>
-    <li data-n="8"><b>The monitor</b>: <b>VIDEO 1</b>, the webcam’s picture with the tracking’s box and centre; <b>REPLAY</b>, the last sequence’s frames; <b>SPECTROMETER</b>; <b>HALL</b>, the fields.</li>
-    <li data-n="9"><b>What you are seeing</b>, and why, with its source. Under it, five things to try, ticked as you do them.</li>
-    <li data-n="10"><b>The emergency stop.</b> Click it on the table: the high voltage and every coil drop at once. INITIALISE resets the desk.</li>
-  </ol>
-  <div class="cols" style="margin-top:3mm;grid-template-columns:66mm 1fr;gap:7mm;align-items:start">
-    <div>
-      <h2 style="margin-top:0">A run, step by step</h2>
-      <ol style="padding-left:5mm;margin:0">
-        <li><b>INITIALISE</b>, then <b>PUMP</b>: the pressure falls.</li>
-        <li>Open the <b>gas valve</b> until the gauge reads between 0.1 and 2 mbar.</li>
-        <li><b>GLOW ON</b>: an even violet fills the vessel.</li>
-        <li>Switch the <b>TF</b> banks on and raise their setpoints: the glow brightens and breaks into bands.</li>
-        <li>Switch <b>PF1</b> and <b>PF2</b> on with different currents: the glow gathers into a ring, and moves up or down.</li>
-      </ol>
-    </div>
-    <div>
-      <div class="cols three" style="gap:3mm">
-        <figure style="margin:0"><img src="img/desk-glow.png" alt="VIDEO 1 with no field: an even violet"><figcaption>No field: an even glow.</figcaption></figure>
-        <figure style="margin:0"><img src="img/desk-tf.png" alt="VIDEO 1 in the toroidal field: bright bands"><figcaption>Toroidal field: brighter, in bands.</figcaption></figure>
-        <figure style="margin:0"><img src="img/desk-pf.png" alt="VIDEO 1 with PF1 above PF2: a bright ring, moved up"><figcaption>PF1 above PF2: a ring, moved up.</figcaption></figure>
-      </div>
-      <div class="tip" style="margin-bottom:0"><b>A sketch, not a simulation.</b> The glow follows a few fixed rules taken from the maker’s demonstrations. The page says which of its numbers are assumed, and time is compressed: the real pump takes minutes.</div>
-    </div>
-  </div>
-</section>
-
 <!-- ============================================================ 10 -->
 <section>
-  <h1><span class="n">12</span>Four themes</h1>
+  <h1><span class="n">10</span>Four themes</h1>
   <p class="lede">Open <b>Colour</b> on the toolstrip to choose one of four ways of drawing the same machine. The menu button takes the chosen theme’s name. Everything works the same in every theme, and the page remembers your choice. The page’s title stays at the top left in all four.</p>
   <div class="themes">
     <figure>
@@ -618,7 +499,7 @@
     <figure>
       <img src="img/hologram.jpg" alt="Hologram theme">
       <h3>Hologram</h3>
-      <p>Ice-blue light on near-black, from a projector under the stand: the torus is lit most and the inside of the machine shows through, with a soft glow across the panels at rest. Slow plasma fades in only while the desk’s glow is on, then fades out when it stops. The table is lit like the machine. The plasma glows violet and the selection orange. With no theme chosen, a dark system setting opens this one.</p>
+      <p>Ice-blue light on near-black, from a projector under the stand: the torus is lit most and the inside of the machine shows through, with a soft glow across the panels at rest. The table is lit like the machine. The plasma glows violet and the selection orange. With no theme chosen, a dark system setting opens this one.</p>
     </figure>
   </div>
   <div class="tip" style="margin-top:4mm"><b>Zoomed out,</b> the lines inside each part fade and thin, as an illustrator draws a figure seen from further off; zoom in and every line comes back. A selected part always keeps all its lines.</div>
@@ -626,8 +507,8 @@
 
 <!-- ============================================================ 11 -->
 <section>
-  <h1><span class="n">13</span>Phones and tablets</h1>
-  <p class="lede">At 960 px or less the side panels stack under the model: scroll the page to read them. The part’s bar and the control desk’s bar stay over the view; the toolstrip shows <b>Inspecting</b> only while a part is isolated. The view tools keep their column at the left; the turntable below keeps its eighth-turn arrows where shown. One finger turns, two fingers pan, and a pinch zooms.</p>
+  <h1><span class="n">11</span>Phones and tablets</h1>
+  <p class="lede">At 960 px or less the side panels stack under the model: scroll the page to read them. The part’s bar stays over the view; the toolstrip shows <b>Inspecting</b> only while a part is isolated. The view tools keep their column at the left; the turntable below keeps its eighth-turn arrows where shown. One finger turns, two fingers pan, and a pinch zooms.</p>
   <div class="phones">
     <figure>
       <img src="img/phone.jpg" alt="The page on a phone">
@@ -665,25 +546,24 @@
 
 <!-- ============================================================ 12 -->
 <section>
-  <h1><span class="n">14</span>Links, settings and access</h1>
+  <h1><span class="n">12</span>Links, settings and access</h1>
   <div class="cols wide-left">
     <div>
       <h2 style="margin-top:0">Share exactly what you see</h2>
-      <p>The address in the browser follows what you are looking at: the part and piece, the kept sheets, the step, Show me, the view and the theme. Copy it, or use <b>Share → Copy link</b> on the toolstrip’s <b>Explore</b> or <b>Inspecting</b> tab, and anyone who opens it sees the same thing, even in a fresh browser. The browser’s Back button returns to the part before.</p>
+      <p>The address in the browser follows what you are looking at: the part and piece, the kept sheets, the step, Show me, the view and the theme. Copy it, or use <b>Share → Copy link</b> on the toolstrip’s <b>Study</b> or <b>Inspecting</b> tab, and anyone who opens it sees the same thing, even in a fresh browser. The browser’s Back button returns to the part before.</p>
       <table class="links">
         <tbody>
           <tr><td><code>#part=gaskets&amp;piece=right-back</code></td><td>The right–back gasket, inspected</td></tr>
           <tr><td><code>&amp;sheets=ofhc-copper-gasket</code></td><td>…with its sheet kept</td></tr>
           <tr><td><code>&amp;joint=1&amp;step=2</code></td><td>…with the joint opened at step 2</td></tr>
-          <tr><td><code>#quiz=gauge,viewport,laser,needle,probe</code></td><td>A quiz round of those five parts</td></tr>
           <tr><td><code>#theme=blueprint</code></td><td>Opens in the Blueprint theme</td></tr>
-          <tr><td><code>#desk=1</code></td><td>Opens the control desk</td></tr>
+          <tr><td><code>#run=1</code></td><td>Opens How a run works (old <code>#desk=1</code> links too)</td></tr>
         </tbody>
       </table>
       <p class="muted" style="margin-top:1.5mm">A piece or sheet can be named by the start of its name, as <code>piece=right-back</code> above.</p>
 
       <h2>Settings</h2>
-      <p><b>Learn → Keys and gestures</b> opens the inspector’s <b>Controls</b> tab. It starts with two settings, which the page remembers:</p>
+      <p>The inspector’s <b>Controls</b> tab It starts with two settings, which the page remembers:</p>
       <ul>
         <li><b>Text size</b> 1×, 1.5× or 2× scales the sheets, the part’s tools, the view’s labels and the tooltips, for a projector or a lecture hall.</li>
         <li><b>Single-letter keys</b> can be turned off, for speech input or if keys get pressed by accident. The arrows, <kbd>Esc</kbd> and <kbd>Backspace</kbd> still work.</li>
@@ -694,7 +574,6 @@
       <ul>
         <li>The first Tab stop, <b>Skip to the assembly</b>, jumps to the list. In it, <kbd>↑</kbd> <kbd>↓</kbd> move, <kbd>→</kbd> <kbd>←</kbd> open and close a group, <kbd>Enter</kbd> selects, <kbd>Space</kbd> hides or shows, and <kbd>I</kbd> inspects.</li>
         <li>Open the theme menu with <b>Colour</b> on the toolstrip. Its theme buttons are one Tab stop: <kbd>←</kbd> <kbd>→</kbd> switch theme.</li>
-        <li>On the groups’ wheel, <kbd>Enter</kbd> opens a group, the arrows step through its parts, and <kbd>Esc</kbd> folds it.</li>
         <li>A status line announces what changes, and the 3D view has a text description of what it shows and from which side.</li>
         <li>With reduced motion turned on in your system, glides become cuts and the animation stands still.</li>
       </ul>
@@ -708,7 +587,7 @@
 
 <!-- ============================================================ 13 -->
 <section>
-  <h1><span class="n">15</span>Keys and gestures</h1>
+  <h1><span class="n">13</span>Keys and gestures</h1>
   <p class="lede">Click the model first so it has the keys. With single-letter keys turned off, only the arrows, <kbd>Esc</kbd> and <kbd>Backspace</kbd> work.</p>
   <div class="cheat">
     <div>
@@ -743,8 +622,6 @@
         <tr><td>Rest on a sub-part</td><td>Preview its sheet</td></tr>
         <tr><td>Double-click space</td><td>Home view</td></tr>
         <tr><td>Turntable <b>‹</b> <b>›</b></td><td>Where the panels stack (960 px or less): an eighth-turn step</td></tr>
-        <tr><td>Rest on the wheel</td><td>Fan a group’s parts out</td></tr>
-        <tr><td>Click the emergency stop</td><td>At the control desk: trip it</td></tr>
       </tbody></table>
     </div>
     <div>
