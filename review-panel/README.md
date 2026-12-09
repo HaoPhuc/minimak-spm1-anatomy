@@ -25,7 +25,7 @@ The screenshots the papers cite are not committed. They are in the git-ignored `
 working copy that ran the panel. The paths in [1-brief.md](1-brief.md) are that machine's.
 
 [`shot.mjs`](shot.mjs) is the driver the critics used: a static server, headless Chrome on the GPU and the DevTools
-Protocol, with scenario steps for clicks, drags, wheel, keys, touch taps and clipped screenshots. Use it to run the
+Protocol, with scenario steps for clicks, drags, wheel, keys, touch taps, clipped screenshots, print media and PDFs. Use it to run the
 plan's *done when* checks:
 
 ```bash

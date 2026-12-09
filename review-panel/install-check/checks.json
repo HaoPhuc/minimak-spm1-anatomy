@@ -1,0 +1,73 @@
+[
+  {
+    "name": "install-data",
+    "w": 1440, "h": 900, "theme": "light",
+    "steps": [{ "jsFile": ["../strip-check/settled.js", "../strip-check/common.js", "data.js"] }]
+  },
+  {
+    "name": "install-screen",
+    "w": 1440, "h": 900, "theme": "light",
+    "steps": [{ "jsFile": ["../strip-check/settled.js", "../strip-check/common.js", "screen.js"] }]
+  },
+  {
+    "name": "install-keyboard",
+    "w": 1440, "h": 900, "theme": "light",
+    "steps": [
+      { "jsFile": ["../strip-check/settled.js", "../strip-check/common.js"] },
+      { "js": "await window.__stripSettled(); __spm1.applyLink('#install=kit'); window.__kb = {}; document.getElementById('instTitle').focus();" },
+      { "keys": ["Tab"] },
+      { "js": "window.__kb.afterTab = document.activeElement.id; window.__kb.ring = getComputedStyle(document.activeElement).outlineStyle; document.querySelector('.inst-j[data-joint=\"vessel-rb\"]').focus();" },
+      { "keys": ["Enter"] },
+      { "js": "window.__kb.afterEnter = document.activeElement.tagName; document.querySelector('#instList input[data-joint=\"vessel-rb\"]').focus();" },
+      { "keys": [" ", "Escape"] },
+      { "jsFile": ["../strip-check/settled.js", "../strip-check/common.js", "keyboard.js"] }
+    ]
+  },
+  {
+    "name": "install-portrait-820",
+    "w": 820, "h": 1180, "theme": "light",
+    "steps": [
+      { "js": "await (async () => { while (!window.__spm1?.hasDrawn()) await new Promise(requestAnimationFrame); })(); __spm1.applyLink('#install=lateral-front'); window.__expectSide = false;" },
+      { "jsFile": ["../strip-check/settled.js", "../strip-check/common.js", "layout.js"] },
+      { "shot": "portrait-820" }
+    ]
+  },
+  {
+    "name": "install-landscape-1024",
+    "w": 1024, "h": 768, "theme": "blueprint",
+    "steps": [
+      { "js": "await (async () => { while (!window.__spm1?.hasDrawn()) await new Promise(requestAnimationFrame); })(); __spm1.applyLink('#install=vessel-rb'); window.__expectSide = true;" },
+      { "jsFile": ["../strip-check/settled.js", "../strip-check/common.js", "layout.js"] },
+      { "shot": "landscape-1024" }
+    ]
+  },
+  {
+    "name": "install-text-200",
+    "w": 640, "h": 400, "dpr": 2, "theme": "greyscale",
+    "steps": [
+      { "js": "await (async () => { while (!window.__spm1?.hasDrawn()) await new Promise(requestAnimationFrame); })(); __spm1.applyLink('#install=stack-gauge'); window.__expectSide = false;" },
+      { "jsFile": ["../strip-check/settled.js", "../strip-check/common.js", "layout.js"] },
+      { "shot": "text-200" }
+    ]
+  },
+  {
+    "name": "install-print-a4",
+    "w": 703, "h": 1000, "theme": "blueprint",
+    "steps": [
+      { "js": "await (async () => { while (!window.__spm1?.hasDrawn()) await new Promise(requestAnimationFrame); })(); __spm1.applyLink('#install=vessel-rb'); __spm1.buildPack();" },
+      { "media": "print" },
+      { "jsFile": ["../strip-check/settled.js", "../strip-check/common.js", "print.js"] },
+      { "pdf": "install-a4", "paper": "A4", "pages": [23, 23] }
+    ]
+  },
+  {
+    "name": "install-print-letter",
+    "w": 725, "h": 960, "theme": "light",
+    "steps": [
+      { "js": "await (async () => { while (!window.__spm1?.hasDrawn()) await new Promise(requestAnimationFrame); })(); __spm1.applyLink('#install=kit&pick=vessel-rb,lateral-front,lateral-front-63,stack-gauge'); __spm1.buildPack();" },
+      { "media": "print" },
+      { "jsFile": ["../strip-check/settled.js", "../strip-check/common.js", "print.js"] },
+      { "pdf": "install-letter", "paper": "Letter", "pages": [5, 5] }
+    ]
+  }
+]

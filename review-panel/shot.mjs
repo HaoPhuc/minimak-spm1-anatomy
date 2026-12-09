@@ -21,7 +21,10 @@
 //       { "wheel": [x, y, dy] },                            // dy < 0 zooms in
 //       { "drag": [x1, y1, x2, y2] },                       // left-drag in 12 steps
 //       { "tap": [x, y] },                                  // touch tap (mobile scenarios)
-//       { "shot": "name", "clip": { "x": 0, "y": 0, "width": 400, "height": 300 }, "scale": 2 }
+//       { "shot": "name", "clip": { "x": 0, "y": 0, "width": 400, "height": 300 }, "scale": 2 },
+//       { "media": "print" },                               // emulate print media ("screen" to go back)
+//       { "pdf": "name", "paper": "A4", "pages": [2, 30] }  // print to name.pdf (A4 or Letter); PASS if the page
+//                                                           // count is in range
 //     ] }
 //
 // Coordinates are CSS pixels of the viewport. Console errors and page exceptions are printed per scenario.
@@ -121,7 +124,8 @@ for (const s of scen) {
   const w = s.w || 1440, h = s.h || 900;
   await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: s.dpr || (s.mobile ? 2 : 1), mobile: !!s.mobile });
   await send('Emulation.setTouchEmulationEnabled', { enabled: !!s.mobile, maxTouchPoints: s.mobile ? 5 : 0 });
-  await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: s.dark ? 'dark' : 'light' }, { name: 'prefers-reduced-motion', value: s.reduced ? 'reduce' : 'no-preference' }] });
+  const features = [{ name: 'prefers-color-scheme', value: s.dark ? 'dark' : 'light' }, { name: 'prefers-reduced-motion', value: s.reduced ? 'reduce' : 'no-preference' }];
+  await send('Emulation.setEmulatedMedia', { features });
   await send('Page.navigate', { url: base });
   await sleep(400);
   await evalJs(`localStorage.clear(); ${s.theme ? `localStorage.setItem('spm1-theme', ${JSON.stringify(s.theme)});` : ''} ${s.setup || ''}`);
@@ -154,6 +158,16 @@ for (const s of scen) {
       await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
       await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await sleep(150);
+    }
+    if (st.media) { await send('Emulation.setEmulatedMedia', { media: st.media === 'screen' ? '' : st.media, features }); await sleep(150); }
+    if (st.pdf) {
+      const [pw, ph] = { A4: [8.27, 11.69], Letter: [8.5, 11] }[st.paper || 'A4'];
+      const r = await send('Page.printToPDF', { paperWidth: pw, paperHeight: ph, printBackground: true });
+      const buf = Buffer.from(r.result.data, 'base64');
+      fs.writeFileSync(path.join(outDir, `${st.pdf}.pdf`), buf);
+      const n = (buf.toString('latin1').match(/\/Type\s*\/Page(?![s\w])/g) || []).length;
+      const [lo, hi] = st.pages || [1, Infinity];
+      console.log('  →', JSON.stringify(`${n >= lo && n <= hi ? 'PASS' : 'FAIL'} ${st.pdf}: ${st.paper || 'A4'} PDF has ${n} pages (${lo}–${hi})`));
     }
     if (st.shot) {
       const shot = await send('Page.captureScreenshot', { format: 'png', ...(st.clip ? { clip: { ...st.clip, scale: st.scale || 1 } } : {}) });

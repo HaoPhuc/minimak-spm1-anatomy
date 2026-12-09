@@ -1053,7 +1053,6 @@
   @media (max-width: 520px) { .statbar { display: none; } }
 
   /* Study keeps Find reachable across desktop and stacked layouts. */
-  #tsExplore { border-bottom: 2px solid var(--sel); font-weight: 700; }
   #tsPart { align-self: center; padding: 0 10px; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
   .app:not(.fold-tree) #bFind { display: none; }
   .ts-util #bFind { flex: none; width: auto; padding-inline: 10px; }
@@ -1097,6 +1096,112 @@
     #sSpread { min-width: 0; flex-shrink: 1; }
     #rowExplore small { display: none; }
   }
+
+  /* ---------- Install: reference sheets per joint ----------
+     The workspace takes the row under the toolstrip; the tree, the view and the inspector step aside. The index of
+     joints and the open sheet scroll on their own. On paper only #instPack prints, black on white whatever the theme. */
+  .ts-tabs button[aria-current="page"] { color: var(--ink); border-bottom: 2px solid var(--sel); font-weight: 700; }
+  .app.installing > :is(.tree, .grip, .view, .insp) { display: none !important; }
+  .app.installing :is(.ts-r2, .statbar) { display: none; }
+  .install { grid-row: 2; grid-column: 1 / -1; min-height: 0; min-width: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr); row-gap: 8px;
+    padding: 12px 16px; background: var(--card); border: 1px solid var(--rule); border-radius: 4px; color: var(--ink); }
+  .install[hidden] { display: none; }
+  .inst-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .inst-title { flex: 1 1 18rem; min-width: 0; }
+  .inst-title h2 { margin: 0; font-size: 1.15rem; font-stretch: 112%; }
+  .inst-title h2:focus { outline: none; }
+  .inst-title p, .inst-note { margin: 2px 0 0; color: var(--muted); font-size: 0.82rem; }
+  .inst-note { margin: 0; max-width: 90ch; }
+  .inst-status, .is-status { display: inline-block; padding: 3px 9px; border: 1.5px solid var(--photo); border-radius: 3px; color: var(--photo); font-weight: 700; font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; }
+  .inst-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+  .install button { font: inherit; font-size: 0.82rem; color: var(--ink); background: var(--soft); border: 1px solid var(--rule); border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+  .install button:hover { background: var(--chip); }
+  .install button:focus-visible, .install input:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
+  .inst-body { min-height: 0; display: grid; grid-template-columns: minmax(15rem, 22rem) minmax(0, 1fr); gap: 14px; }
+  .inst-index, .inst-doc { min-height: 0; overflow: auto; }
+  .inst-index { padding-right: 6px; border-right: 1px solid var(--rule); }
+  .inst-index-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .inst-index h3 { margin: 4px 0; font-size: 0.95rem; }
+  #instCount { color: var(--muted); font-size: 0.78rem; }
+  .inst-pick { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+  .inst-pick button { padding: 4px 8px; font-size: 0.78rem; }
+  .inst-pick button[aria-current="true"] { border-color: var(--sel); box-shadow: inset 0 -2px 0 var(--sel); }
+  .inst-grp { margin: 0 0 10px; padding: 0; border: 0; min-width: 0; }
+  .inst-grp legend { padding: 0; margin-bottom: 4px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .inst-grp legend small { margin-left: 6px; font-weight: 400; letter-spacing: 0; text-transform: none; }
+  .inst-grp ul { list-style: none; margin: 0; padding: 0; }
+  .inst-grp li { display: flex; align-items: center; gap: 6px; }
+  .inst-grp input { width: 1rem; height: 1rem; flex: none; accent-color: var(--sel); }
+  .install .inst-j { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 1px; margin: 1px 0; padding: 5px 8px; text-align: left; background: none; border-color: transparent; }
+  .inst-j .nm { font-size: 0.86rem; }
+  .inst-j .id { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); }
+  .install .inst-j[aria-current="true"] { background: var(--soft); border-color: var(--sel); }
+  .inst-doc { padding: 0 4px 16px 2px; }
+  .inst-doc .is-sheet { max-width: 70rem; }
+  @media (max-width: 960px) {
+    .install { padding: 10px; }
+    .inst-body { grid-template-columns: minmax(0, 1fr); }
+    .inst-index { border-right: 0; border-bottom: 1px solid var(--rule); padding: 0 0 8px; }
+    #instList { max-height: min(22rem, 45vh); overflow: auto; padding-right: 4px; }
+    .inst-doc { overflow: visible; }
+  }
+
+  /* A sheet, on screen and on paper: a title block, then the joint, its kit, its sizes and what awaits the owner. */
+  .is-sheet { font-size: 0.86rem; line-height: 1.45; }
+  .is-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-bottom: 8px; border-bottom: 2px solid currentColor; }
+  .is-kicker { margin: 0; font-size: 0.84em; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .is-head h3 { margin: 2px 0 0; font-size: 1.45em; font-stretch: 112%; }
+  .is-head h3:focus { outline: none; }
+  .is-sub { margin: 2px 0 0; font-family: var(--mono); font-size: 0.9em; color: var(--muted); }
+  .is-block { display: grid; grid-template-columns: auto auto; gap: 2px 10px; margin: 0; font-size: 0.9em; align-content: start; }
+  .is-block dt { color: var(--muted); }
+  .is-block dd { margin: 0; }
+  .is-block .is-status { padding: 0 6px; font-size: 0.92em; }
+  .is-acts { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+  .is-sheet h4 { margin: 18px 0 6px; font-size: 1.1em; }
+  .is-sheet p { margin: 6px 0; max-width: 90ch; }
+  .is-facts { display: grid; grid-template-columns: minmax(8rem, max-content) minmax(0, 1fr); gap: 3px 14px; margin: 0; }
+  .is-facts dt { color: var(--muted); }
+  .is-facts dd { margin: 0; }
+  .is-sheet .tw { overflow-x: auto; }
+  .is-sheet table { width: 100%; border-collapse: collapse; font-size: 0.95em; }
+  .is-sheet th, .is-sheet td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid var(--rule); }
+  .is-sheet thead th { font-size: 0.86em; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); border-bottom: 1.5px solid var(--line); }
+  .is-sheet td.n, .is-sheet th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .is-sheet .mono { font-family: var(--mono); font-size: 0.9em; }
+  .is-sheet .small { color: var(--muted); font-size: 0.9em; }
+  .await { display: inline-block; padding: 0 6px; border: 1px dashed var(--photo); border-radius: 3px; color: var(--photo); font-size: 0.9em; font-weight: 600; white-space: nowrap; }
+  .ev { display: inline-block; padding: 0 6px; border-radius: 3px; font-size: 0.9em; white-space: nowrap; border: 1px solid var(--rule); color: var(--muted); }
+  .ev-pub { border-color: var(--spec); color: var(--spec); }
+  .ev-std { border-color: var(--spec); color: var(--spec); border-style: dashed; }
+  .ev-photo, .ev-measured { border-color: var(--photo); color: var(--photo); }
+  .is-foot { margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.88em; }
+  .is-foot li { overflow-wrap: anywhere; }
+  .is-foot ul { margin: 4px 0; padding-left: 1.2em; }
+  .is-foot b { color: var(--ink); }
+  .inst-pack { display: none; }
+  @media print {
+    @page { margin: 14mm 12mm; }
+    html.inst-open, html.inst-open body { height: auto !important; overflow: visible !important; background: #fff !important; }
+    html.inst-open body > :not(#instPack) { display: none !important; }
+    html.inst-open #instPack { display: block; color: #000; --ink: #000; --muted: #333; --rule: #999; --line: #000; --photo: #000; --spec: #000; --sel: #000; font-family: var(--sans); }
+    /* A joint's sheet fits one page: smaller type, tighter rows, the facts in two columns, the screen's help left out. */
+    #instPack .is-sheet { break-after: page; font-size: 9pt; line-height: 1.3; }
+    #instPack .is-sheet th, #instPack .is-sheet td { padding: 2px 5px; }
+    #instPack .is-sheet h4 { margin: 9px 0 3px; }
+    #instPack .is-sheet p { margin: 3px 0; }
+    #instPack .is-head { padding-bottom: 5px; }
+    #instPack .is-facts { grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr); gap: 1px 10px; }
+    #instPack .explain { display: none; }
+    #instPack .is-foot { margin-top: 8px; padding-top: 4px; font-size: 0.85em; }
+    #instPack .is-foot ul { margin: 2px 0; }
+    #instPack .is-sheet:last-child { break-after: auto; }
+    #instPack .tw { overflow: visible; }
+    #instPack tr, #instPack .is-facts, #instPack .is-head { break-inside: avoid; }
+    #instPack thead { display: table-header-group; }
+    #instPack h4 { break-after: avoid; }
+    #instPack .await { border-style: dashed; border-color: #000; color: #000; }
+  }
 </style>
 <script>
   // Pick the theme before first paint, so a Greyscale or Blueprint viewer never sees the Colour page flash. A link's
@@ -1119,7 +1224,8 @@
     <div class="ts-r1">
       <div class="brand"><h1>MinimaK SPM1 <span>Anatomy of a tabletop magnetised torus</span></h1></div>
       <nav class="ts-tabs" aria-label="Study workspace">
-        <button type="button" id="tsExplore" aria-label="Study overview" aria-controls="inspBody">Study</button>
+        <button type="button" id="tsExplore" aria-label="Study overview" aria-controls="inspBody" aria-current="page">Study</button>
+        <button type="button" id="tsInstall" aria-label="Install reference sheets" aria-controls="install" title="Install reference: a sheet and a kit for each vacuum joint">Install</button>
         <span id="tsPart" hidden>Inspecting · <b id="tsPartName"></b></span>
       </nav>
       <div class="ts-util">
@@ -1274,15 +1380,49 @@
     </div>
     <div class="panel-body doc" id="inspBody" role="tabpanel"></div>
   </aside>
+  <!-- Install: reference sheets for each physical vacuum joint (joints.js), with the kit they add up to. Built by
+       renderInstall(); #instPack below holds the same sheets for print. -->
+  <section class="install" id="install" aria-labelledby="instTitle" hidden>
+    <header class="inst-head">
+      <div class="inst-title">
+        <h2 id="instTitle" tabindex="-1">Install reference</h2>
+        <p id="instMeta"></p>
+      </div>
+      <span class="inst-status" id="instStatus"></span>
+      <div class="inst-acts">
+        <button type="button" id="instPrint" title="Print the kit and a sheet for each selected joint, or save them as a PDF">Print or save PDF</button>
+        <button type="button" id="instCsv" title="Download the selected joints' kit lines and owner-data gaps as a spreadsheet file">Download CSV</button>
+      </div>
+    </header>
+    <p class="inst-note" id="instNote"></p>
+    <div class="inst-body">
+      <nav class="inst-index" aria-labelledby="instIndexH">
+        <div class="inst-index-head">
+          <h3 id="instIndexH">Joints</h3>
+          <span id="instCount" aria-live="polite"></span>
+        </div>
+        <div class="inst-pick">
+          <button type="button" id="instKit">Kit for the selected</button>
+          <button type="button" id="instAll">Select all</button>
+          <button type="button" id="instNone">Clear</button>
+        </div>
+        <div id="instList"></div>
+      </nav>
+      <div class="inst-doc" id="instDoc"></div>
+    </div>
+  </section>
   <footer class="statbar" id="statbar">
     <div class="hint" id="hint"></div>
     <div class="scale" id="scale2" aria-hidden="true"><i></i><span></span></div>
     <div class="ro" id="roLine" aria-hidden="true"></div>
   </footer>
 </div>
+<!-- The Install sheets as printed: filled just before printing (buildPack), shown only in print. -->
+<div id="instPack" class="inst-pack"></div>
 
 
 <script src="parts.js"></script>
+<script src="joints.js"></script>
 <script src="device.js"></script>
 <script type="module">
 import * as THREE from 'three';
@@ -3618,6 +3758,7 @@ $('toRecord').addEventListener('click', () => {
 });
 $('toDiagram').addEventListener('click', () => { stage.focus(); $('card').scrollIntoView({ block: 'start' }); });
 function findPart() {
+  closeInstall();
   if (!panels.tree && !stacked()) setPanel('tree', true);
   $('search').focus();
   $('search').select();
@@ -5791,9 +5932,16 @@ function setLetterKeys(on) {
 const slug = (t) => t.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 // An exact slug wins; otherwise the first label that starts with it (so piece=right-back finds the joint).
 const slugFind = (list, w, label) => list.find((x) => slug(label(x)) === w) || list.find((x) => slug(label(x)).startsWith(`${w}-`));
-const linkKeyNow = () => [iso.part, iso.focus?.userData.label, state.select, overviewSection].join('|');
+const linkKeyNow = () => [install.open ? `install:${install.joint}` : '', iso.part, iso.focus?.userData.label, state.select, overviewSection].join('|');
 function linkOf() {
   const kv = [];
+  // Install: install=kit or a joint's ID, and pick= the selected joints when not all of them (none: pick=none).
+  if (install.open) {
+    kv.push(['install', install.joint || 'kit']);
+    if (install.pick.size !== INST.JOINTS.length) kv.push(['pick', picked().join(',') || 'none']);
+    if (LOOKS.includes(document.documentElement.dataset.theme)) kv.push(['theme', document.documentElement.dataset.theme]);
+    return `#${kv.map(([k, v]) => `${k}=${v}`).join('&')}`;
+  }
   if (iso.part) {
     kv.push(['part', iso.part]);
     if (iso.focus) kv.push(['piece', slug(iso.focus.userData.label)]);
@@ -5824,6 +5972,13 @@ function applyLink(h) {
   const theme = LOOK_GONE[q.get('theme')] || q.get('theme');
   if (LOOKS.includes(theme) && theme !== themeName()) { document.documentElement.dataset.theme = theme; applyTheme(); }
   overviewSection = '';
+  if (q.has('install')) {
+    const pick = q.get('pick');
+    openInstall(q.get('install'), pick == null ? INST.JOINTS.map((j) => j.id) : pick === 'none' ? [] : pick.split(','));
+    linkKey = linkKeyNow();
+    return;
+  }
+  closeInstall();
   const part = q.get('part');
   if (part && partById.has(part)) {
     const list = piecesOf.get(part) || [];
@@ -5900,6 +6055,7 @@ function syncStrip() {
   }
 }
 $('tsExplore').addEventListener('click', () => {
+  closeInstall();
   if (iso.part) endInspect();
   select(null);
   openInsp('machine');
@@ -6613,6 +6769,8 @@ window.addEventListener('keydown', (e) => {
   if (!inspectEscape && (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT')) return;
   // With single-letter keys off (Controls tab), only keys that are not characters act: arrows, Esc, Backspace.
   if (!letterKeys && e.key.length === 1) return;
+  // Install has no 3D view: of the view's keys only / (Find a part, which leaves Install) acts.
+  if (install.open) { if (e.key === '/') { e.preventDefault(); findPart(); } return; }
   const k = e.key.toLowerCase();
   const onStage = document.activeElement === stage;
   let used = true;
@@ -6863,6 +7021,277 @@ showIndex(false);
 stackedMQ.addEventListener('change', () => showIndex(false));
 setHint();
 setDragMode(dragMode);
+// ---------- Install: a reference sheet for each physical vacuum joint (joints.js) ----------
+// The kit adds up by joint: each item counts once per joint, at that joint's quantity, however many pieces or meshes
+// draw it (the right–back joint is drawn as two flange pieces and a gasket, and still needs one gasket). What no source
+// gives shows as "Awaiting owner data" on screen, on paper and in the CSV alike, and every page says Reference only.
+const INST = window.SPM1_JOINTS;
+const AWAIT = 'Awaiting owner data';
+const KIND_NAME = { fitted: 'Fitted hardware', 'single-use': 'Single-use consumable' };
+const SECTIONS = [
+  ['fitted', 'Fitted hardware', 'Stays in the joint once it is made up.'],
+  ['single-use', 'Single-use consumables', 'Replaced every time the joint is opened: a used copper gasket will not seal again.'],
+  ['option', 'Options', 'Kit for optional equipment, needed only where it is fitted.'],
+];
+const instById = new Map(INST.JOINTS.map((j) => [j.id, j]));
+const instGroup = new Map(INST.GROUPS.map((g) => [g.id, g]));
+const install = { open: false, joint: null, pick: new Set(INST.JOINTS.map((j) => j.id)) };
+const picked = () => INST.JOINTS.filter((j) => install.pick.has(j.id)).map((j) => j.id);
+// Evidence, spelled out: a published source, or how a value was arrived at (a null tag is a derived value).
+const evidenceText = (t) => (srcById.has(t) ? `Published · ${t}` : t === 'std' ? 'Standard reference · S9' : t == null ? 'Derived' : EVIDENCE[t] || t);
+function evidenceChip(t) {
+  const s = el('span', `ev ev-${srcById.has(t) ? 'pub' : t || 'derived'}`, evidenceText(t));
+  s.title = srcById.get(t)?.title || (t in TAGS ? tagTitle(t) : TAGS.derived);
+  return s;
+}
+const awaitChip = () => el('span', 'await', AWAIT);
+const specRows = (k) => k.rows.map((r) => DOCS.SUBDOCS[k.doc].rows.find((x) => x[0] === r)).filter(Boolean);
+// The selected joints' kit, one line per section and sheet: which joints need it, how many each, and the total.
+function kitOf(ids) {
+  const lines = new Map();
+  for (const id of ids) {
+    const j = instById.get(id);
+    for (const k of j.kit) {
+      const sect = j.option ? 'option' : k.kind, key = `${sect}|${k.doc}`;
+      if (!lines.has(key)) lines.set(key, { sect, doc: k.doc, kind: k.kind, joints: [], each: new Set(), total: 0 });
+      const L = lines.get(key);
+      L.joints.push(j.id); L.each.add(k.qty); L.total += k.qty;
+    }
+  }
+  return [...lines.values()];
+}
+function instTable(head, rows, cls = []) {
+  const w = el('div', 'tw'), t = el('table'), th = el('thead'), tr = el('tr'), tb = el('tbody');
+  head.forEach((h, i) => { const c = el('th', cls[i] || null, h); c.scope = 'col'; tr.append(c); });
+  th.append(tr);
+  for (const r of rows) {
+    const row = el('tr');
+    r.forEach((v, i) => { const c = el(i === 0 ? 'th' : 'td', cls[i] || null); if (i === 0) c.scope = 'row'; c.append(...(Array.isArray(v) ? v : [v])); row.append(c); });
+    tb.append(row);
+  }
+  t.append(th, tb); w.append(t);
+  return w;
+}
+function sheetHead(title, sub) {
+  const h = el('header', 'is-head'), t = el('div'), h3 = el('h3', null, title);
+  h3.tabIndex = -1;
+  t.append(el('p', 'is-kicker', 'MinimaK SPM1 · Install reference'), h3);
+  if (sub) t.append(el('p', 'is-sub', sub));
+  const R = INST.RELEASE, dl = el('dl', 'is-block');
+  for (const [k, v] of [['Status', R.status], ['Revision', R.rev], ['Date', R.date], ['Applies to', R.config]]) dl.append(el('dt', null, k), el('dd', k === 'Status' ? 'is-status' : null, v));
+  h.append(t, dl);
+  return h;
+}
+function sheetFoot(tags) {
+  const f = el('footer', 'is-foot'), ids = [...new Set(tags)].filter((t) => srcById.has(t)).sort((a, b) => +a.slice(1) - +b.slice(1));
+  const p = el('p'); p.append(el('b', null, `${INST.RELEASE.status}. `), INST.RELEASE.statusNote);
+  f.append(p);
+  if (ids.length) {
+    const ul = el('ul');
+    for (const id of ids) { const s = srcById.get(id); ul.append(el('li', null, `${id}: ${s.title}${s.who ? ` (${s.who})` : ''}${s.url ? `, ${s.url}` : ''}`)); }
+    f.append(el('p', null, 'Sources'), ul);
+  }
+  return f;
+}
+const button = (label, fn, title) => { const b = el('button', null, label); b.type = 'button'; if (title) b.title = title; b.addEventListener('click', fn); return b; };
+// One joint's sheet. On screen it has its actions; in the print pack it does not.
+function jointSheet(j, screen) {
+  const g = instGroup.get(j.group), s = el('article', 'is-sheet');
+  s.dataset.joint = j.id;
+  s.append(sheetHead(j.name, `${j.id} · ${g.name} · ${j.size}`));
+  if (screen) {
+    const a = el('div', 'is-acts');
+    a.append(button('← Kit for the selected', () => openJoint(null)), button('Show in the 3D view', () => showJoint(j), 'Leave Install and inspect this joint in the model'));
+    s.append(a);
+  }
+  s.append(el('h4', null, 'The joint'));
+  const dl = el('dl', 'is-facts');
+  const facts = [
+    ['End A', j.ends[0]],
+    ['End B', j.ends[1]],
+    ['Where', j.side],
+    ['Type', j.kind === 'CF' ? 'ConFlat, bolted: a copper gasket between two knife edges' : 'ISO-KF, clamped: a centring ring and O-ring between two flanges'],
+  ];
+  if (j.kind === 'CF') facts.push(['Bolt heads', `drawn on ${j.heads}`]);
+  if (j.option) facts.push(['Fitted', 'Optional equipment']);
+  for (const [k, v] of facts) dl.append(el('dt', null, k), el('dd', null, v));
+  s.append(dl);
+  if (j.note) s.append(el('p', 'small', j.note));
+  s.append(el('h4', null, 'Kit for this joint'));
+  s.append(instTable(['Item', 'Kind', 'Drawn qty', 'Unit', 'Confirmed stock'],
+    j.kit.map((k) => [DOCS.SUBDOCS[k.doc].title, j.option ? `Option · ${KIND_NAME[k.kind]}` : KIND_NAME[k.kind], String(k.qty), 'pcs', awaitChip()]), [null, null, 'n', null, null]));
+  s.append(el('p', 'small explain', 'Drawn quantity is what the model shows for this one joint. Confirmed stock is for the owner to fill in from the parts actually held.'));
+  s.append(el('h4', null, 'Sizes from the sheets'));
+  const rows = [];
+  for (const k of j.kit) for (const [n, v, t] of specRows(k)) rows.push([DOCS.SUBDOCS[k.doc].title, n, v, evidenceChip(t)]);
+  s.append(instTable(['Item', 'Property', 'Value', 'Evidence'], rows));
+  s.append(el('h4', null, 'Awaiting owner data'));
+  s.append(el('p', 'small explain', 'A field sheet needs these, and no source gives them. They stay open until the owner supplies them.'));
+  s.append(instTable(['Field', 'What is needed', 'Value'], j.gaps.map(([k, v]) => [k, v, awaitChip()])));
+  s.append(sheetFoot([...j.tags, ...j.kit.flatMap((k) => specRows(k).map((r) => r[2]))]));
+  return s;
+}
+// The kit for the selected joints, by section.
+function kitSheet(ids, screen) {
+  const s = el('article', 'is-sheet');
+  s.dataset.kit = ids.join(',');
+  const all = ids.length === INST.JOINTS.length;
+  s.append(sheetHead(all ? `Kit for all ${ids.length} joints` : `Kit for ${ids.length} of ${INST.JOINTS.length} joints`, ids.length ? (all ? 'Every vacuum joint in the model' : ids.join(' · ')) : 'No joints selected'));
+  if (!ids.length) { s.append(el('p', null, 'Tick joints in the list to add up their kit.')); return s; }
+  s.append(el('p', null, 'Each joint counts its kit once, at its own quantity: a joint drawn as two flanges and a gasket still needs one gasket. Drawn quantity is what the model shows; confirmed stock is for the owner to fill in.'));
+  const lines = kitOf(ids);
+  for (const [sect, name, what] of SECTIONS) {
+    const mine = lines.filter((L) => L.sect === sect);
+    if (!mine.length) continue;
+    s.append(el('h4', null, name), el('p', 'small', what));
+    s.append(instTable(['Item', 'Each joint', 'Joints', 'Total drawn', 'Unit', 'Confirmed stock'],
+      mine.map((L) => {
+        const d = DOCS.SUBDOCS[L.doc], spec = specRows(instById.get(L.joints[0]).kit.find((k) => k.doc === L.doc)).find((r) => r[0] === 'Thread');
+        const item = [el('span', null, d.title)];
+        if (spec) item.push(el('br'), el('span', 'small', `Thread ${spec[1].replace(/\s*\(.*$/, '')}`));
+        const js = [el('span', null, `${L.joints.length}: `), el('span', 'mono', L.joints.join(', '))];
+        return [item, [...L.each].join(' or '), js, String(L.total), 'pcs', awaitChip()];
+      }), [null, 'n', null, 'n', null, null]));
+  }
+  s.append(el('h4', null, 'Spares'));
+  const p = el('p'); p.append('No spares are published. Gaskets are single use, so a spare per joint to be opened is usual practice; how many to hold: ', awaitChip());
+  s.append(p);
+  if (screen) s.append(el('p', 'small', 'Open a joint in the list for its sheet: its two ends, the sizes behind each item and what awaits the owner.'));
+  s.append(sheetFoot(ids.flatMap((id) => instById.get(id).tags)));
+  return s;
+}
+
+// The CSV: one line per joint and kit item, one per owner-data gap, then the kit totals. Unknowns stay in it as
+// "Awaiting owner data", and each value keeps its unit and its evidence.
+function csvOf(ids) {
+  const R = INST.RELEASE;
+  const head = ['revision', 'status', 'joint_id', 'joint_name', 'group', 'size', 'end_a', 'end_b', 'line', 'item', 'sheet', 'qty_per_joint', 'qty_total', 'unit', 'confirmed_stock', 'spec', 'evidence', 'note'];
+  const rows = [head];
+  for (const id of ids) {
+    const j = instById.get(id), base = [R.rev, R.status, j.id, j.name, instGroup.get(j.group).name, j.size, j.ends[0], j.ends[1]];
+    for (const k of j.kit) {
+      const sr = specRows(k);
+      rows.push([...base, j.option ? `option, ${KIND_NAME[k.kind].toLowerCase()}` : KIND_NAME[k.kind].toLowerCase(), DOCS.SUBDOCS[k.doc].title, k.doc, k.qty, '', 'pcs', AWAIT,
+        sr.map(([n, v]) => `${n}: ${v}`).join('; '), sr.map(([n, , t]) => `${n}: ${evidenceText(t)}`).join('; '), j.note || '']);
+    }
+    for (const [k, v] of j.gaps) rows.push([...base, 'owner data', k, '', '', '', '', AWAIT, v, '', '']);
+  }
+  for (const L of kitOf(ids)) {
+    rows.push([R.rev, R.status, '', `Kit total, ${L.joints.length} joint${L.joints.length === 1 ? '' : 's'}`, '', '', '', '', `kit total, ${SECTIONS.find((x) => x[0] === L.sect)[1].toLowerCase()}`,
+      DOCS.SUBDOCS[L.doc].title, L.doc, [...L.each].join(' or '), L.total, 'pcs', AWAIT, '', '', `Joints: ${L.joints.join(' ')}`]);
+  }
+  rows.push([R.rev, R.status, '', 'Spares', '', '', '', '', 'spares', 'Spares', '', '', '', '', AWAIT, 'No spares are published.', '', '']);
+  const cell = (v) => { const t = String(v ?? ''); return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  return rows.map((r) => r.map(cell).join(',')).join('\r\n') + '\r\n';
+}
+function downloadCsv() {
+  const ids = picked();
+  if (!ids.length) { announce('Select at least one joint first.'); return; }
+  const a = el('a');
+  a.href = URL.createObjectURL(new Blob(['﻿', csvOf(ids)], { type: 'text/csv;charset=utf-8' }));
+  a.download = `spm1-install-${slug(INST.RELEASE.rev)}.csv`;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  announce(`Downloaded the CSV for ${ids.length} joint${ids.length === 1 ? '' : 's'}.`);
+}
+// The print pack: the kit, then a sheet per selected joint, each from a new page.
+function buildPack() {
+  const ids = picked();
+  $('instPack').replaceChildren(kitSheet(ids, false), ...ids.map((id) => jointSheet(instById.get(id), false)));
+}
+
+function renderIndex() {
+  const box = $('instList');
+  box.replaceChildren();
+  for (const g of INST.GROUPS) {
+    const fs = el('fieldset', 'inst-grp'), lg = el('legend', null, g.name), ul = el('ul');
+    lg.append(el('small', null, g.size));
+    for (const j of INST.JOINTS.filter((x) => x.group === g.id)) {
+      const li = el('li'), cb = el('input'), b = el('button', 'inst-j');
+      cb.type = 'checkbox';
+      cb.dataset.joint = j.id;
+      cb.setAttribute('aria-label', `Add ${j.name} to the kit`);
+      cb.addEventListener('change', () => { if (cb.checked) install.pick.add(j.id); else install.pick.delete(j.id); syncIndex(); if (!install.joint) renderInstallDoc(); });
+      b.type = 'button';
+      b.dataset.joint = j.id;
+      b.append(el('span', 'nm', j.name), el('span', 'id', `${j.id} · ${j.size}`));
+      b.addEventListener('click', () => openJoint(j.id));
+      li.append(cb, b);
+      ul.append(li);
+    }
+    fs.append(lg, ul);
+    box.append(fs);
+  }
+}
+function syncIndex() {
+  for (const cb of $('instList').querySelectorAll('input')) cb.checked = install.pick.has(cb.dataset.joint);
+  for (const b of $('instList').querySelectorAll('.inst-j')) { if (b.dataset.joint === install.joint) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); }
+  if (install.joint) $('instKit').removeAttribute('aria-current'); else $('instKit').setAttribute('aria-current', 'true');
+  $('instCount').textContent = `${install.pick.size} of ${INST.JOINTS.length} selected`;
+}
+function renderInstallDoc() {
+  const doc = $('instDoc'), j = instById.get(install.joint);
+  doc.replaceChildren(j ? jointSheet(j, true) : kitSheet(picked(), true));
+  doc.scrollTop = 0;
+}
+function renderInstall() {
+  const R = INST.RELEASE;
+  $('instMeta').textContent = `${INST.JOINTS.length} vacuum joints · ${R.config} · ${R.rev}, ${R.date}`;
+  $('instStatus').textContent = R.status;
+  $('instNote').textContent = R.statusNote;
+  renderIndex();
+  syncIndex();
+  renderInstallDoc();
+}
+function openInstall(joint = null, pick = null) {
+  if (iso.part) endInspect();
+  if (state.select) select(null);
+  if (pick != null) install.pick = new Set(pick.filter((id) => instById.has(id)));
+  install.joint = instById.has(joint) ? joint : null;
+  if (!install.open) {
+    install.open = true;
+    document.documentElement.classList.add('inst-open');
+    document.querySelector('.app').classList.add('installing');
+    $('install').hidden = false;
+    $('tsExplore').removeAttribute('aria-current');
+    $('tsInstall').setAttribute('aria-current', 'page');
+  }
+  renderInstall();
+  $('instTitle').focus({ preventScroll: true });
+  announce(install.joint ? `Install sheet: ${instById.get(install.joint).name}.` : 'Install reference.');
+}
+function closeInstall() {
+  if (!install.open) return;
+  install.open = false;
+  document.documentElement.classList.remove('inst-open');
+  document.querySelector('.app').classList.remove('installing');
+  $('install').hidden = true;
+  $('tsInstall').removeAttribute('aria-current');
+  $('tsExplore').setAttribute('aria-current', 'page');
+  dirty = true;
+}
+function openJoint(id) {
+  install.joint = instById.has(id) ? id : null;
+  syncIndex();
+  renderInstallDoc();
+  $('instDoc').querySelector('h3')?.focus({ preventScroll: true });
+  if (stacked()) $('instDoc').scrollIntoView({ block: 'start' });
+}
+function showJoint(j) {
+  closeInstall();
+  const [part, label] = j.show;
+  const pc = (piecesOf.get(part) || []).find((x) => x.userData.label === label) || null;
+  inspect(part, pc);
+  $('bDone')?.focus({ preventScroll: true });
+}
+$('tsInstall').addEventListener('click', () => { if (!install.open) openInstall(install.joint); else $('instTitle').focus(); });
+$('instKit').addEventListener('click', () => openJoint(null));
+$('instAll').addEventListener('click', () => { install.pick = new Set(INST.JOINTS.map((j) => j.id)); syncIndex(); if (!install.joint) renderInstallDoc(); });
+$('instNone').addEventListener('click', () => { install.pick.clear(); syncIndex(); if (!install.joint) renderInstallDoc(); });
+$('instCsv').addEventListener('click', downloadCsv);
+$('instPrint').addEventListener('click', () => { buildPack(); window.print(); });
+window.addEventListener('beforeprint', () => { if (install.open) buildPack(); });
+
 setSpinAxis(spinAxis);
 applyPanels();
 buildTree();
@@ -6882,6 +7311,7 @@ requestAnimationFrame(frame);
 window.__spm1 = { hasDrawn: () => footFitted, strip, syncStrip, view, goal, iso, setSpinAxis, spinAxis: () => spinAxis, state, HUD, panels, inspect, endInspect, select, lookFrom, setExplode, setCut, setApart, focusPiece, piecesOf, fitAll, resetView, keepSheet, toggleSub, setLive, pinSheet, unpinSheet, setFocus, stepPiece, setScreens, setPanel, togglePanels, tidySheets, foldAllSheets, closeAllSheets, hudInsets, screenBoxOf, boxOfPart, boxOfPiece,
   // Read-only snapshots of the table weights after the last draw.
   lineInfo, setTab, joinOf, setScale, setLetterKeys, dockLayout, linkOf, draft, dimAt,
+  install, openInstall, closeInstall, openJoint, kitOf, csvOf, buildPack,
   setGrid: (v) => { draft.grid = v; applyTheme(); },
   showMe, endShow, boxOfSub, seatBox, freeRect, toScreen, screenRect, ov,
   setStep, stepBy, stepList, setJoint, jointHere, loupe, ringOf, oneOf, applyLink, subMeshes,
