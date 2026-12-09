@@ -253,6 +253,7 @@ Arrows turn, Shift+arrows pan, `+`/`−` zoom, `0` resets, `A` fits everything, 
 | [`PLAN.md`](PLAN.md) | The first critique and plan for Inspect; its three phases are done |
 | [`PLAN-2.md`](PLAN-2.md) | The next plan, from an eight-critic review panel: inspecting small parts, Stark-style, and showing where they go; Phases 0 to 3 are done. Its record is in [`review-panel/`](review-panel/) |
 | [`PLAN-3.md`](PLAN-3.md) | Historical: the guided analysis that phase 1 removed, with the control inventory it used |
+| [`PLAN-4.md`](PLAN-4.md) | Next, waiting for inputs: the owner's drawings and data for the TU/e machine, then CAD and simulation export (GLB, STL, MuJoCo, STEP). Received drawings go in `private/`, which git ignores |
 | [`review-panel/guide-check/`](review-panel/guide-check/README.md) | The viewport example on desktop, with reduced motion and on a phone: 61 checks |
 | [`review-panel/strip-check/`](review-panel/strip-check/README.md) | Toolstrip, panels, search, inspection, sheets, keyboard, touch and layout: 4,287 checks |
 | [`review-panel/install-check/`](review-panel/install-check/README.md) | Install: joint data, kit arithmetic, screen, keyboard, layouts, print and PDFs: 111 checks |
