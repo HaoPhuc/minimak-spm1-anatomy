@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 S, O = os.path.join(HERE, 'shots'), os.path.join(HERE, 'img')
 os.makedirs(O, exist_ok=True)
 
-FULL = ['first', 'run', 'inspect', 'apart', 'sheets', 'showme', 'explode', 'greyscale', 'blueprint']
+FULL = ['first', 'run', 'inspect', 'apart', 'sheets', 'showme', 'explode', 'greyscale', 'blueprint', 'install']
 PHONE = ['phone', 'phone-inspect', 'phone-more']
 CROPS = {
     'bar': ('apart', 16, 48, 1264, 102),        # the Inspecting tab's tools, without the step's caption
