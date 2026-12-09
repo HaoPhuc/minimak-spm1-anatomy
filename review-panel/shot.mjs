@@ -9,7 +9,7 @@
 //     "dpr": 1, "mobile": false,                           // mobile: true emulates a touch phone (taps via "tap")
 //     "dark": false,                                       // emulate prefers-color-scheme: dark
 //     "reduced": false,                                    // emulate prefers-reduced-motion: reduce
-//     "theme": "light" | "greyscale" | "dark",             // saved theme ('dark' = hologram)
+//     "theme": "light" | "greyscale" | "blueprint",        // saved theme
 //     "setup": "js run before the reload, e.g. localStorage",
 //     "steps": [
 //       { "js": "__spm1.inspect('tf')" },                  // body of an async function; a returned value is printed

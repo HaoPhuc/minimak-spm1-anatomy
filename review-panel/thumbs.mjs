@@ -5,7 +5,7 @@
 // Run it again after a part's drawing changes. For each theme it loads the page, folds both panels, turns the sheets
 // and the ghost off, hides the view's own labels and buttons, then inspects each part in turn (DOCS.PARTS order), waits
 // for the camera to settle, and crops a square round the part's box on screen, 160 px across, as WebP:
-// <outDir>/<theme>/<part id>.webp, with the theme as themeName() gives it (light, greyscale, blueprint, dark).
+// <outDir>/<theme>/<part id>.webp, with the theme as themeName() gives it (light, greyscale, blueprint).
 // Headless Chrome on the GPU (ANGLE d3d11) and CDP, as shot.mjs.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -14,7 +14,7 @@ import os from 'node:os';
 import { spawn } from 'node:child_process';
 
 const [root = '.', outDir = 'thumbs'] = process.argv.slice(2);
-const THEMES = ['light', 'greyscale', 'blueprint', 'dark'];
+const THEMES = ['light', 'greyscale', 'blueprint'];
 const SIZE = 160;
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.json': 'application/json' };
