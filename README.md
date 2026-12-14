@@ -101,6 +101,14 @@ The order follows the webinar (S4 slides 16–27). No operating procedure is pub
 
 **Viewport example** (the link at the top of Overview, or `#example=viewport`) is a short worked example of reading the page. The left viewport bolts directly to its lateral port. **Locate the 16 bolts** inspects the left viewport with its bolt sheet open: the hole row gives Ø8.4 mm with its **S9** tag, the thread is marked *Standard reference* and the length *Derived*. **Read the flange dimensions** opens the flange's sheet. A source tag opens the Sources tab at that reference; its back link returns to the same row, piece and sheet. Browser Back returns to the overview. It uses the ordinary controls: nothing is locked or replayed.
 
+### Voice control
+
+**Voice** on the toolstrip (or `V`) listens for one command or question at a time, using the browser's own speech recognition: no account, no API key and no model in charge of the scene. The bar over the view shows what was heard before it acts. Commands run through the same functions as the buttons and keys: “go to the TF coils”, “inspect the vacuum pump”, “detach the left viewport”, “take apart the viewports”, “explode the machine”, “turn left”, “hide the optical table”, “reset”. Part names match generously, including spoken aliases (“ring magnets”, “pirani gauge”, “e stop”) and pieces named by where they sit (“left viewport”, “front quarter”).
+
+Questions are answered only from material already on the page: each part's purpose, practical notes, specification rows, piece rows and connections in `parts.js`. “What does the Langmuir probe do?”, “how many TF coils are there?” and “what is the major radius?” select the part they are about, show the passage with its source tags, and read it aloud unless **Speak** is turned off in the voice bar. If the page does not cover something, it says so rather than inventing a specification. Typing in the voice bar does the same thing, for browsers without speech recognition and for quiet rooms; where recognition exists, the browser may send the audio to its own speech service, as it does for any site using the Web Speech API.
+
+The command parser and answer retrieval are in [`voice.js`](voice.js), kept free of DOM and three.js code so they can be checked on their own; `index.html` performs each action.
+
 ### Install
 
 **Install** on the toolstrip opens a reference sheet for each of the 21 vacuum joints: the four vessel joints, the lateral ports, the top and bottom ports, the gauge and gas stack, and the KF joints of the pumping line. The tree, the view and the inspector step aside for it; **Study** brings them back. Every sheet is **Reference only**: it identifies a joint and checks a kit, and is not an approved procedure.
@@ -115,19 +123,21 @@ The joints are in [`joints.js`](joints.js). In Install only `/` (find a part, wh
 
 ### Checks
 
-Four suites drive the page in headless Chrome. Run each from the repository root, one at a time, so renderer contention cannot affect the results:
+Five suites drive the page in headless Chrome. Run each from the repository root, one at a time, so renderer contention cannot affect the results:
 
 ```bash
 node review-panel/shot.mjs . review-panel/strip-check/checks.json review-panel/strip-check/out
 node review-panel/shot.mjs . review-panel/desk-check/checks.json review-panel/desk-check/out
 node review-panel/shot.mjs . review-panel/guide-check/checks.json review-panel/guide-check/out
 node review-panel/shot.mjs . review-panel/install-check/checks.json review-panel/install-check/out
+node review-panel/shot.mjs . review-panel/voice-check/checks.json review-panel/voice-check/out
 ```
 
 - [`review-panel/strip-check/`](review-panel/strip-check/README.md): the toolstrip, panels, search, selection, inspection, sheets, keyboard and touch, and layout in every theme; 4,287 checks.
 - [`review-panel/desk-check/`](review-panel/desk-check/README.md): **How a run works** and old desk links; 28 checks.
 - [`review-panel/guide-check/`](review-panel/guide-check/README.md): the viewport example on desktop, with reduced motion and on a phone; 61 checks.
 - [`review-panel/install-check/`](review-panel/install-check/README.md): the joint data against the model, the kit's arithmetic, Install on screen, keyboard, three layouts, print and the A4 and Letter PDFs; 111 checks.
+- [`review-panel/voice-check/`](review-panel/voice-check/README.md): voice transcripts driven through the page — go to, inspect, take apart, grounded questions, explode, reset and the typed fallback; 13 checks on desktop and phone.
 
 ### Words explained where they are used
 
@@ -236,7 +246,7 @@ The model’s animation runs at 30 frames a second while the page is idle, and s
 
 ### Keys
 
-Arrows turn, Shift+arrows pan, `+`/`−` zoom, `0` resets, `A` fits everything, `1`–`4` pick a view, `E` explode, `[` `]` spread, `C` cutaway, `I` inspect, `T` take apart, `J` open the joint, `,` `.` previous and next piece, `G` ghost, `S` sheets, `Z` Show me, `L` floating sheets back into the column, `Backspace` back to the previous part, `Esc` one step back, `F` panels, `H` hide, `O`/`P` left-drag turns or pans, `R` turn about the machine's axis or the middle of the view.
+Arrows turn, Shift+arrows pan, `+`/`−` zoom, `0` resets, `A` fits everything, `1`–`4` pick a view, `E` explode, `[` `]` spread, `C` cutaway, `I` inspect, `T` take apart, `J` open the joint, `,` `.` previous and next piece, `G` ghost, `S` sheets, `Z` Show me, `L` floating sheets back into the column, `Backspace` back to the previous part, `Esc` one step back, `F` panels, `V` voice control, `H` hide, `O`/`P` left-drag turns or pans, `R` turn about the machine's axis or the middle of the view.
 
 ### Settings, links and access
 
@@ -255,6 +265,7 @@ Arrows turn, Shift+arrows pan, `+`/`−` zoom, `0` resets, `A` fits everything, 
 | [`device.js`](device.js) | The geometry in centimetres. One table of dimensions (`D`) at the top, the ConFlat sizes (`CF`), and `DETACH`, how far each part travels when inspected. Each piece carries `apart`, where it goes in the exploded view. Each mesh carries `sub`, the sub-part it belongs to, and `ex`, where that sub-part goes when the part is taken apart |
 | [`parts.js`](parts.js) | The documentation: `SOURCES`, `GROUPS`, one entry per component in `PARTS` (with `pieces` where the pieces differ), `NOT_DRAWN`, how each connected pair attaches (`JOINS`), the run steps (`RUN`), the fitting order (`ORDER`), the glossary (`GLOSSARY`), and the sub-part sheets (`SUBDOCS`, `SUBMAP`). A pair in `connects` with no join, or a join for parts that do not connect, is reported in the browser console |
 | [`joints.js`](joints.js) | The Install reference: `RELEASE` (status, revision, date), `GROUPS`, and `JOINTS`, one entry per physical vacuum joint with its ID, two ends, the drawn pieces, its kit (each item a sheet in `SUBDOCS`, a quantity for that one joint, fitted or single-use, and the drawn sub-part it is counted from) and the fields awaiting owner data |
+| [`voice.js`](voice.js) | Voice control's brain, with no DOM or three.js in it: spoken aliases for each part, the transcript-to-action parser, and question answering retrieved from the part documentation in `parts.js` |
 | [`PLAN.md`](PLAN.md) | The first critique and plan for Inspect; its three phases are done |
 | [`PLAN-2.md`](PLAN-2.md) | The next plan, from an eight-critic review panel: inspecting small parts, Stark-style, and showing where they go; Phases 0 to 3 are done. Its record is in [`review-panel/`](review-panel/) |
 | [`PLAN-3.md`](PLAN-3.md) | Historical: the guided analysis that phase 1 removed, with the control inventory it used |
@@ -263,6 +274,7 @@ Arrows turn, Shift+arrows pan, `+`/`−` zoom, `0` resets, `A` fits everything, 
 | [`review-panel/strip-check/`](review-panel/strip-check/README.md) | Toolstrip, panels, search, inspection, sheets, keyboard, touch and layout: 4,287 checks |
 | [`review-panel/install-check/`](review-panel/install-check/README.md) | Install: joint data, kit arithmetic, screen, keyboard, layouts, print and PDFs: 111 checks |
 | [`review-panel/desk-check/`](review-panel/desk-check/README.md) | How a run works and old desk links: 28 checks |
+| [`review-panel/voice-check/`](review-panel/voice-check/README.md) | Voice commands and grounded questions, desktop and phone: 13 checks each |
 | [`docs/user-guide.pdf`](docs/user-guide.pdf) | The user guide. [`docs/guide/`](docs/guide/README.md) has its page, the scenarios its screenshots are taken from, and how to print it again |
 
 ## Sources

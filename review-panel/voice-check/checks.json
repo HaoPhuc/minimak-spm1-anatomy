@@ -1,0 +1,1 @@
+[{"h":900,"name":"voice-check-desktop","steps":[{"jsFile":["../strip-check/settled.js","../strip-check/common.js","run.js"]},{"shot":"voice-bar"}],"theme":"light","w":1440},{"h":844,"mobile":true,"name":"voice-check-phone","reduced":true,"steps":[{"jsFile":["../strip-check/settled.js","../strip-check/common.js","run.js"]},{"shot":"voice-bar-phone"}],"theme":"light","w":390}]

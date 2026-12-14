@@ -1,0 +1,14 @@
+# Voice checks
+
+Scenarios for [`../shot.mjs`](../shot.mjs), run in headless Chrome; each prints a line per thing
+checked, `PASS` or `FAIL`. From the repository's root:
+
+```bash
+node review-panel/shot.mjs . review-panel/voice-check/checks.json review-panel/voice-check/out
+```
+
+Speech recognition itself needs a microphone and a browser speech service, so the checks feed
+transcripts through `__spm1.voiceCommand`, the same entry point recognition uses, and assert what
+the page does: go to, inspect, take apart, a grounded question with sources, a count, an uncovered
+question, explode, reset, an unheard command, and the typed fallback in the voice bar. Desktop and
+phone, 13 checks each including the no-console-errors line. `out/` is not committed.

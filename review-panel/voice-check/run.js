@@ -1,0 +1,42 @@
+// Voice commands, driven through the same entry point speech recognition uses.
+// Recognition itself needs a microphone and a browser speech service, so the
+// checks feed transcripts in and assert what the page does with them.
+A.voice.speak = false;
+ok('voice button is on the toolstrip', shown($('bVoice')));
+ok('voice bar starts hidden', $('voiceBar').hidden);
+
+let cmd = A.voiceCommand('Go to the toroidal field coils');
+ok('go to selects the TF coils without inspecting', cmd.action === 'focus' && A.state.select === 'tf' && !A.iso.part);
+
+cmd = A.voiceCommand('Inspect the vacuum pump');
+ok('inspect opens the pump', cmd.action === 'inspect' && A.iso.part === 'pump');
+
+cmd = A.voiceCommand('Take apart the viewports');
+ok('take apart inspects and separates a viewport', cmd.action === 'apart' && A.iso.part === 'viewport' && A.iso.apart);
+
+cmd = A.voiceCommand('What does the rotary vane pump do?');
+ok('a question is answered from the pump record', cmd.action === 'question' && cmd.answer.partId === 'pump' && cmd.answer.sources.length > 0);
+ok('the answer is shown in the voice bar', !$('voiceAnswer').hidden && $('voiceAnswer').textContent.includes('rotary vane pump'));
+
+cmd = A.voiceCommand('How many TF coils are there?');
+ok('a count question uses the part count', cmd.answer.partId === 'tf' && cmd.answer.answer.includes('8'));
+
+cmd = A.voiceCommand('What does the divertor do?');
+ok('an uncovered question says so instead of inventing', cmd.answer.sources.length === 0 && cmd.answer.answer.includes('does not cover'));
+
+cmd = A.voiceCommand('Explode the machine');
+ok('explode works by voice', cmd.action === 'explode' && A.state.explode && !A.iso.part);
+
+cmd = A.voiceCommand('Reset');
+ok('reset returns to the whole machine', cmd.action === 'home' && !A.state.explode && !A.state.select);
+
+cmd = A.voiceCommand('flibberty gibbet');
+ok('an unheard command changes nothing', cmd.action === 'unknown' && !A.state.select && !A.iso.part);
+
+// The typed fallback in the bar runs the same commands.
+$('voiceBar').hidden = false;
+$('voiceText').value = 'show the gasket';
+$('voiceForm').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+ok('typing in the voice bar selects the gasket', A.state.select === 'gaskets');
+
+return finish();
