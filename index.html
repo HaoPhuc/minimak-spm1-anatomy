@@ -351,12 +351,12 @@
   .voicebar.listening .voice-dot { background: var(--sel); animation: voice-pulse 1.1s ease-in-out infinite; }
   @keyframes voice-pulse { 50% { opacity: 0.35; } }
   @media (prefers-reduced-motion: reduce) { .voicebar.listening .voice-dot { animation: none; } }
-  .voice-state { flex: 1 1 auto; min-width: 0; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+  .voice-state { flex: 1 1 auto; min-width: 0; font-size: calc(13px * var(--ui-scale, 1)); font-weight: 600; overflow-wrap: anywhere; }
   .voice-head button { flex: none; border: 1px solid var(--line); background: var(--card); color: inherit;
     border-radius: 6px; padding: 4px 9px; font-size: 12.5px; cursor: pointer; }
   .voice-head button:hover { background: var(--soft); }
   .voice-head button[aria-pressed="true"] { background: var(--chip); box-shadow: inset 0 -2px 0 var(--ink); }
-  .voice-answer { margin: 8px 0 0; font-size: 13.5px; line-height: 1.45; }
+  .voice-answer { margin: 8px 0 0; font-size: calc(13.5px * var(--ui-scale, 1)); line-height: 1.45; }
   .voice-answer[hidden] { display: none; }
   .voice-answer .srcs { display: block; margin-top: 4px; color: var(--muted); font: 500 11px/1.4 var(--mono); }
   .voice-form { display: flex; gap: 6px; margin-top: 9px; }
@@ -368,6 +368,7 @@
   .ts-util #bVoice[aria-pressed="true"] { background: var(--chip); box-shadow: inset 0 -2px 0 var(--ink); }
   .ts-util #bVoice svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   @media (max-width: 640px) { .ts-util #bVoice .lbl { display: none; } .voicebar { bottom: 8px; } }
+  @media (pointer: coarse) { .voice-form input { min-height: 44px; } }
   /* Kept sheets and the preview sit beside the part, or in a bottom drawer when the view is narrow. */
   .hud { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
   .hud[hidden] { display: none; }
@@ -1147,7 +1148,7 @@
   .screen h4 { font-size: 16px; font-weight: 700; font-stretch: 112%; text-transform: uppercase; letter-spacing: 0; }
 
   /* Blueprint keeps the drawing's square corners. */
-  .blueprint :is(.panel, .screen, .isobar, .sheets-head, .isomore, .vmenu, .mb, .isobar button, .actions button, .actions .dl, .search, .tabs button, .glance div, table.specs, .srclist, .know, .def, button.chip) { border-radius: 0; }
+  .blueprint :is(.panel, .screen, .isobar, .sheets-head, .isomore, .vmenu, .mb, .isobar button, .actions button, .actions .dl, .search, .tabs button, .glance div, table.specs, .srclist, .know, .def, button.chip, .voicebar, .voicebar button, .voicebar input) { border-radius: 0; }
   .blueprint .panel { border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent); }
   .blueprint .stage::after { background: radial-gradient(ellipse 125% 105% at 50% 48%, transparent 62%, var(--vignette) 100%); }
   /* Blueprint's sheets are drawing sheets: a double frame (the lit one's inner line in red pencil), squared paper, the
@@ -1481,7 +1482,7 @@
       </nav>
       <div class="ts-util">
         <button type="button" id="bFind" class="ts-find" title="Find a part (/)">Find a part <kbd>/</kbd></button>
-        <button type="button" id="bVoice" aria-pressed="false" aria-controls="voiceBar" title="Voice control: say “inspect the TF coils” or ask about a part (V)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="1.8" width="4" height="7.4" rx="2"/><path d="M3.6 7.6a4.4 4.4 0 0 0 8.8 0M8 12v2.2M5.6 14.2h4.8"/></svg><span class="lbl">Voice</span></button>
+        <button type="button" id="bVoice" aria-pressed="false" aria-expanded="false" aria-controls="voiceBar" title="Voice control: say “inspect the TF coils” or ask about a part (V)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="1.8" width="4" height="7.4" rx="2"/><path d="M3.6 7.6a4.4 4.4 0 0 0 8.8 0M8 12v2.2M5.6 14.2h4.8"/></svg><span class="lbl">Voice</span></button>
         <div class="ts-menu">
           <button type="button" id="bLook" aria-haspopup="true" aria-expanded="false" aria-controls="looks" title="Theme: Colour, Greyscale, Blueprint or Hologram"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="6.3" r="3.6"/><circle cx="10" cy="6.3" r="3.6"/><circle cx="8" cy="9.7" r="3.6"/></svg><span class="lbl" id="lookName">Colour</span><i class="car" aria-hidden="true"></i></button>
           <div class="mb lookmenu" role="radiogroup" aria-label="Theme" id="looks" hidden>
@@ -1615,7 +1616,7 @@
       <div class="voice-head">
         <span class="voice-dot" aria-hidden="true"></span>
         <span class="voice-state" id="voiceState" role="status">Say a command or ask about a part.</span>
-        <button type="button" id="bVoiceSpeak" aria-pressed="true" title="Read answers aloud">Speak</button>
+        <button type="button" id="bVoiceSpeak" aria-pressed="true" aria-label="Read answers aloud" title="Read answers aloud">Speak</button>
         <button type="button" id="bVoiceClose" aria-label="Close voice control">✕</button>
       </div>
       <p class="voice-answer" id="voiceAnswer" hidden></p>
@@ -8111,35 +8112,47 @@ function setVoiceState(text, answer = null, sources = []) {
     if (sources.length) box.append(el('span', 'srcs', `From the page’s material · ${sources.join(', ')}`));
   }
 }
+const voiceLang = () => (navigator.language && navigator.language.startsWith('en') ? navigator.language : 'en-GB');
 function speakAnswer(text) {
   if (!voice.speak || !('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = navigator.language || 'en-GB';
+  utterance.lang = voiceLang();
   speechSynthesis.speak(utterance);
 }
 function showVoiceBar(open) {
   $('voiceBar').hidden = !open;
-  $('bVoice').setAttribute('aria-pressed', open ? 'true' : 'false');
-  if (!open) stopListening();
+  $('bVoice').setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open) { stopListening(); window.speechSynthesis?.cancel(); }
 }
 function stopListening() {
   voice.listening = false;
   $('voiceBar').classList.remove('listening');
+  $('bVoice').setAttribute('aria-pressed', 'false');
   try { voice.recognition?.stop(); } catch { /* already stopped */ }
 }
 function handleVoiceTranscript(raw) {
-  const cmd = Voice.parseCommand(raw, DOCS.PARTS, voicePieces());
+  const cmd = Voice.parseCommand(raw, DOCS.PARTS, voicePieces(), iso.part || state.select);
   const part = cmd.partId ? partById.get(cmd.partId) : null;
   const piece = cmd.pieceLabel
     ? (piecesOf.get(cmd.partId) || []).find((pc) => pc.userData.label === cmd.pieceLabel) || null
     : null;
   const heard = `“${String(raw).trim()}”`;
+  if (cmd.action !== 'question' && cmd.action !== 'help') window.speechSynthesis?.cancel();
   if (cmd.action !== 'close') closeInstall();
 
   switch (cmd.action) {
     case 'close':
       showVoiceBar(false);
+      break;
+    case 'cancelled':
+      setVoiceState(`${heard} — okay, I will not do that.`);
+      break;
+    case 'reassemble':
+      if (iso.part && iso.apart) setApart(false);
+      else if (iso.part) endInspect();
+      else if (state.explode) setExplode(false);
+      setVoiceState(`${heard} — back together.`);
       break;
     case 'help': {
       const text = 'Try “go to the TF coils”, “inspect the vacuum pump”, “take apart the viewports”, “explode the machine”, or ask “what does the Langmuir probe do?”';
@@ -8257,15 +8270,17 @@ function startListening() {
     return;
   }
   if (voice.listening) { stopListening(); setVoiceState('Stopped listening.'); return; }
+  window.speechSynthesis?.cancel();
   const recognition = new Recognition();
   voice.recognition = recognition;
-  recognition.lang = navigator.language || 'en-GB';
+  recognition.lang = voiceLang();
   recognition.interimResults = true;
   recognition.continuous = false;
   recognition.maxAlternatives = 3;
   recognition.onstart = () => {
     voice.listening = true;
     $('voiceBar').classList.add('listening');
+    $('bVoice').setAttribute('aria-pressed', 'true');
     setVoiceState('Listening… say a command or ask about a part.');
   };
   recognition.onresult = (event) => {
@@ -8278,12 +8293,15 @@ function startListening() {
     // Prefer the first hearing that names a real part or command.
     const pieces = voicePieces();
     const chosen = alternatives.find(
-      (text) => Voice.parseCommand(text, DOCS.PARTS, pieces).action !== 'unknown',
+      (text) => Voice.parseCommand(text, DOCS.PARTS, pieces, iso.part || state.select).action !== 'unknown',
     ) || alternatives[0];
     handleVoiceTranscript(chosen);
   };
   recognition.onerror = (event) => {
+    if (event.error === 'aborted') return;
     const messages = {
+      'service-not-allowed': 'Speech recognition is not allowed here. Type the command instead.',
+      'language-not-supported': 'Speech recognition does not support this language here. Type the command instead.',
       'not-allowed': 'Microphone access was blocked. Allow it in the browser, or type the command.',
       'audio-capture': 'No microphone was found. Type the command instead.',
       'no-speech': 'I did not hear anything. Tap Voice and try again.',
@@ -8294,6 +8312,7 @@ function startListening() {
   recognition.onend = () => {
     voice.listening = false;
     $('voiceBar').classList.remove('listening');
+    $('bVoice').setAttribute('aria-pressed', 'false');
   };
   try {
     recognition.start();
@@ -8317,6 +8336,12 @@ $('bVoiceSpeak').addEventListener('click', () => {
   store.set('spm1-voice-speak', voice.speak ? 'on' : 'off');
   $('bVoiceSpeak').setAttribute('aria-pressed', voice.speak ? 'true' : 'false');
   if (!voice.speak) window.speechSynthesis?.cancel();
+});
+$('voiceBar').addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  event.preventDefault();
+  showVoiceBar(false);
+  $('bVoice').focus({ preventScroll: true });
 });
 $('voiceForm').addEventListener('submit', (event) => {
   event.preventDefault();

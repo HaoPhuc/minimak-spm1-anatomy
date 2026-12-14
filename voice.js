@@ -16,10 +16,10 @@
     joints: ['joint flanges', 'conflat flanges', 'cf flanges', 'flanges', 'flange'],
     gaskets: ['copper gaskets', 'copper gasket', 'gaskets', 'gasket', 'seals', 'seal'],
     lateral: ['lateral ports', 'side ports', 'lateral port', 'side port'],
-    viewport: ['viewing ports', 'viewports', 'viewport', 'windows', 'window'],
+    viewport: ['viewing ports', 'viewports', 'viewport', 'view ports', 'view port', 'windows', 'window'],
     diagPorts: ['top and bottom ports', 'diagnostic ports', 'diag ports', 'top ports', 'bottom ports'],
-    tf: ['toroidal field coils', 'toroidal coils', 'tf coils', 'tf coil', 'tf magnets', 'ring magnets', 't f coils'],
-    pfInner: ['inner pf coils', 'inner poloidal field coils', 'pf1', 'pf2', 'pf 1', 'pf 2', 'p f 1', 'p f 2'],
+    tf: ['toroidal field coils', 'toroidal field coil', 'toroidal coils', 'tf coils', 'tf coil', 'tf magnets', 'ring magnets', 't f coils', 'tee eff coils'],
+    pfInner: ['inner pf coils', 'inner poloidal field coils', 'pf1', 'pf2', 'pf 1', 'pf 2', 'p f 1', 'p f 2', 'pf one', 'pf two'],
     satellite: ['satellite pf coils', 'satellite coils', 'satellite coil', 'outer pf coils'],
     solenoid: ['central solenoid', 'solenoid'],
     former: ['central former', 'centre former', 'center former', 'former'],
@@ -46,7 +46,7 @@
   const STOP = new Set([
     'the', 'a', 'an', 'is', 'are', 'was', 'were', 'does', 'do', 'did', 'of', 'to', 'in', 'on', 'for',
     'and', 'or', 'me', 'please', 'this', 'that', 'it', 'its', 'what', 'why', 'how', 'when', 'where',
-    'which', 'who', 'can', 'you', 'tell', 'about', 'with', 'from', 'into', 'there',
+    'which', 'who', 'can', 'you', 'tell', 'about', 'with', 'from', 'into', 'there', 'more', 'used', 'use', 'work', 'works',
   ]);
 
   function normalize(text) {
@@ -119,18 +119,24 @@
 
   const QUESTION = /^(what|why|how|when|where|who|which|explain|describe|tell me|can you explain|is there|are there)\b/;
 
-  function parseCommand(rawTranscript, parts, pieces) {
+  function parseCommand(rawTranscript, parts, pieces, contextId) {
     const transcript = normalize(rawTranscript);
     if (!transcript) return { action: 'none', transcript };
     const has = (pattern) => pattern.test(transcript);
-    const part = matchPart(transcript, parts);
+    let part = matchPart(transcript, parts);
     const piece = matchPiece(transcript, pieces);
+    // "Inspect it", "take it apart", "what does this do": the part already
+    // selected or being inspected is the obvious target.
+    if (!part && !piece && contextId
+        && /\b(it|this|that|them|those|inspect|hide|unhide|detach|remove|apart|attach|open|show|focus)\b/.test(transcript)) {
+      part = (parts || []).find((candidate) => candidate.id === contextId) || null;
+    }
     const target = {
       partId: piece ? piece.part : part ? part.id : null,
       pieceLabel: piece ? piece.label : null,
     };
 
-    if (has(/\b(stop listening|close voice|voice off|never mind|nevermind)\b/) || transcript === 'stop') {
+    if (has(/\b(stop listening|close voice|voice off|never mind|nevermind)\b/) || transcript === 'stop' || transcript === 'close') {
       return { action: 'close', transcript };
     }
     if (has(/\b(help|what can i say|voice commands|commands)\b/) && !part) {
@@ -141,7 +147,21 @@
     if (QUESTION.test(transcript)) {
       return { action: 'question', question: rawTranscript, ...target, transcript };
     }
+    // "Don't explode it" must never explode it.
+    if (has(/\b(do not|dont|never)\b/) && !has(/\b(do not|dont|never) (worry|mind)\b/)) {
+      return { action: 'cancelled', transcript };
+    }
+    if (has(/\b(stop exploding|unexplode)\b/)) {
+      return { action: 'explode', on: false, transcript };
+    }
+    if (has(/\b(put it back together|put everything back|reassemble everything)\b/)) {
+      return { action: 'reassemble', transcript };
+    }
     if (has(/\b(explode|exploded view|take the machine apart|take it all apart)\b/)) {
+      // "Explode the TF coils" means that part apart, not the whole machine.
+      if (part && !has(/\b(machine|device|everything|all)\b/)) {
+        return { action: 'apart', ...target, transcript };
+      }
       return { action: 'explode', on: true, transcript };
     }
     if (has(/\b(assemble the machine|put the machine back together|machine back together|unexplode)\b/)) {
@@ -158,7 +178,7 @@
     if (has(/\b(zoom in|closer)\b/) && !part) return { action: 'zoom', factor: 1.35, transcript };
     if (has(/\b(zoom out|further away|farther away)\b/) && !part) return { action: 'zoom', factor: 1 / 1.35, transcript };
     const view = transcript.match(/\b(?:look from|view from|show me the|go to the)?\s*(front|back|left|right|top|above|below|three quarter|isometric)\s*(?:view|side)?\b/);
-    if (view && has(/\b(look|view|side|from)\b/) && !piece) {
+    if (view && (has(/\b(look|view|side|from)\b/) || /^go to( the)? (front|back|left|right|top|above|below)$/.test(transcript)) && !piece) {
       const name = { above: 'top', 'three quarter': 'iso', isometric: 'iso' }[view[1]] || view[1];
       return { action: 'view', view: name, transcript };
     }
@@ -230,7 +250,7 @@
         chunks.push({
           partId: part.id, title: `${part.name} — ${label}`,
           text: `${label}: ${value}.`,
-          sources: /^S\d+$/.test(source || '') ? [source] : part.sources || [],
+          sources: /^S\d+$/.test(source || '') ? [source] : [],
           kind: 'spec',
         });
       }
@@ -239,7 +259,7 @@
           chunks.push({
             partId: part.id, title: `${pieceName} — ${label}`,
             text: `${pieceName}, ${label}: ${value}.`,
-            sources: /^S\d+$/.test(source || '') ? [source] : part.sources || [],
+            sources: /^S\d+$/.test(source || '') ? [source] : [],
             kind: 'piece',
           });
         }
@@ -248,7 +268,7 @@
       if (connected.length) {
         chunks.push({
           partId: part.id, title: `${part.name} — connections`,
-          text: `${part.name} connects to ${connected.join(', ')}.`,
+          text: `${part.name}: connected to ${connected.join(', ')}.`,
           sources: part.sources || [], kind: 'connects',
         });
       }
@@ -259,10 +279,32 @@
   function answerQuestion(rawQuestion, parts, selectedId) {
     const question = normalize(rawQuestion);
     const mentioned = matchPart(question, parts);
-    const focusId = mentioned ? mentioned.id : selectedId || null;
     const wanted = new Set(tokens(question));
-    const asksPurpose = /\b(what does|what is|purpose|do|does|for)\b/.test(question);
+    // The selected part is the subject only when the question points at it
+    // ("what does this do?") or asks for more. "What gas is used?" asked
+    // while the TF coils are selected is not a question about the coils.
+    const pointsAtSelection = /\b(it|this|that|they|them|those|more)\b/.test(question);
+    const focusId = mentioned ? mentioned.id : pointsAtSelection ? selectedId || null : null;
+    // Everyday words for the sheet labels: "how strong" asks for a field
+    // rating, "how hot" for a temperature, "how big" for a size.
+    const SYNONYMS = {
+      strong: ['field', 'rating'], strength: ['field', 'rating'],
+      hot: ['temperature'], heat: ['temperature'],
+      big: ['size', 'radius', 'ring', 'tube'], large: ['size', 'radius'],
+      made: ['material', 'former'], material: ['former'],
+      where: ['location', 'position', 'placement'],
+      pressure: ['vacuum', 'mbar'], voltage: ['drive', 'supply'],
+      turns: ['winding'], weight: ['mass'], colour: ['glow'], color: ['glow'],
+      safe: ['check'], safety: ['check'], careful: ['check'],
+    };
+    const rawWords = new Set(question.split(' '));
+    for (const word of [...wanted, ...rawWords]) for (const extra of SYNONYMS[word] || []) wanted.add(extra);
+    if (rawWords.has('connect') || rawWords.has('connected')) { wanted.add('connected'); wanted.add('connection'); }
+    const asksPurpose = /\b(what does|what is .* for|purpose|why)\b/.test(question)
+      || /\bdo(es)?\b.*\bdo\b/.test(question);
     const asksConnection = /\b(connect|attach|joined|fits|mounted)\b/.test(question);
+    const asksCount = /\bhow many\b/.test(question);
+    const asksPractical = /\b(safe|safety|check|careful|before|practical|notes?)\b/.test(question);
 
     const ranked = chunksFor(parts)
       .map((chunk) => {
@@ -275,14 +317,18 @@
         }
         if (focusId && chunk.partId === focusId) score += 12;
         if (asksPurpose && chunk.kind === 'what' && chunk.partId === focusId) score += 10;
-        if (asksConnection && chunk.kind === 'connects' && chunk.partId === focusId) score += 10;
-        if (/\bhow many\b/.test(question) && chunk.kind === 'count' && chunk.partId === focusId) score += 14;
+        if (asksConnection && chunk.kind === 'connects' && chunk.partId === focusId) score += 16;
+        if (asksPractical && chunk.kind === 'know' && chunk.partId === focusId) score += 8;
+        // A count answers "how many" and nothing else; without this it wins
+        // every question that merely names the part.
+        if (chunk.kind === 'count') score += asksCount && chunk.partId === focusId ? 14 : -18;
+        if (chunk.kind === 'connects' && !asksConnection) score -= 8;
         return { chunk, score };
       })
       .filter(({ score }) => score > 0)
       .sort((a, b) => b.score - a.score);
 
-    if (!ranked.length || (focusId && ranked[0].chunk.partId !== focusId && ranked[0].score < 12)) {
+    if (!ranked.length || ranked[0].score < 5 || (focusId && ranked[0].chunk.partId !== focusId && ranked[0].score < 12)) {
       return {
         answer: 'The material on this page does not cover that yet. Try naming a part, such as “what does the vacuum pump do?”',
         partId: focusId, sources: [], title: null,

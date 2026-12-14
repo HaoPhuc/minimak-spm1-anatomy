@@ -9,6 +9,7 @@ node review-panel/shot.mjs . review-panel/voice-check/checks.json review-panel/v
 
 Speech recognition itself needs a microphone and a browser speech service, so the checks feed
 transcripts through `__spm1.voiceCommand`, the same entry point recognition uses, and assert what
-the page does: go to, inspect, take apart, a grounded question with sources, a count, an uncovered
-question, explode, reset, an unheard command, and the typed fallback in the voice bar. Desktop and
-phone, 13 checks each including the no-console-errors line. `out/` is not committed.
+the page does: go to, inspect, take apart, a grounded question with sources, a count, a spec row, a question that must not be forced onto the
+selected part, an uncovered question, a pronoun command, a negated command, exploding a named part,
+reassembling, explode, reset, an unheard command, and the typed fallback in the voice bar. Desktop
+and phone, 19 checks each including the no-console-errors line. `out/` is not committed.

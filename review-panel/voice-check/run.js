@@ -24,6 +24,24 @@ ok('a count question uses the part count', cmd.answer.partId === 'tf' && cmd.ans
 cmd = A.voiceCommand('What does the divertor do?');
 ok('an uncovered question says so instead of inventing', cmd.answer.sources.length === 0 && cmd.answer.answer.includes('does not cover'));
 
+cmd = A.voiceCommand('What is the TF coil current?');
+ok('a spec question returns the spec row, not the purpose', cmd.answer.partId === 'tf' && cmd.answer.answer.includes('40 A'));
+
+cmd = A.voiceCommand('What gas is used?');
+ok('a question about another topic is not forced onto the selected part', cmd.answer.partId === 'plasma' && cmd.answer.answer.includes('N₂'));
+
+cmd = A.voiceCommand('Inspect it');
+ok('a pronoun command targets the selected part', cmd.action === 'inspect' && A.iso.part === 'plasma');
+
+cmd = A.voiceCommand("Don't explode it");
+ok('a negated command does nothing', cmd.action === 'cancelled' && !A.state.explode);
+
+cmd = A.voiceCommand('Explode the TF coils');
+ok('exploding a named part takes that part apart', cmd.action === 'apart' && A.iso.part === 'tf' && !A.state.explode);
+
+cmd = A.voiceCommand('Put it back together');
+ok('put it back together reassembles', cmd.action === 'reassemble' && !A.iso.apart);
+
 cmd = A.voiceCommand('Explode the machine');
 ok('explode works by voice', cmd.action === 'explode' && A.state.explode && !A.iso.part);
 

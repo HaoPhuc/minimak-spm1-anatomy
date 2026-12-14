@@ -103,7 +103,7 @@ The order follows the webinar (S4 slides 16–27). No operating procedure is pub
 
 ### Voice control
 
-**Voice** on the toolstrip (or `V`) listens for one command or question at a time, using the browser's own speech recognition: no account, no API key and no model in charge of the scene. The bar over the view shows what was heard before it acts. Commands run through the same functions as the buttons and keys: “go to the TF coils”, “inspect the vacuum pump”, “detach the left viewport”, “take apart the viewports”, “explode the machine”, “turn left”, “hide the optical table”, “reset”. Part names match generously, including spoken aliases (“ring magnets”, “pirani gauge”, “e stop”) and pieces named by where they sit (“left viewport”, “front quarter”).
+**Voice** on the toolstrip (or `V`) listens for one command or question at a time, using the browser's own speech recognition: no account, no API key and no model in charge of the scene. The bar over the view shows what was heard before it acts. Commands run through the same functions as the buttons and keys: “go to the TF coils”, “inspect the vacuum pump”, “detach the left viewport”, “take apart the viewports”, “explode the machine”, “turn left”, “hide the optical table”, “reset”. Part names match generously, including spoken aliases (“ring magnets”, “pirani gauge”, “e stop”) and pieces named by where they sit (“left viewport”, “front quarter”). “Inspect it” and “what does this do?” mean the part already selected; “don’t explode it” does nothing.
 
 Questions are answered only from material already on the page: each part's purpose, practical notes, specification rows, piece rows and connections in `parts.js`. “What does the Langmuir probe do?”, “how many TF coils are there?” and “what is the major radius?” select the part they are about, show the passage with its source tags, and read it aloud unless **Speak** is turned off in the voice bar. If the page does not cover something, it says so rather than inventing a specification. Typing in the voice bar does the same thing, for browsers without speech recognition and for quiet rooms; where recognition exists, the browser may send the audio to its own speech service, as it does for any site using the Web Speech API.
 
@@ -137,7 +137,7 @@ node review-panel/shot.mjs . review-panel/voice-check/checks.json review-panel/v
 - [`review-panel/desk-check/`](review-panel/desk-check/README.md): **How a run works** and old desk links; 28 checks.
 - [`review-panel/guide-check/`](review-panel/guide-check/README.md): the viewport example on desktop, with reduced motion and on a phone; 61 checks.
 - [`review-panel/install-check/`](review-panel/install-check/README.md): the joint data against the model, the kit's arithmetic, Install on screen, keyboard, three layouts, print and the A4 and Letter PDFs; 111 checks.
-- [`review-panel/voice-check/`](review-panel/voice-check/README.md): voice transcripts driven through the page — go to, inspect, take apart, grounded questions, explode, reset and the typed fallback; 13 checks on desktop and phone.
+- [`review-panel/voice-check/`](review-panel/voice-check/README.md): voice transcripts driven through the page — go to, inspect, take apart, grounded questions, explode, reset and the typed fallback; 19 checks on desktop and phone.
 
 ### Words explained where they are used
 
