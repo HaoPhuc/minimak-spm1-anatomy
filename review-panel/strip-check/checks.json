@@ -131,7 +131,7 @@
       },
       {
         "keys": [
-          "Tab",
+          "ArrowDown",
           "ArrowDown",
           "Enter"
         ]
@@ -152,6 +152,12 @@
     "mobile": true,
     "theme": "light",
     "steps": [
+      {
+        "js": "document.getElementById('search').scrollIntoView({ block: 'center' })"
+      },
+      {
+        "wait": 400
+      },
       {
         "tap": "(()=>{const r=document.getElementById('search').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()"
       },

@@ -1,4 +1,4 @@
-ok('old desk link opens the run overview', A.tab() === 'machine' && document.activeElement.id === 'runOverview' && !!document.querySelector('ol.run'));
+ok('old desk link opens the run overview', A.tab() === 'run' && document.activeElement.id === 'runOverview' && !!document.querySelector('ol.run'));
 const cards = [...document.querySelectorAll('ol.run > li')];
 ok('all four stages cite sources and link to parts', cards.length === 4 && cards.every(li => li.querySelector('button.ref') && li.querySelector('button.part-picture')));
 ok('the synthetic desk is retired', !$('desk') && !A.startDesk);

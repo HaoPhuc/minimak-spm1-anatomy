@@ -164,8 +164,8 @@
     background: var(--stage-bot);
     /* A drafting grid every 40 px (--grid, none in Greyscale and Blueprint), fixed to the window like the rest; the view
        rules the same grid where nothing is drawn, so it runs on behind the machine and never over it. */
-    background: linear-gradient(var(--grid, transparent) 1px, transparent 1px) 0 0 / 40px 40px,
-      linear-gradient(90deg, var(--grid, transparent) 1px, transparent 1px) 0 0 / 40px 40px,
+    background: linear-gradient(var(--grid, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
+      linear-gradient(90deg, var(--grid, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
       radial-gradient(ellipse 42% 56% at 50% 50% in srgb, color-mix(in srgb, var(--stage-glow) calc(var(--glow-a) * 100%), transparent), transparent),
       linear-gradient(to bottom in srgb, var(--stage-top), var(--stage-bot));
     background-attachment: fixed;
@@ -1296,18 +1296,8 @@
   .ti.off .name::after { content: 'Hidden'; font-size: 11px; }
   #closeIndex, #toRecord, #toDiagram { display: none; }
   @media (max-width: 960px) {
-    .app, .app.fold-tree, .app.fold-insp { grid-template-areas: "top" "tree" "view" "stat" "insp"; }
-    .ts-r1 .ts-tabs { grid-column: auto; grid-row: auto; border: 0; margin: 0; }
-    .ts-r1 { grid-template-columns: minmax(0,1fr) auto auto; }
     #tsPart { display: none; }
-    #treePanel:not(.searching) #tree, #treePanel:not(.searching) #searchNote, #treePanel .head-row { display: none; }
-    #treePanel .panel-head { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 10px; }
-    #treePanel .search { flex: 1; min-width: 0; margin: 0; min-height: 40px; }
-    #treePanel #searchNote { flex-basis: 100%; }
-    #treePanel.searching #closeIndex, #toRecord:not([hidden]), #toDiagram { display: inline-block; }
-    #treePanel.searching #tree { max-height: 42vh; overflow: auto; }
-    .app #bFind { display: none; }
-    #inspPanel .head-row { flex-wrap: wrap; }
+    #toRecord:not([hidden]), #toDiagram { display: inline-block; }
     #toRecord { align-self: center; }
   }
   @media (max-width: 520px) {
@@ -1402,6 +1392,501 @@
   .is-foot ul { margin: 4px 0; padding-left: 1.2em; }
   .is-foot b { color: var(--ink); }
   .inst-pack { display: none; }
+  /* ---------- One page layout, as the reference picture lays it out ----------
+     A top bar across the window (the name, the tabs, find, the theme and help), the view under it at the left with a
+     glass tool bar floating over its top (icons over their names) and the hint at its foot, and one panel at the right:
+     the components as cards over the machine's key figures, with the part's record, how a run works, the controls and
+     the sources a tab away. The top bar and the panel each fold away, and the view grows into the room. Every theme
+     keeps its own palette in it; the surfaces are named once here (--bar-bg … --hi), per theme. */
+  :root {
+    --bar-bg: color-mix(in srgb, var(--card) 94%, transparent);
+    --panel-bg: color-mix(in srgb, var(--card) 94%, transparent);
+    --edge: #d3dae2;
+    --tool-bg: color-mix(in srgb, var(--card) 90%, transparent);
+    --tool-line: #d0d8e1;
+    --tool-ink: #4f5b69;
+    --tool-hover: #eef2f6;
+    --tile-bg: #f5f7fa;
+    --tile-line: #dde3ea;
+    --btn-bg: #ffffff;
+    --btn-line: #cad3dd;
+    --btn-ink: var(--ink);
+    --field-bg: #f2f5f8;
+    --hi: #007a7a;
+    --hi-text: #006a6a;
+    --hi-tint: rgb(0 122 122 / 0.09);
+    --hi-line: rgb(0 122 122 / 0.6);
+    --lit-bg: rgb(0 122 122 / 0.07);
+    --r: 5px;
+  }
+  /* The hologram takes the picture's own colours: a deep navy stage, navy glass a step lighter, thin blue-grey edges,
+     white type, grey-blue secondary text and one cyan. */
+  :root.holo {
+    --paper: #050d16;
+    --card: #0c1521;
+    --ink: #e9eff5;
+    --muted: #9aa7b5;
+    --rule: #1f2c3a;
+    --soft: #142131;
+    --chip: #172838;
+    --accent: #3fd8ea;
+    --accent-ink: #061018;
+    --stage-top: #08121d;
+    --stage-bot: #060f19;
+    --stage-glow: #10253a;
+    --glow-a: 1;
+    --grid: rgb(120 170 205 / 0.05);
+    --bar-bg: #0d1622;
+    --panel-bg: #0c1521;
+    --edge: #1d2a38;
+    --tool-bg: rgb(18 32 45 / 0.92);
+    --tool-line: #28343f;
+    --tool-ink: #9fadba;
+    --tool-hover: #1a2838;
+    --tile-bg: #142230;
+    --tile-line: #263442;
+    --btn-bg: #1d2d3c;
+    --btn-line: #2c3c4b;
+    --btn-ink: #c6dbe8;
+    --field-bg: #132030;
+    --hi: #3fd8ea;
+    --hi-text: #86dced;
+    --hi-tint: rgb(10 130 155 / 0.3);
+    --hi-line: rgb(88 178 198 / 0.7);
+    --lit-bg: #0f2e42;
+  }
+  :root.greyscale {
+    --edge: #3b3b39;
+    --tool-bg: rgb(30 30 30 / 0.9);
+    --tool-line: #474745;
+    --tool-ink: #d2d2ce;
+    --tool-hover: #313130;
+    --tile-bg: #292928;
+    --tile-line: #40403e;
+    --btn-bg: #333332;
+    --btn-line: #50504e;
+    --btn-ink: #f4f4f2;
+    --field-bg: #2a2a29;
+    --hi: #f4f4f2;
+    --hi-text: #ffffff;
+    --hi-tint: rgb(255 255 255 / 0.1);
+    --hi-line: rgb(255 255 255 / 0.6);
+    --lit-bg: #333331;
+  }
+  :root.blueprint {
+    --edge: rgb(234 242 255 / 0.4);
+    --tool-bg: rgb(21 55 95 / 0.94);
+    --tool-line: rgb(234 242 255 / 0.45);
+    --tool-ink: #d3e0f2;
+    --tool-hover: rgb(255 255 255 / 0.08);
+    --tile-bg: rgb(255 255 255 / 0.04);
+    --tile-line: rgb(234 242 255 / 0.3);
+    --btn-bg: transparent;
+    --btn-line: rgb(234 242 255 / 0.5);
+    --btn-ink: #eef4ff;
+    --field-bg: rgb(255 255 255 / 0.05);
+    --hi: #eef4ff;
+    --hi-text: #ffffff;
+    --hi-tint: rgb(234 242 255 / 0.12);
+    --hi-line: rgb(234 242 255 / 0.85);
+    --lit-bg: rgb(255 255 255 / 0.08);
+    --r: 0px;
+  }
+
+  .app {
+    --th: 55px; --iw: clamp(340px, 28.6vw, 440px);
+    position: relative; padding: 0; row-gap: 0; column-gap: 0;
+    grid-template-columns: minmax(0, 1fr) var(--iw);
+    grid-template-rows: var(--th) minmax(0, 1fr);
+    grid-template-areas: "top top" "view insp";
+  }
+  .app.fold-insp { --iw: 0px; }
+  .app.fold-top { --th: 0px; }
+  .app > .view { grid-area: view; }
+  .app > .insp { grid-area: insp; }
+  .grip.right { grid-area: insp; justify-self: start; width: 8px; margin-left: -4px; z-index: 6; }
+  .grip::after { top: 0; bottom: 0; left: 3px; }
+  .app.fold-insp .grip { display: none; }
+
+  /* The top bar: one row. */
+  .app > .top { grid-area: top; z-index: 7; min-width: 0; border: 0; border-bottom: 1px solid var(--edge); border-radius: 0; box-shadow: none;
+    background: var(--bar-bg); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
+  .app.fold-top > .top { visibility: hidden; overflow: hidden; border-bottom-width: 0; }
+  .top .ts-r1 { display: grid; grid-template-columns: minmax(250px, 30.4%) auto minmax(0, 1fr); column-gap: 0; align-items: center; height: 54px; min-height: 0; padding: 0 14px 0 17px; }
+  .brand { gap: 11px; min-width: 0; }
+  /* The mark: a torus with its depth, cyan to pink, glowing a little; the name in plain bold over its small-caps line. */
+  .brand .glyph { flex: none; width: 34px; height: 24px; filter: drop-shadow(0 0 5px rgb(255 110 210 / 0.4)) drop-shadow(0 0 3px rgb(120 220 255 / 0.3)); }
+  .glyph .g-side { fill: url(#glyphSide); }
+  .glyph .g-top { fill: url(#glyphTop); }
+  .glyph .g-hole { fill: #0b1320; }
+  .glyph .g-wall { fill: none; stroke: #ff9be0; stroke-width: 1.1; opacity: .85; }
+  .glyph .g-shine { fill: none; stroke: #e8f6ff; stroke-width: 1.1; stroke-linecap: round; opacity: .4; }
+  :root:not(.holo) .glyph .g-hole { fill: var(--card); }
+  .greyscale .glyph, .blueprint .glyph { filter: grayscale(1) brightness(1.5); }
+  .top .brand h1 { display: flex; flex-direction: column; gap: 5px; font: 700 17.5px/1 var(--sans); font-stretch: 100%; letter-spacing: 0.01em; text-transform: uppercase; color: var(--ink); }
+  .top .brand h1 span { font: 500 10px/1 var(--sans); letter-spacing: 0.035em; text-transform: uppercase; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+  .holo .top .brand h1 span { color: #8e99a6; }
+  .top .ts-tabs { display: flex; align-items: center; gap: 4px; height: 100%; }
+  .top .ts-tabs > button, .top .ts-tabs > a { display: inline-flex; align-items: center; height: 27px; padding: 0 10px; border: 1px solid transparent; border-radius: var(--r);
+    background: none; font: 600 12.5px/1 var(--sans); letter-spacing: 0.05em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 72%, var(--muted)); text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .top .ts-tabs > :is(button, a):hover { color: var(--ink); background: var(--tool-hover); }
+  .top .ts-tabs > button[aria-current="page"] { color: var(--hi-text); background: var(--hi-tint); border-color: color-mix(in srgb, var(--hi) 14%, transparent); font-weight: 600; border-bottom-width: 1px; }
+  .top .ts-tabs > button[aria-current="page"]::before { content: '['; margin-right: 0.6em; }
+  .top .ts-tabs > button[aria-current="page"]::after { content: ']'; margin-left: 0.6em; }
+  .top .ts-util { gap: 6px; }
+  .app .top #bFind { display: inline-flex; flex: 0 1 146px; min-width: 30px; height: 27px; gap: 8px; padding: 0 5px 0 9px; border: 1px solid var(--tool-line); border-radius: var(--r); background: var(--field-bg); color: var(--muted); font-size: 12.5px; cursor: text; margin-right: 6px; }
+  .top #bFind > span { flex: 1 1 0; min-width: 0; text-align: left; overflow: hidden; text-overflow: ellipsis; display: inline; }
+  .top #bFind kbd { display: inline-grid; place-items: center; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 3px; border: 1px solid var(--tool-line); font-size: 10.5px; color: var(--muted); }
+  .top #bLook { height: 28px; gap: 7px; padding: 0 9px 0 10px; border: 1px solid var(--tool-line); border-radius: var(--r); background: var(--tool-hover); font-size: 12.5px; font-weight: 550; color: var(--ink); }
+  .top #bLook svg { color: var(--hi); width: 15px; height: 15px; }
+  .top #bLook .mode { text-transform: none; }
+  .top #bLook .car { margin-left: 4px; }
+  .top :is(#bSettings, #bHelp) { height: 28px; gap: 6px; padding: 0 8px; font-size: 12.5px; color: color-mix(in srgb, var(--ink) 62%, var(--muted)); }
+  .top :is(#bSettings, #bHelp):hover { color: var(--ink); }
+  .top :is(#bSettings, #bHelp) svg { width: 15px; height: 15px; }
+  .top :is(#bPanels, #bTopFold) { width: 28px; height: 28px; padding: 0; justify-content: center; color: var(--muted); }
+  .top #bPanels svg .fill { fill: currentColor; stroke: none; opacity: .5; }
+  .top #bPanels[aria-pressed="true"] { color: var(--hi-text); }
+  .top #bTopFold { display: inline-grid; place-items: center; border: 0; border-radius: var(--r); background: none; cursor: pointer; font-size: inherit; }
+  .top #bTopFold svg { width: 15px; height: 15px; }
+  .ts-sep { flex: none; width: 1px; height: 20px; background: var(--tool-line); margin: 0 4px; }
+
+  /* The tool bar: rounded glass over the top of the view, its tools in three groups, the middle one in the middle. */
+  .view > #toolbar { position: absolute; z-index: 5; top: 15px; left: 15px; right: 16px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; row-gap: 2px;
+    min-height: 56px; padding: 6px 8px; border: 1px solid var(--tool-line); border-radius: 7px; background: var(--tool-bg); color: var(--tool-ink);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); box-shadow: 0 10px 28px rgb(0 0 0 / 0.18); zoom: min(var(--ui-scale, 1), 1.5); }
+  .blueprint .view > #toolbar { top: 30px; left: 30px; right: 30px; border-width: 1.5px; box-shadow: none; }
+  #toolbar #tsRow { display: contents; }
+  /* The tool bar is scaled with the text size as a whole; its rows (class isobar, scaled on their own elsewhere) are not
+     scaled again. */
+  #toolbar .isobar { zoom: 1; }
+  #toolbar #rowExplore:not([hidden]) { display: contents; }
+  #toolbar #rowExplore > .ts-g:nth-child(2) { margin: 0 auto; }
+  #toolbar .viewbar { order: 2; flex: none; margin-left: auto; position: static; display: flex; align-items: center; gap: 8px; }
+  /* Inspecting, the bar takes two rows: the piece and the view's tools, then taking apart, showing, sharing and Done. */
+  #toolbar #rowPart:not([hidden]) { display: contents; }
+  #toolbar #rowPart > .ts-g:first-child { order: 1; }
+  #toolbar #rowPart > .ts-g:not(:first-child) { order: 4; }
+  #toolbar:has(#rowPart:not([hidden]))::after { content: ''; order: 3; flex: 1 0 100%; height: 1px; margin: 3px 0; background: var(--tool-line); }
+  #toolbar #toRecord { order: 9; }
+  #toolbar button.tb[hidden] { display: none; }
+  #toolbar .ts-g { flex-direction: row; align-items: center; padding: 0; border: 0; gap: 0; }
+  #toolbar #rowExplore .ts-g > small { display: none; }
+  #toolbar .ts-c { gap: 4px; min-height: 0; }
+  #toolbar svg { flex: none; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+  #toolbar button.tb { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 54px; height: 43px; padding: 3px 8px 2px;
+    border: 1px solid transparent; border-radius: var(--r); background: none; color: inherit; font: 500 11px/1.1 var(--sans); letter-spacing: 0.005em; white-space: nowrap; cursor: pointer; box-shadow: none; }
+  #toolbar button.tb:hover { background: var(--tool-hover); border-color: var(--tool-line); color: var(--ink); }
+  #toolbar button.tb[aria-pressed="true"] { background: var(--hi-tint); border-color: color-mix(in srgb, var(--hi) 30%, transparent); color: var(--hi-text); }
+  #toolbar button.tb[aria-pressed="true"] svg { color: var(--hi); }
+  #toolbar button.tb[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+  #toolbar button.tb .ind { display: none; }
+  #toolbar button.tb .lbl { position: static; width: auto; height: auto; overflow: visible; clip-path: none; font-weight: 500; margin: 0; }
+  #toolbar .navcluster { position: relative; left: auto; top: auto; bottom: auto; transform: none; flex-direction: row; }
+  #toolbar .navcluster .mb { display: flex; flex-direction: row; align-items: center; gap: 4px; border: 0; border-radius: 0; background: none; overflow: visible; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
+  #toolbar .navcluster .mb button + button { border: 1px solid transparent; }
+  #toolbar .navcluster .mb button.tb:hover { border-color: var(--tool-line); }
+  #toolbar .navcluster .mb button.tb[aria-pressed="true"] { border-color: color-mix(in srgb, var(--hi) 30%, transparent); }
+  #toolbar #bAxis[aria-pressed="true"] { background: none; border-color: transparent; color: inherit; }
+  #toolbar #bAxis[aria-pressed="true"] svg { color: var(--hi); }
+  #toolbar #bAxis[aria-pressed="false"] svg { opacity: .55; }
+  #toolbar .zoompair { display: inline-grid; grid-template-columns: auto auto; justify-items: center; align-items: center; height: 43px; padding: 3px 4px 2px; row-gap: 3px; }
+  #toolbar .zoompair .lbl { grid-column: 1 / -1; font: 500 11px/1.1 var(--sans); position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  #toolbar .zoompair button { display: grid; place-items: center; width: 26px; height: 22px; padding: 0; border: 0; border-radius: var(--r); background: none; color: inherit; cursor: pointer; }
+  #toolbar .zoompair button:hover { background: var(--tool-hover); color: var(--ink); }
+  #toolbar .zoompair svg { width: 16px; height: 16px; }
+  #toolbar .vmenu { left: auto; right: 0; top: calc(100% + 12px); bottom: auto; transform: none; z-index: 8; background: var(--tool-bg); border-color: var(--tool-line); border-radius: var(--r); max-height: var(--view-menu-height); overflow-y: auto; }
+  #toolbar .turn { display: none; }
+  #toolbar .slide { flex-direction: column; align-items: stretch; justify-content: center; gap: 7px; height: 43px; padding: 0 6px 0 4px; font: 500 11.5px/1 var(--sans); color: var(--ink); border: 0; }
+  #toolbar #spreadWrap[hidden] { display: flex; }
+  #toolbar #spreadWrap[hidden] :is(.sl-head, input) { opacity: 0.5; }
+  #toolbar #spreadWrap[hidden] { pointer-events: none; }
+  #toolbar .sl-head { display: flex; gap: 5px; align-items: baseline; color: color-mix(in srgb, var(--ink) 80%, var(--muted)); }
+  #toolbar .slide output { min-width: 0; font: 500 11.5px/1 var(--sans); color: inherit; }
+  #toolbar .slide input { width: 104px; margin: 0; }
+  #toolbar input[type="range"] { -webkit-appearance: none; appearance: none; height: 14px; background: none; cursor: pointer; }
+  #toolbar input[type="range"]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--tool-line) 75%, var(--tool-ink) 25%); }
+  #toolbar input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4px; border-radius: 50%; border: 0; background: var(--hi); box-shadow: 0 0 8px color-mix(in srgb, var(--hi) 55%, transparent); }
+  #toolbar input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--tool-line); }
+  #toolbar input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; border: 0; background: var(--hi); }
+  .blueprint #toolbar input[type="range"]::-webkit-slider-thumb { border-radius: 0; }
+  /* Inspecting, the bar holds the part's tools: text buttons over their group's name, Done at the end. */
+  #toolbar #rowPart .ts-g { flex-direction: column; justify-content: center; gap: 3px; padding: 0 12px; border-right: 1px solid var(--tool-line); min-height: 46px; }
+  #toolbar #rowPart .ts-g:first-child { border-right: 0; padding-left: 6px; }
+  #toolbar #rowPart .ts-g:nth-child(2) { padding-left: 6px; }
+  #toolbar #rowPart .ts-g:nth-child(4) { border-right: 0; }
+  #toolbar #rowPart .ts-g.end { margin-left: auto; border-right: 0; padding-right: 4px; }
+  #toolbar #rowPart .ts-c { gap: 6px; }
+  #toolbar #rowPart .slide { flex-direction: row; align-items: center; gap: 8px; height: auto; padding: 0 4px; }
+  #toolbar #rowPart .slide input { width: 96px; }
+  @media (min-width: 961px) { #tsPart, #tsPart:not([hidden]) { display: none; } }
+  @media (min-width: 961px) {
+    .view > #isobar { left: 15px; right: 112px; background: var(--tool-bg); border: 1px solid var(--tool-line); border-radius: var(--r); box-shadow: none; }
+    .blueprint .view > #isobar { left: 30px; }
+  }
+  #toolbar #rowPart .ts-g > small { font: 500 9px/1 var(--mono); letter-spacing: 0.16em; color: var(--muted); }
+  #toolbar #rowPart button[aria-pressed="true"]:not(.toggle) { background: var(--hi-tint); color: var(--hi-text); border-color: color-mix(in srgb, var(--hi) 35%, transparent); }
+  #toolbar #rowPart button:is(.done, .next) { background: var(--hi-tint); color: var(--hi-text); border-color: var(--hi-line); }
+  .view > .ts-selected { position: absolute; z-index: 4; top: var(--tools-bottom, 82px); left: 15px; margin: 0; max-width: calc(100% - 140px); border-color: var(--tool-line); border-radius: var(--r); background: var(--tool-bg); color: var(--ink); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .blueprint .view > .ts-selected { left: 30px; }
+  .view > .ts-selected #bInspectSelected { color: var(--hi-text); font-weight: 600; }
+  .app > .view .triad { top: var(--tools-bottom, 84px); right: 22px; width: 74px; height: 74px; }
+  .blueprint .app > .view .triad { right: 34px; }
+
+  /* The hint at the foot of the view: what a drag does, the scale and the counts, on one line in a small glass pill. */
+  .statbar .mouse { display: none; }
+  @media (min-width: 961px) {
+    .app > .statbar { position: absolute; z-index: 4; grid-area: auto; left: calc(50% - var(--iw) / 2 / var(--ui-scale, 1)); bottom: 14px; transform: translateX(-50%); display: flex; align-items: center; gap: 0;
+      max-width: calc(100% - (var(--iw) + 48px) / var(--ui-scale, 1)); min-height: 26px; padding: 3px 12px 3px 10px; border: 1px solid var(--tool-line); border-radius: var(--r); background: var(--tool-bg);
+      color: var(--tool-ink); font: 400 11.5px/1.3 var(--sans); letter-spacing: 0.01em; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+    .app > .statbar > * { flex: none; }
+    .app > .statbar .hint { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .app > .statbar > :is(.scale, .ro)::before { content: '·'; margin: 0 9px; opacity: 0.8; }
+    .app > .statbar .scale { display: flex; align-items: center; gap: 6px; }
+    .app > .statbar .ro { flex: 0 1 auto; min-width: 0; font-family: var(--sans); font-variant-numeric: tabular-nums; letter-spacing: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .app > .statbar .ro .l1 { display: none; }
+    .app > .statbar .mouse { display: block; width: 14px; height: 14px; margin-right: 7px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; flex: none; }
+    /* Blueprint: the scale and the readout stay on the sheet (the scale bar, the title block); the hint sits between. */
+    .holo .app > .statbar { background: rgb(20 34 48 / 0.94); }
+    .blueprint .app > .statbar { bottom: 31px; left: 160px; transform: none; max-width: min(calc((100% - var(--iw) / var(--ui-scale, 1)) * 0.56), calc(100% - (var(--iw) + 34px) / var(--ui-scale, 1) - 160px)); }
+    .blueprint .app > .statbar :is(.scale, .ro) { display: none; }
+    .blueprint.tb-folded .app > .statbar .ro { display: block; }
+    .blueprint.tb-folded .app > .statbar .ro .l1 { display: inline; }
+    .blueprint #toolbar button.tb { min-width: 44px; padding: 3px 5px 2px; }
+    .blueprint .view > #toolbar { column-gap: 2px; }
+    .app.installing > .statbar { display: none; }
+  }
+
+  /* The panel: two tabs (a third for the part selected), then the machine in a few lines, the components as cards, the
+     key figures and Explode; the controls guide and the sources at its foot. */
+  .app > .insp { border: 0; border-left: 1px solid var(--edge); border-radius: 0; box-shadow: none; background: var(--panel-bg); background-image: none;
+    -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+  .app > .insp.folded { display: none; }
+  #inspPanel > .panel-head { flex: none; padding: 12px 15px 0; border: 0; }
+  #inspPanel .head-row { gap: 4px; align-items: stretch; border-bottom: 1px solid var(--edge); }
+  #inspPanel .tabs[role="tablist"] { flex: 1 1 auto; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0; min-width: 0; }
+  #inspPanel .tabs button { display: flex; align-items: center; justify-content: center; gap: 7px; height: 33px; padding: 0 6px; border: 0; border-radius: 0; background: none; box-shadow: none;
+    font: 500 12.5px/1 var(--sans); letter-spacing: 0; text-transform: none; color: color-mix(in srgb, var(--ink) 64%, var(--muted)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #inspPanel .tabs button[hidden] { display: none; }
+  #inspPanel .tabs:has(#tPart:not([hidden])) button { gap: 0; padding: 0 3px; }
+  #inspPanel .tabs:has(#tPart:not([hidden])) svg { display: none; }
+  #inspPanel .tabs button:hover { color: var(--ink); }
+  #inspPanel .tabs button[aria-selected="true"] { color: var(--hi-text); font-weight: 600; background: linear-gradient(to top, var(--hi-tint), transparent 120%); box-shadow: inset 0 -2px 0 var(--hi); }
+  #inspPanel .tabs svg, .insp-foot svg { flex: none; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+  #inspPanel .head-row > .fold { align-self: center; display: grid; place-items: center; width: 24px; height: 26px; color: var(--muted); }
+  #inspPanel .head-row > .fold svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  #inspPanel > #inspBody { flex: 1 1 auto; min-height: 0; padding: 14px 15px 18px; overflow-y: auto; }
+  #inspPanel[data-tab="machine"] > #inspBody { flex: none; overflow: visible; padding-bottom: 0; }
+  #inspPanel:not([data-tab="machine"]) > :is(#treePanel, #keyFigs) { display: none; }
+  /* The machine, in a few lines. */
+  #inspPanel[data-tab="machine"] #inspBody > h2 { margin: 2px 0 3px; font-size: 22px; font-weight: 750; font-stretch: 100%; letter-spacing: 0.01em; line-height: 1.1; }
+  .doc .machine-sub { margin: 0 0 9px; font-size: 12.5px; color: var(--muted); }
+  #inspPanel .machine-intro { margin: 0 0 9px; font-size: 12.5px; line-height: 1.5; color: color-mix(in srgb, var(--ink) 66%, var(--muted)); }
+  #inspPanel #inspBody > .study-links { gap: 0; margin: 0; padding: 0 0 13px; border-bottom: 1px solid var(--edge); font-size: 12.5px; }
+  #inspPanel #inspBody > .study-links a { display: inline-flex; align-items: center; gap: 7px; color: var(--hi-text); text-decoration: none; }
+  #inspPanel #inspBody > .study-links a::before { content: '→'; }
+  #inspPanel #inspBody > .study-links a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  #inspPanel #inspBody > .study-links a + a { margin-left: 12px; padding-left: 13px; border-left: 1px solid var(--tool-line); }
+  /* The components: search, the filter, then the cards. */
+  .app #treePanel { flex: 1 1 0; min-height: 120px; display: flex; flex-direction: column; border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  #treePanel .comp-head { flex: none; padding: 12px 15px 9px; }
+  #treePanel .search-box { position: relative; }
+  #treePanel .search-box svg { position: absolute; left: 10px; top: 50%; width: 14px; height: 14px; transform: translateY(-50%); fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linecap: round; pointer-events: none; }
+  #treePanel .search { display: block; width: 100%; height: 28px; margin: 0; padding: 0 9px 0 31px; border: 1px solid var(--tool-line); border-radius: var(--r); background: var(--field-bg); font-size: 12.5px; color: var(--ink); }
+  #treePanel .search::placeholder { color: var(--muted); opacity: 0.9; }
+  #treePanel #closeIndex { display: none; }
+  .filter { display: flex; gap: 6px; margin-top: 9px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to left, transparent, #000 18px); mask-image: linear-gradient(to left, transparent, #000 18px); padding-right: 14px; }
+  .filter button { flex: none; height: 20px; padding: 0 7px; border: 1px solid var(--tool-line); border-radius: 4px; background: none; font-size: 11.5px; line-height: 1; color: color-mix(in srgb, var(--ink) 62%, var(--muted)); cursor: pointer; }
+  .filter button:hover { color: var(--ink); }
+  .filter button[aria-pressed="true"] { color: var(--hi-text); background: var(--hi-tint); border-color: var(--hi-line); }
+  .comp-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 9px 12px 15px; scrollbar-gutter: stable; }
+  #treePanel #tree { padding: 0; overflow: visible; flex: none; }
+  #tree .tg { margin: 0; }
+  #tree .tg.filtered { display: none; }
+  #tree .tg-head { padding: 0; }
+  #tree .tg-head .caret { padding: 8px 2px 5px; font: 600 10px/1 var(--sans); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  #tree .tg-head .eye { opacity: 0.55; }
+  #tree .tg:first-child .tg-head .caret { padding-top: 2px; }
+  #tree .ti { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto auto; grid-template-areas: "pic name eye go" "pic facts eye go"; column-gap: 10px; row-gap: 3px; align-items: center;
+    min-height: 49px; margin: 0 0 6px; padding: 5px 8px 5px 6px; border: 1px solid var(--tile-line); border-radius: var(--r); background: var(--tile-bg); box-shadow: none; transition: border-color .15s, background-color .15s; }
+  #tree .ti:hover, #tree .ti.hot { border-color: color-mix(in srgb, var(--hi) 35%, var(--tile-line)); background: color-mix(in srgb, var(--tile-bg) 85%, var(--hi) 6%); }
+  #tree .ti.sel { border-color: var(--hi-line); background: var(--lit-bg); box-shadow: 0 0 0 1px color-mix(in srgb, var(--hi) 22%, transparent), 0 0 16px -4px color-mix(in srgb, var(--hi) 45%, transparent); }
+  .greyscale #tree .ti.sel, .blueprint #tree .ti.sel { box-shadow: inset 3px 0 0 var(--hi); }
+  #tree .ti .thumb { grid-area: pic; position: relative; width: 46px; height: 37px; }
+  #tree .ti .thumb::before, .rec-head .thumb::before { content: ''; position: absolute; inset: 0; background: var(--p-light) center / contain no-repeat; }
+  .greyscale :is(#tree .ti, .rec-head) .thumb::before { background-image: var(--p-greyscale); }
+  .blueprint :is(#tree .ti, .rec-head) .thumb::before { background-image: var(--p-blueprint); }
+  .holo :is(#tree .ti, .rec-head) .thumb::before { background-image: var(--p-dark); }
+  #tree .ti .name { grid-area: name; display: flex; align-items: baseline; gap: 0; min-width: 0; padding: 0; font-size: 13px; font-weight: 600; line-height: 1.2; }
+  #tree .ti .name .n { flex: none; width: auto; min-width: 0; text-align: left; font: 600 13px/1.2 var(--sans); color: var(--hi-text); }
+  #tree .ti .name .n::after { content: '·'; margin: 0 6px; color: var(--muted); font-weight: 400; }
+  #tree .ti .name .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
+  #tree .ti .name .cnt { display: none; }
+  #tree .ti .facts { grid-area: facts; display: block; min-width: 0; font-size: 11.5px; line-height: 1.25; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tree .ti .facts .basis { display: inline-block; vertical-align: 1px; width: 6px; height: 6px; margin: 0 6px 0 0; }
+  #tree .ti .eye { grid-area: eye; width: 24px; height: 24px; opacity: 0; }
+  #tree .ti:is(:hover, :focus-visible, .sel) .eye, #tree .ti .eye[aria-pressed="false"] { opacity: 0.75; }
+  #tree .ti .go { grid-area: go; display: inline-flex; align-items: center; gap: 5px; height: 25px; padding: 0 8px 0 10px; border: 1px solid var(--btn-line); border-radius: 4px; background: var(--btn-bg);
+    font-size: 12px; font-weight: 500; color: var(--btn-ink); cursor: pointer; white-space: nowrap; }
+  #tree .ti .go:hover { border-color: var(--hi-line); color: var(--hi-text); }
+  #tree .ti .go svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #tree .ti .rec { display: none; }
+  #tree .ti.sel .rec { grid-column: 2 / -1; display: inline-flex; align-items: center; justify-self: start; gap: 6px; margin: 3px 0 1px; padding: 0; border: 0; background: none; font-size: 12px; font-weight: 600; color: var(--hi-text); cursor: pointer; }
+  #tree .ti.sel .rec:hover { text-decoration: underline; text-underline-offset: 3px; }
+  #tree .ti .rec svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  #tree .ti.sel { grid-template-areas: "pic name eye go" "pic facts eye go" ". rec rec rec"; }
+  #tree .ti-hit { margin: -3px 0 6px; padding: 4px 8px 4px 62px; border-radius: var(--r); font-size: 12px; color: var(--hi-text); }
+  .machine-more-box { padding: 6px 0 4px; }
+  /* The key figures, four tiles in a row, and Explode under them. */
+  .keyfigs { flex: none; padding: 11px 15px 13px; border-top: 1px solid var(--edge); }
+  .keyfigs .kf-title { margin: 0 0 8px; font: 600 13px/1.2 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
+  .kf-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  #kfRow .machine-figure { position: relative; min-width: 0; margin: 0; padding: 7px 5px 7px 8px; border: 1px solid var(--tile-line); border-radius: var(--r); background: var(--tile-bg); line-height: 1.25; }
+  #kfRow .machine-figure .value { display: block; margin: 0 0 3px; font: 650 clamp(12.5px, 0.98vw, 14.5px)/1.2 var(--sans); letter-spacing: -0.01em; color: var(--ink); white-space: nowrap; }
+  #kfRow .machine-figure .value small { font: inherit; letter-spacing: 0; }
+  #kfRow .machine-figure .refs .ref { font-size: 9px; }
+  #kfRow .machine-figure :is(.figure-label, .figure-detail) { display: block; margin: 0; font-size: 10.5px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
+  .blueprint #kfRow .machine-figure :is(.figure-label, .figure-detail) { text-transform: none; letter-spacing: 0; font-family: var(--sans); }
+  .keyfigs .kf-title .refs .ref { font-size: 10px; font-weight: 500; }
+  .big-act { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 34px; margin-top: 11px; border: 1px solid var(--hi-line); border-radius: var(--r);
+    background: var(--hi-tint); color: var(--hi-text); font: 600 13px/1 var(--sans); letter-spacing: 0.07em; text-transform: uppercase; cursor: pointer;
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--hi) 70%, transparent), 0 0 18px -8px var(--hi); }
+  .big-act svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
+  .big-act:hover { background: color-mix(in srgb, var(--hi) 22%, transparent); }
+  .big-act[aria-pressed="true"] { background: color-mix(in srgb, var(--hi) 26%, transparent); }
+  /* The foot: the controls guide and the sources, as tabs. */
+  .insp-foot { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; height: 42px; border-top: 1px solid var(--edge); }
+  .insp-foot button { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 9px; border: 0; border-radius: var(--r); background: none; font-size: 12.5px; color: color-mix(in srgb, var(--ink) 62%, var(--muted)); cursor: pointer; }
+  .insp-foot button:hover { color: var(--ink); }
+  .insp-foot button[aria-selected="true"] { color: var(--hi-text); box-shadow: inset 0 -2px 0 var(--hi); border-radius: 0; }
+  .insp-foot .sep { width: 1px; height: 15px; background: var(--tool-line); }
+  /* The part's record opens as its card, lit. */
+  .rec-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+  .rec-step { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .rec-step span { padding: 0 6px; }
+  .doc .rec-step button { display: grid; place-items: center; width: 24px; height: 22px; margin: 0; padding: 0; border: 1px solid var(--tool-line); border-radius: 4px; background: none; font-size: 14px; line-height: 1; color: var(--ink); cursor: pointer; }
+  .doc .rec-step button:hover { border-color: var(--hi-line); color: var(--hi-text); }
+  .rec-index { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: -2px 0 14px; padding: 0 0 10px; border-bottom: 1px solid var(--rule); font-size: 12px; }
+  .rec-index span { color: var(--muted); }
+  .doc .rec-index button { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--hi-text); cursor: pointer; }
+  .doc .rec-index button:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .doc .rec-back { display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 0; border: 0; background: none; font-size: 12.5px; color: var(--hi-text); cursor: pointer; }
+  .doc .rec-back::before { content: '←'; }
+  .doc .rec-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .rec-head { display: grid; grid-template-columns: 58px minmax(0, 1fr); column-gap: 12px; align-items: center; margin: 0 0 12px; padding: 9px 12px 10px 8px; border: 1px solid var(--hi-line); border-radius: var(--r); background: var(--lit-bg);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--hi) 18%, transparent), 0 0 18px -6px color-mix(in srgb, var(--hi) 45%, transparent); }
+  .greyscale .rec-head, .blueprint .rec-head { box-shadow: inset 3px 0 0 var(--hi); }
+  .rec-head .thumb { position: relative; width: 58px; height: 48px; }
+  .rec-txt { min-width: 0; }
+  .rec-head .piece-of { margin: 0 0 4px; }
+  .rec-head .piece-of .no { color: var(--hi-text); font-weight: 600; }
+  .doc .rec-head h2 { margin: 0; font-size: 20px; }
+  .doc .rec-head h2 .count { display: inline; margin-left: 4px; padding: 0; border: 0; background: none; transform: none; font-size: 13px; color: var(--muted); }
+  .doc .rec-head h2 .count::before, .doc .rec-head h2 .count::after { content: none; }
+  /* The selected part named on the model. */
+  .callouts :is(.callout.sel, .callout.land) { display: flex; align-items: center; gap: 0; padding: 4px 9px; border-radius: 4px; font-size: calc(12.5px * var(--ui-scale, 1)); white-space: nowrap; color: var(--ink);
+    background: var(--tool-bg); border: 1px solid var(--tool-line); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); cursor: pointer; }
+  .callouts :is(.callout.sel, .callout.land) b { margin: 0; color: var(--hi-text); font-weight: 600; }
+  .callouts :is(.callout.sel, .callout.land) .dotsep { margin: 0 6px; color: var(--muted); }
+  .holo .callouts :is(.callout.sel, .callout.land) { background: rgb(14 28 42 / 0.9); border-color: #2e4a5c; box-shadow: none; }
+  .callouts .callout.land:hover { border-color: var(--hi-line); }
+  .callouts .callout.sel, .holo .callouts .callout.sel { border-color: var(--hi-line); background: color-mix(in srgb, var(--lit-bg) 92%, transparent); box-shadow: 0 0 14px -4px color-mix(in srgb, var(--hi) 60%, transparent); }
+  .overlay .sel-lead.lit .line, .holo .overlay .sel-lead.lit .line { stroke: var(--hi); }
+  .overlay .sel-lead .line { fill: none; stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 1; }
+  .overlay .sel-lead .dot { fill: var(--hi); stroke: none; }
+  .holo .overlay .sel-lead .line { stroke: #6f8ea6; }
+
+  /* The hologram's frame is the picture's: flat navy glass, no corner marks, no aurora behind the type. */
+  .holo :is(.top, .app > .panel) { text-shadow: none; }
+  .holo :is(.top, .app > .panel)::before, .holo :is(.top, .app > .panel)::after { display: none; }
+  .holo .doc h2, .holo .brand h1 { color: #f4f8fb; }
+  .blueprint :is(#tree .ti, #kfRow .machine-figure, .big-act, .filter button, #tree .ti .go, .rec-head, .view > #toolbar, #toolbar button.tb, .callouts .callout.sel, .app > .statbar) { border-radius: 0; }
+
+  @media (max-width: 1400px) {
+    #toolbar button.tb { min-width: 46px; padding: 3px 5px 2px; }
+    #toolbar .slide input { width: 82px; }
+    .view > #toolbar { column-gap: 2px; }
+  }
+  @media (max-width: 1340px) {
+    .top :is(#bSettings, #bHelp) .lbl { display: none; }
+    .top :is(#bSettings, #bHelp) { padding: 0 6px; }
+  }
+  @media (max-width: 1180px) {
+    .top .ts-r1 { grid-template-columns: minmax(200px, 27%) auto minmax(0, 1fr); }
+    .top .brand h1 span { display: none; }
+    .top :is(#bSettings, #bHelp) .lbl { display: none; }
+  }
+  /* Narrow desktops: Find and the theme menu keep only their icons, so the tabs keep their room. */
+  @media (max-width: 1180px) {
+    /* Large text grows the tool bar only so far, so it never covers the model. */
+    .view > #toolbar { zoom: min(var(--ui-scale, 1), 1.25); }
+  }
+  @media (max-width: 1100px) {
+    .app .top #bFind { flex: none; width: 30px; min-width: 30px; padding: 0; justify-content: center; }
+    .top #bFind > span, .top #bFind kbd, .top #bLook .lbl { display: none; }
+    .top #bLook { padding: 0 6px; gap: 4px; }
+  }
+  /* Stacked (960 px and under): the top bar over the view, the view (its tool bar over its top, wrapping), the hint,
+     then the panel in full, the cards all shown. */
+  @media (max-width: 960px) {
+    .app, .app.fold-insp, .app.fold-top { --th: auto; --iw: auto; height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "top" "view" "stat" "insp"; }
+    .app.fold-top > .top { visibility: visible; overflow: visible; border-bottom-width: 1px; }
+    .app > .insp.folded { display: flex; }
+    .top .ts-r1 { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 48px 40px; height: auto; padding: 0 8px 0 12px; }
+    .top .ts-tabs { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; gap: 2px; margin: 0 -8px 0 -12px; padding: 0 8px; border-top: 1px solid var(--edge); }
+    .top .ts-tabs > :is(button, a) { flex: none; height: 32px; }
+    .top .brand h1 { font-size: 17px; }
+    .top .ts-util { gap: 2px; }
+    .app .top #bFind { flex: none; width: 40px; padding: 0; justify-content: center; border-color: transparent; background: none; margin: 0; }
+    .top #bFind > span, .top #bFind kbd, .top #bLook :is(.lbl, .car), .top :is(#bSettings, #bHelp) .lbl, .top .ts-sep, .top #bPanels, .top #bTopFold { display: none; }
+    .top #bLook { border-color: transparent; background: none; padding: 0 8px; }
+    /* One row; large text with Spread showing wraps it onto a second. */
+    .view > #toolbar { top: 8px; left: 8px; right: 8px; min-height: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px; padding: 3px; }
+    #toolbar #rowExplore:not([hidden]) { display: contents; }
+    #toolbar #rowExplore > .ts-g:nth-child(2) { margin: 0; }
+    #toolbar :is(#bRun, #bExample) { display: none; }
+    #toolbar #spreadWrap[hidden] { display: none; }
+    #toolbar .ts-g, #toolbar .ts-c { gap: 2px; }
+    #toolbar .navcluster .mb { gap: 2px; }
+    #toolbar .zoompair { padding: 0; }
+    #toolbar .zoompair button { width: 34px; height: 40px; }
+    .top .ts-tabs > :is(button, a) { height: 30px; min-height: 0; padding: 0 9px; font-size: 12px; }
+    #toolbar #rowPart { display: none !important; }
+    #toolbar .viewbar { display: flex; margin-left: auto; }
+    #toolbar button.tb { min-width: 40px; height: 40px; padding: 0 4px; }
+    #toolbar button.tb .lbl, #toolbar .zoompair .lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    #toolbar .zoompair { height: 40px; }
+    #toolbar .ts-sep { display: none; }
+    #toolbar .slide { height: 40px; }
+    #toolbar .slide input { width: 84px; }
+    #toolbar #bAxis, #toolbar #bViews { display: none; }
+    .view > .ts-selected { top: var(--tools-bottom, 104px); left: 8px; }
+    .app > .view .triad { top: var(--tools-bottom, 104px); right: 10px; }
+    .app > .statbar { grid-area: stat; }
+    .app > .insp { border-left: 0; border-top: 1px solid var(--edge); overflow: visible; }
+    #inspPanel > #inspBody { overflow: visible; }
+    .app #treePanel { flex: none; min-height: 0; }
+    .comp-scroll { overflow: visible; padding-right: 15px; }
+    .kf-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #inspPanel .tabs button { height: 44px; }
+    #inspPanel .head-row > .fold { display: none; }
+    #inspPanel #toDiagram { align-self: center; flex: none; padding: 4px 8px; font-size: 12px; }
+  }
+  @media (max-width: 520px) {
+    .top .brand h1 { font-size: 15.5px; }
+    .top .brand .glyph { width: 30px; height: 22px; }
+    #tree .ti { grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "pic name go" "pic facts go"; }
+    #tree .ti .eye { display: none; }
+    #tree .ti .thumb { width: 40px; }
+    #inspPanel .tabs button { font-size: 12px; gap: 5px; }
+    #inspPanel .tabs svg { display: none; }
+  }
+  /* The sheets column ends above the hint. */
+  @media (min-width: 961px) {
+    .view:not(.docked) .sheets { bottom: 52px; }
+    .blueprint .view:not(.docked) .sheets { bottom: 70px; }
+  }
+  /* ---------- end of the page layout ---------- */
   @media print {
     @page { margin: 14mm 12mm; }
     html.inst-open, html.inst-open body { height: auto !important; overflow: visible !important; background: #fff !important; }
@@ -1444,16 +1929,20 @@
 <div class="app">
   <header class="top" id="strip" data-tab="explore">
     <div class="ts-r1">
-      <div class="brand"><h1>MinimaK SPM1 <span>Anatomy of a tabletop magnetised torus</span></h1></div>
+      <div class="brand">
+        <svg class="glyph" viewBox="0 0 40 28" aria-hidden="true"><defs><linearGradient id="glyphTop" x1="0" y1="0" x2="1" y2="0.4"><stop offset="0" stop-color="#62cdf2"/><stop offset=".45" stop-color="#9a78f2"/><stop offset="1" stop-color="#ec5cbc"/></linearGradient><linearGradient id="glyphSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b46b4"/><stop offset=".5" stop-color="#b3338f"/><stop offset="1" stop-color="#e2479f"/></linearGradient></defs><ellipse class="g-side" cx="20" cy="16.2" rx="17" ry="9.2"/><ellipse class="g-top" cx="20" cy="13" rx="17" ry="9"/><ellipse class="g-hole" cx="20" cy="12.2" rx="7.6" ry="3.8"/><path class="g-wall" d="M12.9 12.9c1.2 2 4 3.1 7.1 3.1s5.9-1.1 7.1-3.1"/><path class="g-shine" d="M6.5 10.2c2.6-3.4 7.6-5.2 13.5-5.2"/></svg>
+        <h1>MinimaK SPM1 <span>Anatomy of a tabletop magnetised torus</span></h1>
+      </div>
       <nav class="ts-tabs" aria-label="Study workspace">
         <button type="button" id="tsExplore" aria-label="Study overview" aria-controls="inspBody" aria-current="page">Study</button>
         <button type="button" id="tsInstall" aria-label="Install reference sheets" aria-controls="install" title="Install reference: a sheet and a kit for each vacuum joint">Install</button>
+        <a id="tsDocs" class="ts-doc" href="docs/user-guide.pdf" download="SPM1-anatomy-user-guide.pdf" title="The user guide, as a PDF to keep or print">Documentation</a>
         <span id="tsPart" hidden>Inspecting · <b id="tsPartName"></b></span>
       </nav>
       <div class="ts-util">
-        <button type="button" id="bFind" class="ts-find" title="Find a part (/)">Find a part <kbd>/</kbd></button>
+        <button type="button" id="bFind" class="ts-find" title="Find a part (/)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4l3.6 3.6"/></svg><span>Find a part…</span><kbd>/</kbd></button>
         <div class="ts-menu">
-          <button type="button" id="bLook" aria-haspopup="true" aria-expanded="false" aria-controls="looks" title="Theme: Colour, Greyscale, Blueprint or Hologram"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="6" cy="6.3" r="3.6"/><circle cx="10" cy="6.3" r="3.6"/><circle cx="8" cy="9.7" r="3.6"/></svg><span class="lbl" id="lookName">Colour</span><i class="car" aria-hidden="true"></i></button>
+          <button type="button" id="bLook" aria-haspopup="true" aria-expanded="false" aria-controls="looks" title="Theme: Colour, Greyscale, Blueprint or Hologram"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg><span class="lbl" id="lookName">Colour</span><span class="lbl mode" aria-hidden="true">mode</span><i class="car" aria-hidden="true"></i></button>
           <div class="mb lookmenu" role="radiogroup" aria-label="Theme" id="looks" hidden>
             <button type="button" role="radio" data-look="light" aria-checked="false" tabindex="-1" title="Colour: the drawing in colour"><svg viewBox="0 0 16 16"><circle cx="6" cy="6.3" r="3.6"/><circle cx="10" cy="6.3" r="3.6"/><circle cx="8" cy="9.7" r="3.6"/></svg><span class="lbl">Colour</span></button>
             <button type="button" role="radio" data-look="greyscale" aria-checked="false" tabindex="-1" title="Greyscale: shaded in greys, with cast shadows"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1"/><path d="M1.5 3.5h4.3v9H1.5z" fill="currentColor"/><path d="M5.8 3.5h4.4v9H5.8z" fill="currentColor" fill-opacity=".45"/></svg><span class="lbl">Greyscale</span></button>
@@ -1461,19 +1950,36 @@
             <button type="button" role="radio" data-look="dark" aria-checked="false" tabindex="-1" title="Hologram: glowing blue on night"><svg viewBox="0 0 16 16"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg><span class="lbl">Hologram</span></button>
           </div>
         </div>
-        <button type="button" id="bPanels" aria-pressed="true" title="Side panels: hide both to give the view the window (F)" aria-label="Side panels"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M5.5 2.5v11M10.5 2.5v11"/></svg></button>
-        <button type="button" id="bHelp" title="Keys, gestures and settings" aria-label="Keys, gestures and settings"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M6.1 6.3a1.9 1.9 0 1 1 2.8 1.7c-.6.4-.9.8-.9 1.5M8 11.6v.2"/></svg></button>
+        <button type="button" id="bSettings" title="Settings: text size, single-letter keys and the user guide"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.6v1.8M8 12.6v1.8M1.6 8h1.8M12.6 8h1.8M3.5 3.5l1.3 1.3M11.2 11.2l1.3 1.3M3.5 12.5l1.3-1.3M11.2 4.8l1.3-1.3"/><circle cx="8" cy="8" r="4.6"/></svg><span class="lbl">Settings</span></button>
+        <button type="button" id="bHelp" title="Keys, gestures and settings" aria-label="Help: keys, gestures and settings"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M6.1 6.3a1.9 1.9 0 1 1 2.8 1.7c-.6.4-.9.8-.9 1.5M8 11.6v.2"/></svg><span class="lbl">Help</span></button>
+        <span class="ts-sep" aria-hidden="true"></span>
+        <button type="button" id="bPanels" aria-pressed="true" title="The panel at the right: hide it to give the view the room (F hides the top bar too)" aria-label="Side panel"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M10 2.5v11"/><path class="fill" d="M10 2.5h3a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-3z"/></svg></button>
+        <button type="button" class="fold" data-panel="top" id="bTopFold" title="Hide the top bar to give the view the room (F hides the panel too)" aria-label="Hide the top bar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 9.5 8 5.5l4 4"/></svg></button>
       </div>
     </div>
+  </header>
+
+  <figure class="view" id="card">
+    <div class="stage" id="stage" tabindex="0" role="application" aria-label="3D model of the MinimaK SPM1. Drag to turn, right-drag to pan, scroll to zoom, double-click a part to inspect it on its own.">
+      <canvas id="canvas"></canvas>
+    </div>
+    <div class="fallback" id="fallback">This figure needs WebGL. The parts list and the sources still work.</div>
+    <!-- The tool bar floats over the top of the view: the page's tools (or, inspecting, the part's) at its left, the
+         view's own at its right. Each tool is an icon over its name. -->
+    <div class="toolbar" id="toolbar">
     <div class="ts-r2" id="tsRow">
       <div class="ts-page isobar" data-tab="explore" id="rowExplore" role="group" aria-label="Assembly tools">
         <div class="ts-g"><div class="ts-c">
-          <button type="button" id="bExplode" class="toggle" aria-pressed="false" title="Show the exploded diagram (E)"><svg viewBox="0 0 16 16"><rect x="5.5" y="5.5" width="5" height="5"/><path d="M8 1v2.5M8 12.5V15M1 8h2.5M12.5 8H15"/></svg><span class="lbl">Explode</span><span class="ind" aria-hidden="true"></span></button>
-          <label class="slide" id="spreadWrap" hidden title="Spacing in the exploded diagram ([ and ])">Spread <input type="range" id="sSpread" min="0.4" max="2.5" step="0.05" value="1" aria-label="Explode distance"><output id="oSpread">1.0×</output></label>
-          <button type="button" id="bCut" class="toggle" aria-pressed="false" title="Cut away the top of the vessel to show the plasma (C)"><svg viewBox="0 0 16 16"><path d="M2 9a6 6 0 0 0 12 0z"/><path d="M5 6.5l1.5-3M10 6.5l-1.5-3" opacity=".55"/></svg><span class="lbl">Cutaway</span><span class="ind" aria-hidden="true"></span></button>
+          <button type="button" id="bExplode" class="toggle tb" aria-pressed="false" title="Show the exploded diagram (E)"><svg viewBox="0 0 16 16"><path d="M8 1.2v3.2M6.4 2.8 8 1.2l1.6 1.6M8 14.8v-3.2M6.4 13.2 8 14.8l1.6-1.6M1.2 8h3.2M2.8 6.4 1.2 8l1.6 1.6M14.8 8h-3.2M13.2 6.4 14.8 8l-1.6 1.6"/><rect x="6" y="6" width="4" height="4" rx=".6"/></svg><span class="lbl">Explode</span><span class="ind" aria-hidden="true"></span></button>
+          <button type="button" id="bCut" class="toggle tb" aria-pressed="false" title="Cut away the top of the vessel to show the plasma (C)"><svg viewBox="0 0 16 16"><path d="M2.5 5.5 8 2.5l5.5 3v5L8 13.5l-5.5-3z"/><path d="M2.5 5.5 8 8.5l5.5-3M8 8.5v5"/></svg><span class="lbl">Cutaway</span><span class="ind" aria-hidden="true"></span></button>
+          <span class="ts-sep" aria-hidden="true"></span>
+          <label class="slide" id="spreadWrap" hidden title="Spacing in the exploded diagram ([ and ])"><span class="sl-head">Spread <output id="oSpread">1.0×</output></span><input type="range" id="sSpread" min="0.4" max="2.5" step="0.05" value="1" aria-label="Explode distance" disabled></label>
         </div><small>Diagram</small></div>
-        <div class="ts-g"><div class="ts-c"><button type="button" id="bRun">How a run works</button></div><small>Study</small></div>
-        <div class="ts-g"><div class="ts-c"><button type="button" id="bLinkHere" title="Copy a link to what is shown: the view, the theme and what is selected"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7L5.3 7.8"/></svg>Copy link</button></div><small>Share</small></div>
+        <div class="ts-g"><div class="ts-c">
+          <button type="button" id="bRun" class="tb" title="How a run works: the steps of a run, each with the parts it uses"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.2 1.5 3.6 9h4l-1 5.5L12.4 7H8.4z"/></svg><span class="lbl">How a run works</span></button>
+          <button type="button" id="bExample" class="tb" title="Viewport example: the left viewport, its bolts and its flange, step by step"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4" width="9" height="8" rx="1.5"/><path d="M10.5 7l4-2.3v6.6l-4-2.3"/></svg><span class="lbl">Viewport example</span></button>
+          <button type="button" id="bLinkHere" class="tb" title="Copy a link to what is shown: the view, the theme and what is selected"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7L5.3 7.8"/></svg><span class="lbl">Copy link</span></button>
+        </div><small>Study</small></div>
       </div>
       <div class="ts-page isobar" data-tab="part" id="rowPart" role="group" aria-label="The part inspected">
         <div class="ts-g"><div class="ts-c" id="gPiece"></div><small>Piece</small></div>
@@ -1482,31 +1988,8 @@
         <div class="ts-g"><div class="ts-c" id="gShare"></div><small>Share</small></div>
         <div class="ts-g end"><div class="ts-c" id="gLeave"></div><small>Leave</small></div>
       </div>
-      <div class="ts-selected" id="gSelected" role="group" aria-label="Selected part" hidden>
-        <span id="selectionName"></span><span id="selectionCount"></span>
-        <button type="button" id="bInspectSelected" title="Inspect the selected part (I)">Inspect</button>
-        <button type="button" id="bClearSelected" aria-label="Clear selection" title="Clear selection">✕</button>
-      </div>
       <button type="button" id="toRecord">Part record ↓</button>
     </div>
-  </header>
-
-  <aside class="panel tree" id="treePanel" aria-labelledby="treeTitle">
-    <div class="panel-head">
-      <div class="head-row"><div class="eyebrow" id="treeTitle">Assembly</div><button type="button" class="fold" data-panel="tree" title="Hide the assembly list to make room (F hides both)" aria-label="Hide the assembly list">‹</button></div>
-      <input class="search" id="search" type="search" placeholder="Find a part or size…" aria-label="Find a part" aria-describedby="searchNote" autocomplete="off">
-      <button type="button" id="closeIndex">Close list</button>
-      <p class="search-note" id="searchNote" role="status" hidden></p>
-    </div>
-    <div class="panel-body" id="tree"></div>
-  </aside>
-  <div class="grip left" data-panel="tree" role="separator" aria-orientation="vertical" aria-label="Width of the assembly list" tabindex="0" title="Drag to size the assembly list · double-click for the default"></div>
-
-  <figure class="view" id="card">
-    <div class="stage" id="stage" tabindex="0" role="application" aria-label="3D model of the MinimaK SPM1. Drag to turn, right-drag to pan, scroll to zoom, double-click a part to inspect it on its own.">
-      <canvas id="canvas"></canvas>
-    </div>
-    <div class="fallback" id="fallback">This figure needs WebGL. The parts list and the sources still work.</div>
     <div class="viewbar" id="viewbar">
       <div class="turn" id="turnTable" role="group" aria-label="Turn the machine">
         <button type="button" id="bSpinL" title="Turn the machine an eighth to the left" aria-label="Turn left"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
@@ -1515,12 +1998,17 @@
       </div>
       <div class="navcluster" id="navCluster" role="group" aria-label="View">
         <div class="mb">
-          <button type="button" id="bHome" title="Home view: the whole machine, stand and pump included (0, or double-click empty space)" aria-label="Home view"><svg viewBox="0 0 16 16"><path d="M2 7.5L8 2l6 5.5M3.8 6v8h8.4V6"/></svg></button>
-          <button type="button" id="bViews" aria-haspopup="menu" aria-expanded="false" aria-controls="viewMenu" title="Look from a side (1–4), as a click on an axis of the triad does" aria-label="Look from a side"><svg viewBox="0 0 16 16"><path d="M8 1.8l5.5 3.1v6.2L8 14.2l-5.5-3.1V4.9z"/><path d="M2.5 4.9L8 8l5.5-3.1M8 8v6.2"/></svg></button>
-          <button type="button" id="bZoomOut" class="zoom" title="Zoom out (−)"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l4 4M5 7h4"/></svg></button>
-          <button type="button" id="bZoomIn" class="zoom" title="Zoom in (+)"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l4 4M5 7h4M7 5v4"/></svg></button>
-          <button type="button" data-drag="pan" aria-pressed="false" title="Left-drag pans the view rather than turning it (P; shift-drag always pans)" aria-label="Pan with left-drag"><svg viewBox="0 0 16 16"><path d="M8 1.5v13M1.5 8h13M6 3.5l2-2 2 2M6 12.5l2 2 2-2M3.5 6l-2 2 2 2M12.5 6l2 2-2 2"/></svg></button>
-          <button type="button" id="bAxis" aria-pressed="true" title="Turn about the machine’s own axis, the middle of the ring under it, wherever you pan; off, a turn goes about the middle of the view (R)" aria-label="Turn about the machine’s axis"><svg viewBox="0 0 16 16"><path d="M8 1.5v13"/><ellipse cx="8" cy="9" rx="6" ry="2.4"/><path d="M9.6 10.3 8 11.4l1.6 1.1"/></svg></button>
+          <button type="button" id="bHome" class="tb" title="Home view: the whole machine, stand and pump included (0, or double-click empty space)" aria-label="Home view"><svg viewBox="0 0 16 16"><path d="M2 7.5L8 2l6 5.5M3.8 6v8h8.4V6"/><path d="M6.6 14v-3.4h2.8V14"/></svg><span class="lbl" aria-hidden="true">Home</span></button>
+          <button type="button" id="bViews" class="tb" aria-haspopup="menu" aria-expanded="false" aria-controls="viewMenu" title="Look from a side (1–4), as a click on an axis of the triad does" aria-label="Views: look from a side"><svg viewBox="0 0 16 16"><path d="M8 1.8l5.5 3.1v6.2L8 14.2l-5.5-3.1V4.9z"/><path d="M2.5 4.9L8 8l5.5-3.1M8 8v6.2"/></svg><span class="lbl" aria-hidden="true">Views</span></button>
+          <button type="button" data-drag="orbit" id="bOrbit" class="tb" aria-pressed="true" title="Left-drag turns the view like a turntable (O)" aria-label="Orbit with left-drag"><svg viewBox="0 0 16 16"><ellipse cx="8" cy="9.2" rx="6.2" ry="2.6"/><path d="M8 1.6v9.6M6.4 3.2 8 1.6l1.6 1.6M10.8 12.3l1.3-.8-.5-1.4"/></svg><span class="lbl" aria-hidden="true">Orbit</span></button>
+          <button type="button" data-drag="pan" class="tb" aria-pressed="false" title="Left-drag pans the view rather than turning it (P; shift-drag always pans)" aria-label="Pan with left-drag"><svg viewBox="0 0 16 16"><path d="M8 1.5v13M1.5 8h13M6 3.5l2-2 2 2M6 12.5l2 2 2-2M3.5 6l-2 2 2 2M12.5 6l2 2-2 2"/></svg><span class="lbl" aria-hidden="true">Pan</span></button>
+          <span class="zoompair" role="group" aria-label="Zoom">
+            <button type="button" id="bZoomOut" class="zoom" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l4 4M5 7h4"/></svg></button><button type="button" id="bZoomIn" class="zoom" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l4 4M5 7h4M7 5v4"/></svg></button>
+            <span class="lbl" aria-hidden="true">Zoom</span>
+          </span>
+          <button type="button" id="bAxis" class="tb" aria-pressed="true" title="Turn about the machine’s own axis, the middle of the ring under it, wherever you pan; off, a turn goes about the middle of the view (R)" aria-label="Axis: turn about the machine’s axis"><svg viewBox="0 0 16 16"><path d="M8 1.5v13"/><ellipse cx="8" cy="9" rx="6" ry="2.4"/><path d="M9.6 10.3 8 11.4l1.6 1.1"/></svg><span class="lbl" aria-hidden="true">Axis</span></button>
+          <button type="button" id="openTop" class="tb" hidden title="Show the top bar again (F shows the panel too)" aria-label="Show the top bar"><svg viewBox="0 0 16 16"><path d="M4 6.5 8 10.5l4-4"/></svg><span class="lbl" aria-hidden="true">Top bar</span></button>
+          <button type="button" id="openInsp" class="tb" hidden title="Show the panel again (F shows the top bar too)" aria-label="Show the panel"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M10 2.5v11"/></svg><span class="lbl" aria-hidden="true">Panel</span></button>
         </div>
         <div class="vmenu" id="viewMenu" role="menu" aria-label="Look from" hidden>
           <button type="button" role="menuitem" data-view="iso">Three-quarter <span>1</span></button>
@@ -1532,6 +2020,13 @@
           <button type="button" role="menuitem" data-view="bottom">Below</button>
         </div>
       </div>
+    </div>
+    </div>
+    <!-- The part selected, under the tool bar: its name, Inspect and clear. -->
+    <div class="ts-selected" id="gSelected" role="group" aria-label="Selected part" hidden>
+      <span id="selectionName"></span><span id="selectionCount"></span>
+      <button type="button" id="bInspectSelected" title="Inspect the selected part (I)">Inspect</button>
+      <button type="button" id="bClearSelected" aria-label="Clear selection" title="Clear selection">✕</button>
     </div>
     <svg class="triad" id="triad" viewBox="-42 -42 84 84" aria-label="Orientation. Click an axis to look along it." role="group"></svg>
     <div class="isobar" id="isobar">
@@ -1587,21 +2082,44 @@
     <div class="corner br" id="readout"></div>
   </figure>
 
-  <div class="grip right" data-panel="insp" role="separator" aria-orientation="vertical" aria-label="Width of the inspector" tabindex="0" title="Drag to size the inspector · double-click for the default"></div>
-  <aside class="panel insp" id="inspPanel" aria-label="Inspector">
+  <div class="grip right" data-panel="insp" role="separator" aria-orientation="vertical" aria-label="Width of the panel" tabindex="0" title="Drag to size the panel · double-click for the default"></div>
+  <aside class="panel insp" id="inspPanel" aria-label="Inspector" data-tab="machine">
     <div class="panel-head">
       <div class="head-row">
-        <div class="tabs" role="tablist">
-          <button type="button" role="tab" id="tMachine" aria-selected="true" aria-controls="inspBody">Overview</button>
-          <button type="button" role="tab" id="tPart" aria-selected="false" aria-controls="inspBody">Part</button>
-          <button type="button" role="tab" id="tSources" aria-selected="false" aria-controls="inspBody">Sources</button>
-          <button type="button" role="tab" id="tHelp" aria-selected="false" aria-controls="inspBody">Controls</button>
+        <div class="tabs" role="tablist" aria-label="Inspector">
+          <button type="button" role="tab" id="tMachine" aria-selected="true" aria-controls="inspBody treePanel"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12.5" rx="1.5"/><path d="M6 1.5h4v2H6zM5.5 7h5M5.5 9.5h5M5.5 12h3"/></svg>Components list</button>
+          <button type="button" role="tab" id="tRun" aria-selected="false" aria-controls="inspBody"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1.5h4M6.8 1.5v4.4L3 12.6a1.3 1.3 0 0 0 1.1 1.9h7.8a1.3 1.3 0 0 0 1.1-1.9L9.2 5.9V1.5M4.6 10h6.8"/></svg>How a run works</button>
+          <button type="button" role="tab" id="tPart" aria-selected="false" aria-controls="inspBody" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg>Part record</button>
         </div>
         <button type="button" id="toDiagram">↑ Diagram</button>
-        <button type="button" class="fold" data-panel="insp" title="Hide the inspector to make room (F hides both)" aria-label="Hide the inspector">›</button>
+        <button type="button" class="fold" data-panel="insp" title="Hide the panel to give the view the room (F hides the top bar too)" aria-label="Hide the panel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
       </div>
     </div>
     <div class="panel-body doc" id="inspBody" role="tabpanel"></div>
+    <!-- The components, as cards: one Tab stop, the ARIA tree pattern (arrows, Enter). Shown with the first tab. -->
+    <section class="comp tree" id="treePanel" aria-labelledby="treeTitle">
+      <div class="comp-head">
+        <h3 class="sr-only" id="treeTitle">Components</h3>
+        <div class="search-box"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4l3.6 3.6"/></svg><input class="search" id="search" type="search" placeholder="Find a part or size…" aria-label="Find a part" aria-describedby="searchNote" autocomplete="off"></div>
+        <button type="button" id="closeIndex">Close list</button>
+        <p class="search-note" id="searchNote" role="status" hidden></p>
+        <div class="filter" id="compFilter" role="group" aria-label="Show one group"></div>
+      </div>
+      <div class="comp-scroll" id="compScroll">
+        <div class="panel-body" id="tree"></div>
+        <div class="doc machine-more-box" id="machineMore"></div>
+      </div>
+    </section>
+    <div class="keyfigs" id="keyFigs">
+      <h3 class="kf-title">Key figures</h3>
+      <div class="kf-row" id="kfRow"></div>
+      <button type="button" class="big-act" id="bExplodeAll" aria-pressed="false" title="Explode every component off the machine, or put it back together (E)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg><span>Explode assembly</span></button>
+    </div>
+    <div class="insp-foot" role="tablist" aria-label="Reference">
+      <button type="button" role="tab" id="tHelp" aria-selected="false" aria-controls="inspBody"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.6v1.8M8 12.6v1.8M1.6 8h1.8M12.6 8h1.8M3.5 3.5l1.3 1.3M11.2 11.2l1.3 1.3M3.5 12.5l1.3-1.3M11.2 4.8l1.3-1.3"/><circle cx="8" cy="8" r="4.6"/></svg>Controls guide</button>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" role="tab" id="tSources" aria-selected="false" aria-controls="inspBody"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7L5.3 7.8"/></svg>Sources</button>
+    </div>
   </aside>
   <!-- Install: reference sheets for each physical vacuum joint (joints.js), with the kit they add up to. Built by
        renderInstall(); #instPack below holds the same sheets for print. -->
@@ -1635,6 +2153,7 @@
     </div>
   </section>
   <footer class="statbar" id="statbar">
+    <svg class="mouse" viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.8" width="7" height="12.4" rx="3.5"/><path d="M8 4v2.4"/></svg>
     <div class="hint" id="hint"></div>
     <div class="scale" id="scale2" aria-hidden="true"><i></i><span></span></div>
     <div class="ro" id="roLine" aria-hidden="true"></div>
@@ -1737,7 +2256,7 @@ const LIGHT = [-0.42, 0.58, 0.7];
 // that are light in the drawing) and the lines on them are pale aqua to ice white (THEME.dark.ink, mixed in the post
 // pass). Only what carries energy (the plasma, lit displays) adds another colour, and the selection is orange
 // (THEME.dark.lit), the blue's opposite.
-const HOLO = new THREE.Color('#3c72d0');
+const HOLO = new THREE.Color('#3880d2');
 // The post pass's grade: the added light is first compressed, its strongest channel x going to
 // log(1 + K x) / K with the others in proportion (so the hue holds), then shows as 1 - exp(-x E) per channel, so nothing
 // clips and the highlights pale toward the reference picture's steel-blue silver rather than aqua. E is a touch lower in blue, a
@@ -1756,8 +2275,8 @@ const HOLO_SILVER = new THREE.Color('#b0bde2'), SILVER_TONES = new Set(['steel',
 // table, legs and posts, the cabinets, the pump and its hose, the HV supply) recedes to quiet outlines over almost no
 // glass. A part's edges are drawn at its rank and its glass at the rank squared. A part lit (selected, kept, under the
 // pointer) or inspected is always at rank 1.
-const HOLO_RANK = { vessel: 1, magnets: 1, discharge: 1, diag: 0.72, vacuum: 0.68, structure: 0.38, power: 0.38 };
-const HOLO_PART_RANK = { hose: 0.38, pump: 0.38, hv: 0.38 };
+const HOLO_RANK = { vessel: 1, magnets: 1, discharge: 1, diag: 0.72, vacuum: 0.68, structure: 0.5, power: 0.46 };
+const HOLO_PART_RANK = { hose: 0.46, pump: 0.46, hv: 0.46 };
 const holoRank = (id) => HOLO_PART_RANK[id] ?? HOLO_RANK[partById.get(id)?.group] ?? 1;
 let holo = false, greyscale = false, blueprint = false;
 const clearColor = new THREE.Color();
@@ -2840,7 +3359,7 @@ const post = (() => {
         vec2 g = (w / uWin.zw - 0.5) / vec2(0.42, 0.56);
         c = mix(c, uStageGlow, uGlowA * (1.0 - clamp(length(g), 0.0, 1.0)));
         // The body's grid: a 1 px line every 40 px of the window.
-        vec2 cell = step(mod(w, 40.0), vec2(1.0));
+        vec2 cell = step(mod(w, 44.0), vec2(1.0));
         return mix(c, uGridC.rgb, uGridC.a * max(cell.x, cell.y));
       }
       vec3 nrm(vec4 t) {
@@ -3357,10 +3876,12 @@ function fitView() {
   }
   // The machine is framed in the room right of the view's buttons, a little in from the other edges; its caption and
   // the turntable stand in the margins over and under it.
-  const side = Math.max(navReserve(), 16), far = 16, edge = 56;
-  const room = 1 - (side + far) / width, vroom = 1 - (2 * edge) / height;
+  // Over it the tool bar floats, and under it the hint: the machine stands in the room between them.
+  const side = Math.max(navReserve(), 16), far = 16, top = Math.max(40, toolsBottom() + 10), bot = Math.max(40, hintReserve() + 8);
+  const room = 1 - (side + far) / width, vroom = 1 - (top + bot) / height;
   const f = frameOf(machinePts, HOME.az, HOME.el, 1.03, Math.max(0.5, room), Math.max(0.5, vroom));
-  f.centre.addScaledVector(basis(HOME.az, HOME.el).right, -((side - far) / 2) * ((2 * f.half) / height));
+  const px = (2 * f.half) / height;
+  f.centre.addScaledVector(basis(HOME.az, HOME.el).right, -((side - far) / 2) * px).addScaledVector(basis(HOME.az, HOME.el).up, ((top - bot) / 2) * px);
   const again = homeWaits();
   fit = z;
   home.zoom = z.half / f.half;
@@ -3667,9 +4188,8 @@ function inspect(id, focusPiece = null, o = {}) {
   const entering = !iso.part;
   if (entering) {
     iso.saved = snapshot();
-    // Room for the model: the assembly list folds to its rail while inspecting whenever the view is under 1000 px
-    // (not when stacked, where it sits under the inspector). Done unfolds it. The view is measured again at once.
-    if (panels.tree && !stacked() && width < 1000) { panels.tree = false; iso.foldTree = true; applyPanels(); resize(); }
+    // A folded panel opens at the part's record while inspecting (not when stacked, where it sits under the view);
+    // Done folds it again. The view is measured again at once.
     if (!panels.insp && !stacked()) { showPartRecord(); resize(); }
   }
   if (hidden.has(id)) hidden.delete(id);
@@ -3732,7 +4252,6 @@ function endInspect() {
   iso.step = null;
   iso.joint = null;
   iso.history = [];
-  if (iso.foldTree) { panels.tree = true; applyPanels(); resize(); }
   renderHud();
   refreshPieces();
   applyClip();
@@ -4337,40 +4856,47 @@ function crumbs() {
   return out;
 }
 
-// ---------- Side panels: drag the edge between a panel and the view to size it, or fold it to a rail ----------
-const PANEL = { tree: { min: 180, max: 520, w: 'tw' }, insp: { min: 240, max: 640, w: 'iw' } };
-const panels = { tree: true, insp: true, tw: 0, iw: 0 }; // a width of 0 keeps the default from the CSS
+// ---------- The top bar and the panel: each folds away, and the view grows into the room ----------
+// There is one panel, at the right; the components list lives in it. `tree` stays true (the list never folds on its
+// own). The top bar folds with its chevron, the panel with its own; F folds or unfolds both, and the tool bar and the
+// view's right edge bring each back.
+const PANEL = { tree: { min: 180, max: 520, w: 'tw' }, insp: { min: 300, max: 640, w: 'iw' } };
+const panels = { tree: true, insp: true, top: true, tw: 0, iw: 0 }; // a width of 0 keeps the default from the CSS
 let temporaryRecord = false;
 {
   const saved = store.get('spm1-panels');
   const folded = (saved || '').split(',');
-  panels.tree = !folded.includes('tree');
+  panels.top = !folded.includes('top');
   panels.insp = !folded.includes('insp');
-  panels.tw = +store.get('spm1-tw') || 0;
   panels.iw = +store.get('spm1-iw') || 0;
 }
 function applyPanels() {
   const app = document.querySelector('.app');
-  // Once the list is open again, whoever opened it, Done has nothing to unfold. A fold made by Inspect is not stored.
-  if (panels.tree) iso.foldTree = false;
-  app.classList.toggle('fold-tree', !panels.tree);
+  panels.tree = true;
+  iso.foldTree = false;
+  app.classList.toggle('fold-top', !panels.top);
   app.classList.toggle('fold-insp', !panels.insp);
-  for (const [k, v] of [['--tw', panels.tree && panels.tw], ['--iw', panels.insp && panels.iw]]) {
-    if (v) app.style.setProperty(k, `${v}px`); else app.style.removeProperty(k);
-  }
-  $('treePanel').classList.toggle('folded', !panels.tree);
+  if (panels.insp && panels.iw) app.style.setProperty('--iw', `${panels.iw}px`); else app.style.removeProperty('--iw');
   $('inspPanel').classList.toggle('folded', !panels.insp);
-  $('bPanels').setAttribute('aria-pressed', panels.tree || panels.insp ? 'true' : 'false');
-  store.set('spm1-panels', [!panels.tree && !iso.foldTree && 'tree', (!panels.insp || temporaryRecord) && 'insp'].filter(Boolean).join(','));
-  store.set('spm1-tw', String(panels.tw));
+  $('strip').inert = !panels.top;
+  $('openTop').hidden = panels.top;
+  $('openInsp').hidden = panels.insp;
+  $('bPanels').setAttribute('aria-pressed', panels.insp ? 'true' : 'false');
+  store.set('spm1-panels', [!panels.top && 'top', (!panels.insp || temporaryRecord) && 'insp'].filter(Boolean).join(','));
   store.set('spm1-iw', String(panels.iw));
   syncStrip();
   renderHud();
+  queueFoot();
 }
 function setPanel(which, show) {
   if (which === 'insp') temporaryRecord = false;
+  if (which === 'tree') return;
+  // Focus on a control that folds away goes to the control that brings it back.
+  const host = which === 'top' ? $('strip') : $('inspPanel');
+  const lost = !show && host.contains(document.activeElement);
   panels[which] = show;
   applyPanels();
+  if (lost) (which === 'top' ? $('openTop') : $('openInsp')).focus({ preventScroll: true });
 }
 // Selecting or inspecting opens the record until the reader returns to the assembly.
 function showPartRecord() {
@@ -4379,8 +4905,10 @@ function showPartRecord() {
   panels.insp = true;
   applyPanels();
 }
-function togglePanels() { temporaryRecord = false; const show = !(panels.tree || panels.insp); panels.tree = panels.insp = show; applyPanels(); }
+function togglePanels() { temporaryRecord = false; const show = !(panels.top || panels.insp); panels.top = panels.insp = show; applyPanels(); }
 for (const b of document.querySelectorAll('.fold')) b.addEventListener('click', () => setPanel(b.dataset.panel, false));
+$('openTop').addEventListener('click', () => { setPanel('top', true); $('bTopFold').focus({ preventScroll: true }); });
+$('openInsp').addEventListener('click', () => { setPanel('insp', true); $('inspPanel').querySelector('.fold').focus({ preventScroll: true }); });
 const stackedMQ = matchMedia('(max-width: 960px)');
 const stacked = () => stackedMQ.matches;
 function showIndex(open) {
@@ -4408,19 +4936,22 @@ $('toRecord').addEventListener('click', () => {
   $('inspBody').querySelector('h2')?.focus();
 });
 $('toDiagram').addEventListener('click', () => { stage.focus(); $('card').scrollIntoView({ block: 'start' }); });
+// Find a part: the components list, in the panel (opened if folded), with the cursor in its search box.
 function findPart() {
   closeInstall();
-  if (!panels.tree && !stacked()) setPanel('tree', true);
-  $('search').focus();
+  if (!panels.insp && !stacked()) setPanel('insp', true);
+  if (tab !== 'machine') setTab('machine');
+  if (stacked()) $('treePanel').scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  $('search').focus({ preventScroll: !stacked() });
   $('search').select();
 }
 $('bFind').addEventListener('click', findPart);
-$('bPanels').addEventListener('click', togglePanels);
+$('bPanels').addEventListener('click', () => setPanel('insp', !panels.insp));
 // Size a panel to `w` px, leaving the view at least 360 px; well under its minimum it folds to its rail.
 function sizePanel(which, w) {
   const P = PANEL[which];
   const app = document.querySelector('.app').getBoundingClientRect();
-  const other = $(which === 'tree' ? 'inspPanel' : 'treePanel').getBoundingClientRect().width;
+  const other = 0;
   if (w < P.min * 0.6) { if (panels[which]) setPanel(which, false); return; }
   panels[which] = true;
   panels[P.w] = Math.round(clamp(w, P.min, Math.max(P.min, Math.min(P.max, app.width - 40 - other - 360))));
@@ -4435,7 +4966,7 @@ for (const g of document.querySelectorAll('.grip')) {
     g.classList.add('on');
     document.body.classList.add('resizing');
     const app = document.querySelector('.app').getBoundingClientRect();
-    const move = (ev) => sizePanel(which, which === 'tree' ? ev.clientX - app.left - 15 : app.right - 15 - ev.clientX);
+    const move = (ev) => sizePanel(which, which === 'tree' ? ev.clientX - app.left : app.right - ev.clientX);
     const up = () => {
       g.removeEventListener('pointermove', move);
       g.removeEventListener('pointerup', up);
@@ -4494,16 +5025,19 @@ function barBottom() {
   const bar = $('isobar');
   return iso.part && bar.classList.contains('on') && bar.getClientRects().length ? bar.getBoundingClientRect().bottom - $('card').getBoundingClientRect().top + 6 : 0;
 }
-function navReserve() {
-  let r = 0;
-  const c = $('navCluster');
-  if (stacked() && c?.getClientRects().length) r = c.getBoundingClientRect().right + 8;
-  return r ? Math.max(0, Math.round(r - $('card').getBoundingClientRect().left)) : 0;
+// The view's buttons are in the tool bar over its top now, so nothing reserves its left edge.
+function navReserve() { return 0; }
+// Where the tool bar floating over the top of the view ends, in px from the view's top (0 if it is not shown).
+function toolsBottom() {
+  const tb = $('toolbar');
+  return tb && tb.getClientRects().length ? Math.max(0, Math.round(tb.getBoundingClientRect().bottom - $('card').getBoundingClientRect().top)) : 0;
 }
+// The hint at the foot of the view, on a wide window: a part is framed above it.
+const hintReserve = () => (!stacked() && $('statbar').getClientRects().length ? Math.round($('card').getBoundingClientRect().bottom - $('statbar').getBoundingClientRect().top) + 6 : 0);
 function hudInsets() {
-  const t = barBottom(), l = navReserve();
-  if (!iso.part || !HUD.on) return { l, r: 0, b: 0, t };
-  return dockLayout() ? { l, r: 0, b: Math.round(height * DOCK_H) + 8, t } : { l, r: SCREEN_W * uiScale + 20, b: 0, t };
+  const t = Math.max(barBottom(), toolsBottom() + 6), l = navReserve(), hb = hintReserve();
+  if (!iso.part || !HUD.on) return { l, r: 0, b: hb, t };
+  return dockLayout() ? { l, r: 0, b: Math.round(height * DOCK_H) + 8, t } : { l, r: SCREEN_W * uiScale + 20, b: hb, t };
 }
 function setScreens(on) {
   HUD.on = on;
@@ -5223,9 +5757,14 @@ function line(g, a, b, cls = '') {
 function layoutOverlay() {
   ov.dirty = false;
   hideOverlay();
-  if (!iso.part || !renderer || width < 2) return;
+  if (!renderer || width < 2) return;
   dev.root.updateMatrixWorld(true);
   camera.updateMatrixWorld();
+  if (!iso.part) {
+    drawSelected(solids.filter((m) => { const pc = m.userData.piece; return pc && pc.visible && !pc.userData.ghost && (m.userData.tone !== 'glass' || m.visible); }));
+    ov.shown = true;
+    return;
+  }
   const free = freeRect();
   const occ = solids.filter((m) => { const pc = m.userData.piece; return pc && pc.visible && !pc.userData.ghost && !m.userData.dimmed && m.userData.tone !== 'glass'; });
   // A dot that ends a line must sit on what you can plainly see: something behind a window's glass reads as nothing, so
@@ -5237,6 +5776,69 @@ function layoutOverlay() {
   drawCallouts(free, plain, lead);
   showTurn(turnOffered());
   ov.shown = true;
+}
+// The machine named on the model at rest, as the reference picture names it: three landmarks (the TF coils at the
+// left, the vessel and a viewport at the right), each its number and name in a small glass box on a thin leader line
+// that ends on a point of the part you can see. The part selected is lit (and named too if it is not a landmark). A
+// press on a name selects the part; on the selected one, it opens its record. Narrow views name only the selected one.
+const LANDMARKS = [['tf', 'left', 0.3], ['vessel', 'right', 0.22], ['viewport', 'right', 0.62]];
+function drawSelected(occ) {
+  const all = { x0: 0, y0: 0, x1: width, y1: height }, free = freeRect();
+  const sel = state.select && !hidden.has(state.select) ? state.select : null;
+  const wanted = (width < 640 ? [] : LANDMARKS.filter(([id]) => !hidden.has(id))).map((l) => [...l]);
+  if (sel && !wanted.some(([id]) => id === sel)) wanted.push([sel, null, 0.25]);
+  const ptsOf = (id) => {
+    const out = [];
+    for (const pc of (piecesOf.get(id) || []).filter((p) => p.visible)) for (const sub of subsOf(id, pc).keys()) for (const q of subPoints(pc, sub, 10)) { const s = toScreen(q.p); if (inRect(s, all)) out.push({ ...q, s }); }
+    return out;
+  };
+  const rectOf = (pts) => pts.reduce((a, q) => ({ x0: Math.min(a.x0, q.s.x), x1: Math.max(a.x1, q.s.x), y0: Math.min(a.y0, q.s.y), y1: Math.max(a.y1, q.s.y) }), { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity });
+  // The torus (its vessel and coils) is what the names stand beside.
+  const ring = rectOf([...ptsOf('vessel'), ...ptsOf('tf')]);
+  const hub = isFinite(ring.x0) ? ring : screenRect(machineBox());
+  const labels = [];
+  for (const [id, side0, f] of wanted) {
+    const p = partById.get(id), pts = ptsOf(id);
+    if (!p || !pts.length) continue;
+    const r = rectOf(pts);
+    const side = side0 || ((r.x0 + r.x1) / 2 < (hub.x0 + hub.x1) / 2 ? 'left' : 'right');
+    const target = { x: side === 'left' ? r.x0 : r.x1, y: r.y0 + (r.y1 - r.y0) * f };
+    pts.sort((a, b) => Math.hypot(a.s.x - target.x, a.s.y - target.y) - Math.hypot(b.s.x - target.x, b.s.y - target.y));
+    const at = (pts.slice(0, 24).find((q) => seenAt(q, q.s, occ)) || pts[0]).s;
+    const box = el('div', id === sel ? 'callout sel' : 'callout land');
+    box.append(el('b', null, String(p.n).padStart(2, '0')), el('span', 'dotsep', '·'), p.name);
+    box.title = id === sel ? `${p.name}: click to read its record` : `${p.name}: click to select it`;
+    box.addEventListener('click', () => { if (state.select === id) { openInsp('part'); focusPartName(); } else select(id); });
+    lights(box, () => { state.legendHot = id; refreshLit(); }, () => { state.legendHot = null; refreshLit(); });
+    ov.cl.append(box);
+    labels.push({ id, side, at, box, w: box.offsetWidth, h: box.offsetHeight });
+  }
+  // Each side's names in order down the view, never on top of each other.
+  for (const side of ['left', 'right']) {
+    const list = labels.filter((l) => l.side === side).sort((a, b) => a.at.y - b.at.y);
+    let next = free.y0 + 44;
+    for (const l of list) {
+      l.x = side === 'left' ? clamp(hub.x0 - 58 - l.w, free.x0 + 8, free.x1 - l.w - 8) : clamp(hub.x1 + 58, free.x0 + 8, free.x1 - l.w - 8);
+      l.y = clamp(Math.max(l.at.y - l.h / 2 - 34, next), free.y0 + 44, free.y1 - l.h - 8);
+      next = l.y + l.h + 10;
+    }
+  }
+  for (const l of labels) {
+    l.box.style.left = `${l.x}px`;
+    l.box.style.top = `${l.y}px`;
+    const from = { x: l.side === 'left' ? l.x + l.w : l.x, y: l.y + l.h / 2 };
+    const elbow = { x: from.x + (l.side === 'left' ? 18 : -18), y: from.y };
+    const g = svgEl('g', {}, l.id === sel ? 'sel-lead lit' : 'sel-lead');
+    g.append(svgEl('polyline', { points: `${from.x.toFixed(1)},${from.y.toFixed(1)} ${elbow.x.toFixed(1)},${elbow.y.toFixed(1)} ${l.at.x.toFixed(1)},${l.at.y.toFixed(1)}` }, 'line'));
+    g.append(svgEl('circle', { cx: l.at.x, cy: l.at.y, r: 2.5 }, 'dot'));
+    ov.svg.append(g);
+  }
+}
+// The whole machine where it rests (exploded with it), for the margins beside it.
+function machineBox() {
+  const b = new THREE.Box3();
+  for (const pc of pieces) if (pc.visible) b.union(boxOfPiece(pc));
+  return b;
 }
 // Where one of a ring is, in the world: a point at height `y` on its own axis (its head's top, its tip...).
 const ringM = new THREE.Matrix4();
@@ -5528,10 +6130,13 @@ function select(id, o = {}) {
   showIndex(false);
   state.select = id;
   touched = true;
+  ov.dirty = true;
   refreshLit();
   if (id) showPartRecord();
   else if (temporaryRecord) setPanel('insp', false);
-  setTab(id ? 'part' : 'machine', false);
+  // On the components list the part's card lights up, with its record a press away; elsewhere the record opens, and
+  // stacked too, the list being far below the view.
+  setTab(id ? (tab === 'machine' && !o.record && !stacked() ? 'machine' : 'part') : tab === 'part' ? 'machine' : tab, false);
   renderInspector();
   const row = id && document.querySelector(`.ti[data-part="${id}"]`);
   if (row && o.scroll !== false) revealRow(row);
@@ -5545,7 +6150,7 @@ function zoomToPart(id) {
 // Bring a part's row into sight inside the list's own scroll box. Never the page: stacked, the list sits under the
 // inspector, and scrolling down to it would take the view off screen.
 function revealRow(row) {
-  const box = $('tree');
+  const box = $('compScroll');
   if (!row || box.scrollHeight <= box.clientHeight) return;
   const r = row.getBoundingClientRect(), b = box.getBoundingClientRect();
   if (r.top < b.top) box.scrollTop += r.top - b.top;
@@ -5607,6 +6212,7 @@ function treeKeys(e) {
   else if (e.key === 'ArrowLeft') { if (group && !li.classList.contains('closed')) openGroup(li, false); else if (!group) go(li.parentElement.closest('.tg')); }
   else if (e.key === 'Enter') {
     if (group) openGroup(li, li.classList.contains('closed'));
+    else if (li.dataset.part && state.select === li.dataset.part && !stacked()) { openInsp('part'); focusPartName(); }
     else if (li.dataset.part) {
       select(li.dataset.part, { scroll: false });
       if (stacked()) $('toRecord').focus();
@@ -5638,6 +6244,8 @@ function buildTree() {
     const ul = el('ul');
     ul.setAttribute('role', 'group');
     for (const p of DOCS.PARTS.filter((x) => x.group === g.id)) {
+      // A card: the part's picture, its number and name, a line of its facts (how many, then its first figure from
+      // parts.js), and Inspect.
       const li = treeItem(el('li', 'ti'));
       li.dataset.part = p.id;
       li.setAttribute('aria-selected', 'false');
@@ -5645,19 +6253,38 @@ function buildTree() {
       li.title = 'Click to read · double-click to inspect on its own';
       const eye = eyeButton(`Show or hide ${p.name}`);
       eye.addEventListener('click', (e) => { e.stopPropagation(); setHidden([p.id], !hidden.has(p.id)); });
+      const pic = el('span', 'thumb');
+      pic.setAttribute('aria-hidden', 'true');
+      for (const t of ['light', 'greyscale', 'blueprint', 'dark']) pic.style.setProperty(`--p-${t}`, `url("thumbs/${t}/${p.id}.webp")`);
       const name = el('span', 'name');
-      name.append(el('span', 'n', String(p.n)), el('span', null, p.name));
+      name.append(el('span', 'n', String(p.n).padStart(2, '0')), el('span', 'nm', p.name));
       if (p.count > 1) name.append(el('span', 'cnt', `×${p.count}`));
+      const fact = p.specs.find((r) => !/^count$/i.test(r[0]) && typeof r[1] === 'string');
+      const facts = el('span', 'facts', `${p.count} ${p.count === 1 ? 'piece' : 'pieces'}${fact ? ` · ${fact[0]}: ${fact[1]}` : ''}`);
+      const go = el('button', 'go');
+      go.type = 'button';
+      go.tabIndex = -1;
+      go.title = `Inspect the ${p.name.toLowerCase()} on its own (I)`;
+      go.setAttribute('aria-label', `Inspect ${p.name}`);
+      go.innerHTML = 'Inspect<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+      go.addEventListener('click', (e) => { e.stopPropagation(); setTreeCursor(li); inspect(p.id); });
+      // The card selected opens out with its record a press away (Enter on the card does the same).
+      const rec = el('button', 'rec');
+      rec.type = 'button';
+      rec.tabIndex = -1;
+      rec.innerHTML = 'Read the part record<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+      rec.addEventListener('click', (e) => { e.stopPropagation(); if (state.select !== p.id) select(p.id, { scroll: false }); openInsp('part'); focusPartName(); });
       li.addEventListener('click', (e) => {
-        if (e.target.closest('.eye')) return;
+        if (e.target.closest('.eye, .go, .rec')) return;
         setTreeCursor(li);
         select(state.select === p.id && !iso.part ? null : p.id, { scroll: false });
       });
-      li.addEventListener('dblclick', (e) => { if (!e.target.closest('.eye')) inspect(p.id); });
+      li.addEventListener('dblclick', (e) => { if (!e.target.closest('.eye, .go, .rec')) inspect(p.id); });
       lights(li, () => { state.legendHot = p.id; refreshLit(); }, () => { state.legendHot = null; refreshLit(); });
       const dot = el('span', `basis ${p.basis}`);
       dot.title = BASIS[p.basis];
-      li.append(eye, name, dot);
+      facts.prepend(dot);
+      li.append(pic, name, facts, eye, go, rec);
       ul.append(li);
     }
     sec.append(head, ul);
@@ -5692,12 +6319,39 @@ function buildTree() {
   }
   host.append(lg);
   setTreeCursor(root.querySelector('[role="treeitem"]'));
+  buildFilter();
+}
+// The filter over the cards: All, or one group. A search goes back to All.
+const GROUP_SHORT = { vessel: 'Vessel', magnets: 'Magnets', discharge: 'Plasma', vacuum: 'Pumping', diag: 'Diagnostics', structure: 'Structure', power: 'Power' };
+let compFilter = null;
+function setFilter(g) {
+  compFilter = g;
+  for (const b of $('compFilter').children) b.setAttribute('aria-pressed', String((b.dataset.group || null) === g));
+  for (const sec of $('tree').querySelectorAll('.tg[data-group]')) {
+    sec.classList.toggle('filtered', !!g && sec.dataset.group !== g);
+    if (g === sec.dataset.group) openGroup(sec, true);
+  }
+  if (treeCursor && !treeCursor.getClientRects().length) setTreeCursor(shownItems()[0]);
+  $('compScroll').scrollTop = 0;
+}
+function buildFilter() {
+  const host = $('compFilter');
+  host.replaceChildren();
+  for (const g of [{ id: null, name: 'All' }, ...DOCS.GROUPS]) {
+    const b = el('button', null, g.id ? GROUP_SHORT[g.id] || g.name : 'All');
+    b.type = 'button';
+    if (g.id) { b.dataset.group = g.id; b.title = `Only the ${g.name.toLowerCase()}`; }
+    b.setAttribute('aria-pressed', String(!g.id));
+    b.addEventListener('click', () => setFilter(g.id));
+    host.append(b);
+  }
 }
 // The skip link, the first Tab stop, goes to the list (opening it if it is folded).
 $('skip').addEventListener('click', (e) => {
   e.preventDefault();
   showIndex(true);
-  if (!panels.tree && !stacked()) setPanel('tree', true);
+  if (!panels.insp && !stacked()) setPanel('insp', true);
+  if (tab !== 'machine') setTab('machine');
   const t = treeCursor?.getClientRects().length ? treeCursor : shownItems()[0];
   if (t) { setTreeCursor(t); t.focus(); }
 });
@@ -5749,6 +6403,7 @@ function rarity(re) {
 const MAX_ROWS = 6;
 $('search').addEventListener('input', (e) => {
   const q = e.target.value.trim();
+  if (q && compFilter) setFilter(null);
   const words = q ? searchWords(q) : [];
   if (words.length && !searchRows) buildSearchRows();
   for (const old of document.querySelectorAll('.ti-hit')) old.remove();
@@ -5821,13 +6476,33 @@ $('search').addEventListener('input', (e) => {
 // ---------- Inspector ----------
 // The overview is always available from Study.
 let tab = 'machine', overviewSection = '';
+// The tabs: the components list (with the machine's overview), how a run works, and the part selected (its tab shows
+// only while one is); at the panel's foot, the controls guide and the sources.
 function setTab(t, render = true) {
   overviewSection = '';
+  if (t === 'part' && !state.select) t = 'machine';
   tab = t;
-  for (const [id, name] of [['tMachine', 'machine'], ['tPart', 'part'], ['tSources', 'sources'], ['tHelp', 'help']]) $(id).setAttribute('aria-selected', name === t ? 'true' : 'false');
+  for (const [id, name] of [['tMachine', 'machine'], ['tRun', 'run'], ['tPart', 'part'], ['tSources', 'sources'], ['tHelp', 'help']]) {
+    $(id).setAttribute('aria-selected', name === t ? 'true' : 'false');
+    $(id).tabIndex = name === t || (name === 'machine' && !['machine', 'run', 'part'].includes(t)) ? 0 : -1;
+  }
+  $('inspPanel').dataset.tab = t;
   if (render) renderInspector();
 }
+// The arrows move along each row of tabs, as tabs do.
+for (const list of document.querySelectorAll('#inspPanel [role="tablist"]')) list.addEventListener('keydown', (e) => {
+  const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+  if (!d) return;
+  const tabs = [...list.querySelectorAll('[role="tab"]:not([hidden])')], i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const b = tabs[(i + d + tabs.length) % tabs.length];
+  b.focus();
+  b.click();
+});
 $('tMachine').addEventListener('click', () => setTab('machine'));
+$('tRun').addEventListener('click', () => setTab('run'));
 $('tPart').addEventListener('click', () => setTab('part'));
 $('tSources').addEventListener('click', () => setTab('sources'));
 $('tHelp').addEventListener('click', () => setTab('help'));
@@ -5910,12 +6585,38 @@ function renderInspector() {
   if (shown !== inspShown) { inspShown = shown; box.scrollTop = 0; }
   const fk = box.contains(document.activeElement) ? document.activeElement.dataset.fk : null;
   box.replaceChildren();
+  $('tPart').hidden = !state.select;
+  $('inspPanel').dataset.tab = tab;
   if (tab === 'machine') renderOverview(box);
+  else if (tab === 'run') renderRun(box);
   else if (tab === 'sources') renderSources(box);
   else if (tab === 'help') renderHelp(box);
   else if (!state.select) box.append(el('p', null, 'No part is selected. Click one in the model or in the assembly list.'));
-  else renderPart(box);
+  else { renderPart(box); recordIndex(box); }
   if (fk) (box.querySelector(`[data-fk="${CSS.escape(fk)}"]`) || box.querySelector('h2'))?.focus({ preventScroll: true });
+}
+// Under the record's card, its sections as links: how it attaches, what it is made of, its specification, its sources.
+function recordIndex(box) {
+  const want = /^(How it attaches|Made of|Taken apart into|Specification|Sources)$/;
+  const heads = [...box.querySelectorAll('h3')].filter((h) => want.test(h.textContent.trim()));
+  const acts = box.querySelector('.actions');
+  if (heads.length < 2 || !acts) return;
+  const nav = el('nav', 'rec-index');
+  nav.setAttribute('aria-label', 'On this record');
+  nav.append(el('span', null, 'On this record'));
+  for (const h of heads) {
+    const b = el('button', null, h.textContent.trim());
+    b.type = 'button';
+    b.dataset.fk = `idx:${h.textContent.trim()}`;
+    b.addEventListener('click', () => {
+      h.tabIndex = -1;
+      h.focus({ preventScroll: true });
+      if (stacked()) h.scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      else box.scrollTo({ top: h.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 10, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    });
+    nav.append(b);
+  }
+  acts.after(nav);
 }
 // The piece in view, by its place, and which of how many it is.
 function pieceLine(p) {
@@ -5926,21 +6627,53 @@ function pieceLine(p) {
 function renderPart(box) {
   const p = partById.get(state.select);
   const here = iso.part === p.id;
+  // The record opens as the part's card, lit: back to the list, its picture, its number and group, its name.
+  const back = action('All components', () => { setTab('machine'); const row = document.querySelector(`.ti[data-part="${p.id}"]`); if (row) { revealRow(row); setTreeCursor(row); row.focus({ preventScroll: true }); } }, false, 'act:back');
+  back.className = 'rec-back';
+  back.title = 'Back to the components list; the part stays selected';
+  const nav = el('div', 'rec-nav');
+  nav.append(back);
+  // Step through the records in the list's order (not while inspecting: that would end it).
+  if (!here) {
+    const order = DOCS.PARTS, i = order.findIndex((q) => q.id === p.id);
+    const step = el('div', 'rec-step');
+    step.setAttribute('role', 'group');
+    step.setAttribute('aria-label', 'Next or previous part');
+    const go = (d, label) => {
+      const b = el('button', null, d < 0 ? '‹' : '›');
+      b.type = 'button';
+      b.setAttribute('aria-label', label);
+      b.title = `${label}: ${order[(i + d + order.length) % order.length].name}`;
+      b.addEventListener('click', () => { select(order[(i + d + order.length) % order.length].id, { record: true }); $('inspBody').querySelector(`.rec-step button:${d < 0 ? 'first' : 'last'}-of-type`)?.focus({ preventScroll: true }); });
+      return b;
+    };
+    step.append(go(-1, 'Previous part'), el('span', null, `${String(p.n).padStart(2, '0')} / ${order.length}`), go(1, 'Next part'));
+    nav.append(step);
+  }
+  box.append(nav);
+  const head = el('div', 'rec-head');
+  const pic = el('span', 'thumb');
+  pic.setAttribute('aria-hidden', 'true');
+  for (const t of ['light', 'greyscale', 'blueprint', 'dark']) pic.style.setProperty(`--p-${t}`, `url("thumbs/${t}/${p.id}.webp")`);
+  const grp = DOCS.GROUPS.find((g) => g.id === p.group);
+  const h = el('h2', null, p.name);
+  h.tabIndex = -1;
+  h.dataset.fk = 'name';
+  if (p.count > 1 && !(here && iso.focus)) h.append(' ', el('span', 'count', `×${p.count}`));
+  // Over the name: its number, its group and the piece in view.
+  const line = pieceLine(p);
+  const of = el('div', 'piece-of');
+  of.append(el('span', 'no', String(p.n).padStart(2, '0')), ` · ${grp.name} · part ${p.n} of ${DOCS.PARTS.length}${line ? ` · ${line}` : ''}`);
+  const txt = el('div', 'rec-txt');
+  txt.append(of, h);
+  head.append(pic, txt);
+  box.append(head);
   const acts = el('div', 'actions');
   if (here) {
     if (iso.apart) acts.append(action('Put back together', () => setApart(false), true, 'act:apart'));
   } else acts.append(action('Inspect', () => inspect(p.id), true, 'act:inspect'), action('Zoom to it', () => zoomToPart(p.id), false, 'act:zoom'));
   acts.append(action(hidden.has(p.id) ? 'Restore' : 'Hide', () => setHidden([p.id], !hidden.has(p.id)), false, 'act:hide'));
   box.append(acts);
-  const grp = DOCS.GROUPS.find((g) => g.id === p.group);
-  const h = el('h2', null, p.name);
-  h.tabIndex = -1;
-  h.dataset.fk = 'name';
-  if (p.count > 1 && !(here && iso.focus)) h.append(' ', el('span', 'count', `×${p.count}`));
-  box.append(h);
-  // Under the name: its group and number, and the piece in view.
-  const line = pieceLine(p);
-  box.append(el('div', 'piece-of', `${grp.name} · part ${p.n} of ${DOCS.PARTS.length}${line ? ` · ${line}` : ''}`));
   if (!here || stacked()) box.append(el('p', 'shape-basis', BASIS[p.basis]));
   const big = glance(p);
   if (big) box.append(big);
@@ -6277,8 +7010,11 @@ function runPicture(id) {
   for (const t of ['light','greyscale','blueprint','dark']) b.style.setProperty('--p-'+t,'url("thumbs/'+t+'/'+id+'.webp")');
   return b;
 }
+// The first tab: the machine in a few lines, then the components as cards (static, #treePanel), then the rest of the
+// overview under them (#machineMore). Its key figures stand at the panel's foot (keyFigures).
 function renderOverview(box) {
   const name = el('h2', null, 'MinimaK SPM1'); name.tabIndex = -1; box.append(name);
+  box.append(el('p', 'machine-sub', 'Simple magnetised torus · Rideo Systems'));
   box.append(el('p', 'machine-intro', 'Eight copper coils surround a ring-shaped vacuum chamber on an optical table. Together with the discharge electrodes, they produce and shape a cold plasma.'));
   const shortcuts = el('nav', 'study-links');
   shortcuts.setAttribute('aria-label', 'Study the machine');
@@ -6287,49 +7023,84 @@ function renderOverview(box) {
     shortcuts.append(link);
   }
   box.append(shortcuts);
+  markTerms(box, 'machine');
+  const more = $('machineMore');
+  more.replaceChildren();
   const about = el('details', 'machine-more');
   about.append(el('summary', null, 'More about the machine'));
   about.append(el('p', null, 'A tabletop “simple magnetised torus” by Rideo Systems: a ring-shaped stainless vacuum chamber wrapped in eight copper coils, with more coils above, below and in the middle, on an optical table with its pump and supplies underneath. It makes a cold glow-discharge plasma, so it has a tokamak’s magnets without a tokamak’s plasma current.'));
-  box.append(about);
-  box.append(machineHeading('01', 'Key figures'));
-  const figures = el('div', 'machine-figures');
-  // Extract the display values from the headline rows; retain their units, qualifiers and every source.
-  for (const [index, label, match] of [
-    [0, 'Major radius', /^(.*?) mm \/ (.*)$/],
-    [4, 'TF field · continuous', /^(.*?) T CW, (.*)$/],
-    [6, 'Plasma energy', /^(.*?) eV (.*)$/],
-    [7, 'Tabletop envelope', /^(.* × .*) × (.* cm)$/],
-  ]) {
-    const row = HEADLINE[index], m = row[1].match(match), tile = el('div','machine-figure');
-    const value = el('b','value',m[1].replace(' mm / ', ' / '));
-    value.append(' ',el('small',null,index===0?'mm':index===4?'T':index===6?'eV':'cm'));
-    if (index === 7) value.style.fontSize = '22px';
-    const refs = el('div', 'refs');
-    refs.append(el('span', 'evidence-label', 'Published'));
-    for (const tag of row[2]) refs.append(refButton(tag));
-    tile.append(value,el('span','figure-label',label));
-    if (m[2]) tile.append(el('span','figure-detail',index===0 ? m[2] + ' minor radius' : index===7 ? m[2] + ' high' : m[2]));
-    tile.append(refs); figures.append(tile);
-  }
-  box.append(figures);
+  more.append(about);
   const st = el('div', 'stat machine-counts');
   for (const [n, l] of [[DOCS.PARTS.length, 'components'], [pieces.length, 'pieces drawn'], [DOCS.SOURCES.length, 'sources']]) {
     const d = el('div'); d.append(el('span', null, l), el('b', null, String(n))); st.append(d);
   }
-  box.append(st);
-  box.append(machineHeading('02','Plan view'), machinePlan());
+  more.append(st);
+  more.append(machineHeading('01','Plan view'), machinePlan());
   const example = el('section');
   example.id = 'viewportExample'; example.tabIndex = -1;
-  example.append(machineHeading('03', 'Study the left viewport'));
+  example.append(machineHeading('02', 'Study the left viewport'));
   example.append(el('p', null, 'The left viewport bolts directly to the lateral port. Its flange sheet gives the reference hole size. The bolt sheet qualifies the thread and derives the drawn length.'));
   const examples = el('div','study-links');
   for (const [label, sheet] of [['Locate the 16 bolts', '16-bolts'], ['Read the flange dimensions', 'viewport-flange']]) {
     const link = el('a', null, label); link.href = '#part=viewport&piece=left&sheets=' + sheet;
     examples.append(link);
   }
-  example.append(examples); box.append(example);
-  const run = machineHeading('04', 'How a run works');
+  example.append(examples); more.append(example);
+  const numbers = el('details','machine-more');
+  numbers.append(el('summary',null,'Headline numbers'),specTable(HEADLINE)); more.append(numbers);
+  const usage = el('details','machine-more'); usage.append(el('summary',null,'How to use it')); more.append(usage);
+  for (const s of [
+    'Drag to turn the model like a turntable; right-drag or shift-drag to slide; scroll to zoom where the pointer is. The tool bar over the view lets you go back to the home view (the whole machine), look from a side (Views, or a click on an axis of the triad), make left-drag orbit or pan, zoom, and turn about the machine’s own axis (the middle of the ring under it, wherever you pan) or about the middle of the view. The panel button and the top bar’s arrow, or F, fold the panel and the top bar.',
+    'Use Find a part or / to search the components list.',
+    'Click a part, on the model or its card in the list, to select it; its Part record says what it is, its numbers and where they come from.',
+    'Double-click a part, or press “Inspect”: it lifts out of the machine, the rest turns to a ghost, and the view frames it. “Take apart” then separates it into its sub-parts (flanges, gaskets, bolts, windings), with a slider for the spacing.',
+    'Explode separates every component at once; the Spread slider beside it sets how far.',
+    'The search box above the list finds names, sizes and seals (M8, o-ring) and takes plain words: “the gasket between the right and back quarters” finds that gasket. The square on a button (Explode, Ghost, Sheets) is filled while it is on.',
+    'On a tablet, hold a finger still for a loupe that names and magnifies the part.',
+    'While inspecting, rest the pointer on a sub-part to preview its technical sheet (material, dimensions and sources) in the column beside the part. With every piece shown, a click picks a piece; with one piece shown, a click keeps the sheet and a second click closes it. Kept sheets stay in the column, which scrolls, until you close them. The arrows by “All”, or the Pieces table, step through the pieces one at a time.',
+    'Show me (the frame button on a sheet or a Made of row, Z, or a double-click on a sub-part) brings one sub-part close up: the rest of the part fades and the inspection bar names it. Esc restores the previous view.',
+    'While you inspect a part, what it fits onto is drawn half solid, bolts and all. The table’s edges are named Front, Right, Back and Left for the quarters above them, printed on the table top, so you know which side you are looking from.',
+    'The arrows beside “All” step through the exploded diagram. Numbers on the bolt heads identify positions in an illustrative star pattern. On a gasket or vessel flange, “Open this joint” shows how the nuts, bolts, welded flanges and copper gasket fit together.',
+    'The dot next to each part, filled, half or hollow, says how far to trust its drawn shape and position.',
+    'The top bar’s theme menu (Colour mode) draws the machine in colour, in greyscale with cast shadows, as a blueprint (white drafting lines on blue paper, with centre lines and dimensions), or as a hologram. Blueprint’s title block starts folded: its chevron unfolds or folds it, by click or Enter/Space. The choice is remembered; while folded, the hint at the foot of the view carries its readout.',
+    'A word with a dotted underline is explained: click it, or Tab onto it, to read what it means.',
+  ]) usage.append(el('p', null, s));
+  tagKey(more);
+  markTerms(more, 'machine-more');
+}
+// The key figures at the panel's foot, four tiles in a row: a headline number, what it is and one more fact from the
+// same row, with the row's sources in the corner. The rows themselves are under "Headline numbers".
+function keyFigures() {
+  const row = $('kfRow');
+  row.replaceChildren();
+  const figs = [
+    [0, '230', 'mm', 'Major radius', '75 mm minor'],
+    [4, '0.025', 'T', 'TF field, CW', '0.1 T pulsed'],
+    [6, '1–5', 'eV', 'Plasma', 'N₂ or He glow'],
+    [7, '90×90×160', '', 'Envelope, cm', 'Tabletop'],
+  ];
+  // Sources the four share go once by the heading; any other stay on their own tile.
+  const tagsOf = (i) => HEADLINE[i][2].join(' ');
+  const shared = figs.every(([i]) => tagsOf(i) === tagsOf(figs[0][0]));
+  const head = $('keyFigs').querySelector('.kf-title');
+  head.querySelector('.refs')?.remove();
+  if (shared) { const refs = el('span', 'refs'); for (const tag of HEADLINE[figs[0][0]][2]) refs.append(refButton(tag)); head.append(' ', refs); }
+  for (const [index, value, unit, label, detail] of figs) {
+    const r = HEADLINE[index], tile = el('div', 'machine-figure');
+    tile.title = `${r[0]}: ${r[1]}`;
+    const v = el('b', 'value', value);
+    if (unit) v.append(el('small', null, ` ${unit}`));
+    tile.append(v);
+    if (!shared) { const refs = el('span', 'refs'); for (const tag of r[2]) refs.append(refButton(tag)); v.append(' ', refs); }
+    tile.append(el('span', 'figure-label', label), el('span', 'figure-detail', detail));
+    row.append(tile);
+  }
+}
+// How a run works: the steps of a run, each with the parts it uses (its own tab, as the tool bar's button opens it).
+function renderRun(box) {
+  const run = el('h2', null, 'How a run works');
   run.id = 'runOverview'; run.tabIndex = -1; box.append(run);
+  box.append(el('p', 'machine-sub', 'Four steps: pump down, let in a little gas, strike the glow, add the field'));
   const ol = el('ol', 'run machine-run');
   const icons = ['M4 5h16v10H4zM8 15v4m8-4v4M8 9h8m-4-3v6', 'M4 12h16M12 4v16M8 4h8M7 8l10 8m0-8L7 16', 'M14 2L5 14h7l-2 8 9-12h-7z', 'M4 8c0-6 16-6 16 0s-16 6-16 0m0 4c0 6 16 6 16 0M4 16c0 6 16 6 16 0'];
   for (const [i, s] of DOCS.RUN.entries()) {
@@ -6351,26 +7122,7 @@ function renderOverview(box) {
   const order = el('p', 'note', 'The order follows the webinar ');
   order.append(refButton('S4'), '; no operating procedure is published.');
   box.append(order);
-  const numbers = el('details','machine-more');
-  numbers.append(el('summary',null,'Headline numbers'),specTable(HEADLINE)); box.append(numbers);
-  const usage = el('details','machine-more'); usage.append(el('summary',null,'How to use it')); box.append(usage);
-  for (const s of [
-    'Drag to turn the model like a turntable; right-drag or shift-drag to slide; scroll to zoom where the pointer is. The view strip at the top left of the view (a column at the view’s left on a phone) lets you zoom, go back to the home view (the whole machine), look from a side (Views, or a click on an axis of the triad), make left-drag pan, turn about the machine’s own axis (the middle of the ring under it, wherever you pan) or about the middle of the view. The toolstrip’s panels button folds the side panels.',
-    'Use Find a part or / to search the index.',
-    'Click a part, here or in the assembly list, to read what it is, its numbers and where they come from.',
-    'Double-click a part, or press “Inspect”: it lifts out of the machine, the rest turns to a ghost, and the view frames it. “Take apart” then separates it into its sub-parts (flanges, gaskets, bolts, windings), with a slider for the spacing.',
-    'Explode separates every component at once; the Spread slider beside it sets how far.',
-    'The search box above the list finds names, sizes and seals (M8, o-ring) and takes plain words: “the gasket between the right and back quarters” finds that gasket. The square on a button (Explode, Ghost, Sheets) is filled while it is on.',
-    'On a tablet, hold a finger still for a loupe that names and magnifies the part.',
-    'While inspecting, rest the pointer on a sub-part to preview its technical sheet (material, dimensions and sources) in the column beside the part. With every piece shown, a click picks a piece; with one piece shown, a click keeps the sheet and a second click closes it. Kept sheets stay in the column, which scrolls, until you close them. The arrows by “All”, or the Pieces table, step through the pieces one at a time.',
-    'Show me (the frame button on a sheet or a Made of row, Z, or a double-click on a sub-part) brings one sub-part close up: the rest of the part fades and the inspection bar names it. Esc restores the previous view.',
-    'While you inspect a part, what it fits onto is drawn half solid, bolts and all. The table’s edges are named Front, Right, Back and Left for the quarters above them, printed on the table top, so you know which side you are looking from.',
-    'The arrows beside “All” step through the exploded diagram. Numbers on the bolt heads identify positions in an illustrative star pattern. On a gasket or vessel flange, “Open this joint” shows how the nuts, bolts, welded flanges and copper gasket fit together.',
-    'The dot next to each part, filled, half or hollow, says how far to trust its drawn shape and position.',
-    'The toolstrip’s theme menu (Colour) draws the machine in colour, in greyscale with cast shadows, as a blueprint (white drafting lines on blue paper, with centre lines and dimensions), or as a hologram. Blueprint’s title block starts folded: its chevron unfolds or folds it, by click or Enter/Space. The choice is remembered; while folded, the status bar carries its readout.',
-    'A word with a dotted underline is explained: click it, or Tab onto it, to read what it means.',
-  ]) usage.append(el('p', null, s));
-  markTerms(box, 'machine');
+  markTerms(box, 'run');
 }
 function renderSources(box) {
   box.append(el('h2', null, 'Where the numbers come from'));
@@ -6406,8 +7158,10 @@ function renderHelp(box) {
   const manual = el('a', 'dl', 'User guide (PDF)');
   manual.id = 'aManual'; manual.href = 'docs/user-guide.pdf'; manual.download = 'SPM1-anatomy-user-guide.pdf';
   box.append(manual);
-  box.append(el('h2', null, 'Settings'));
-  box.append(el('h3', null, 'Text size: the sheets, the part’s tools and the view’s labels'));
+  const settings = el('h2', null, 'Settings');
+  settings.id = 'helpSettings'; settings.tabIndex = -1;
+  box.append(settings);
+  box.append(el('h3', null, 'Text size: the sheets, the tool bar, the hint and the view’s labels'));
   const sizes = el('div', 'actions');
   sizes.setAttribute('role', 'radiogroup');
   sizes.setAttribute('aria-label', 'Text size');
@@ -6429,14 +7183,15 @@ function renderHelp(box) {
   cb.addEventListener('change', () => setLetterKeys(cb.checked));
   sw.append(cb, el('span', null, 'Single-letter keys (E, C, I, T and the rest). Turn them off if they get pressed by accident, or with speech input; the arrows, Esc and Backspace still work.'));
   box.append(sw);
-  box.append(el('h2', 'gap', 'Moving around'));
+  const moving = el('h2', 'gap', 'Moving around');
+  moving.id = 'helpMoving'; moving.tabIndex = -1;
+  box.append(moving);
   const groups = [
     ['Mouse', [
       ['Left-drag', 'turn (turntable): sideways spins about the machine’s own axis (unlocked, about the middle of the view), up and down tilts'],
       ['Right-drag, Shift-drag, middle-drag', 'pan'],
       ['Wheel', 'zoom toward the pointer'],
-      ['The view strip at the top left of the view (a column at the view’s left on a phone)', 'zoom (not on touch, where you pinch), the home view, Views (look from a side; the same as a click on an axis of the triad, top right), pan with left-drag, turn about the machine’s axis; the toolstrip’s panels button folds the side panels'],
-      ['The ‹ › arrows below the view (where the panels stack)', 'turn the machine an eighth at a time'],
+      ['The tool bar over the view (a row of icons on a phone)', 'the home view, Views (look from a side; the same as a click on an axis of the triad, top right), Orbit or Pan for a left-drag, zoom (not on touch, where you pinch), Axis: turn about the machine’s axis. The panel button and the top bar’s arrow fold the panel and the top bar'],
       ['Click', 'select a part'],
       ['Double-click a part', 'inspect it on its own'],
       ['Rest the pointer on a sub-part (inspecting)', 'preview its sheet; it stays until another one replaces it, or × or Esc. A click that misses leaves it'],
@@ -6473,15 +7228,15 @@ function renderHelp(box) {
       ['Click or Space', 'keep its sheet, or close it'],
       ['Enter or Z', 'Show me'],
     ]],
-    ['Assembly list (one Tab stop)', [
-      ['↑ ↓', 'move between rows'],
+    ['Components list (one Tab stop)', [
+      ['↑ ↓', 'move between cards'],
       ['→ ←', 'open or close a group'],
-      ['Enter', 'select the part'],
+      ['Enter', 'select the part; Enter again opens its record'],
       ['Space', 'show or hide it'],
     ]],
     ['Theme buttons (one Tab stop)', [
       ['← →', 'switch to the next theme: Colour, Greyscale, Blueprint, Hologram'],
-      ['Blueprint title-block chevron: click, Enter or Space', 'unfold or fold the title block; it starts folded and remembers your choice. While folded, its readout appears in the status bar on wide windows'],
+      ['Blueprint title-block chevron: click, Enter or Space', 'unfold or fold the title block; it starts folded and remembers your choice. While folded, its readout appears in the hint at the foot of the view on wide windows'],
     ]],
     ['Keys (click the model first; with single-letter keys off, only the arrows, Esc and Backspace)', [
       ['← → ↑ ↓', 'turn'],
@@ -6490,7 +7245,7 @@ function renderHelp(box) {
       ['0', 'home view: the whole machine (inspecting, the part)'],
       ['A', 'fit everything shown, at this angle'],
       ['1 2 3 4', 'three-quarter, front, right, above'],
-      ['/', 'find a part: open the assembly list with the cursor in its search box'],
+      ['/', 'find a part: the cursor in the components list’s search box'],
       ['O / P', 'left-drag turns / pans'],
       ['R', 'turn about the machine’s own axis, or about the middle of the view'],
       ['E', 'explode'],
@@ -6505,7 +7260,7 @@ function renderHelp(box) {
       ['Z', 'Show me: the Made of row or sheet in focus, else the sheet or sub-part under the pointer, the preview, or the sheet kept last'],
       ['L', 'tidy: floating sheets back into the column'],
       ['Backspace', 'back to the part you came from by a link'],
-      ['F', 'fold or unfold the side panels'],
+      ['F', 'fold or unfold the panel and the top bar'],
       ['H', 'hide the selected part'],
       ['Esc', 'step back: the preview, Show me, the joint opened, the step shown, one piece, the part (as Done), then the selection. Kept sheets stay.'],
     ]],
@@ -6639,13 +7394,16 @@ $('bLinkHere').addEventListener('click', copyLink);
 function openOverviewSection(id) {
   if (iso.part) endInspect();
   select(null);
-  openInsp('machine');
+  openInsp(id === 'runOverview' ? 'run' : 'machine');
   overviewSection = id;
   const heading = $(id);
   heading.focus({ preventScroll: true });
-  heading.scrollIntoView({ block: 'start' });
+  // How a run works is its own tab, read from its top; the viewport example is under the cards.
+  if (id === 'runOverview' && !stacked()) $('inspBody').scrollTop = 0;
+  else heading.scrollIntoView({ block: 'start' });
 }
 $('bRun').addEventListener('click', () => { openOverviewSection('runOverview'); writeLink(); });
+$('bExample').addEventListener('click', () => { openOverviewSection('viewportExample'); writeLink(); });
 
 // ---------- The toolstrip ----------
 // Inspection tools follow the current part. Study always returns to the overview.
@@ -6689,7 +7447,16 @@ function openInsp(t) {
   setTab(t);
   if (stacked()) $('inspPanel').scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'auto' : 'smooth' });
 }
-$('bHelp').addEventListener('click', () => openInsp('help'));
+// Help opens the controls guide at its keys and gestures, Settings at its settings.
+function openHelpAt(id) {
+  openInsp('help');
+  const h = $(id);
+  if (!h) return;
+  h.focus({ preventScroll: true });
+  if (!stacked()) $('inspBody').scrollTop = h.offsetTop - $('inspBody').offsetTop - 8;
+}
+$('bHelp').addEventListener('click', () => openHelpAt('helpMoving'));
+$('bSettings').addEventListener('click', () => openHelpAt('helpSettings'));
 
 // ---------- Modebar ----------
 function setPressed(id, on) { $(id).setAttribute('aria-pressed', on ? 'true' : 'false'); }
@@ -6700,7 +7467,8 @@ function setDragMode(m) {
   stage.classList.toggle('pan', m === 'pan');
   setHint();
 }
-for (const b of document.querySelectorAll('[data-drag]')) b.addEventListener('click', () => setDragMode(dragMode === 'pan' ? 'orbit' : 'pan'));
+// Orbit and Pan say what a left-drag does; Pan pressed again goes back to Orbit.
+for (const b of document.querySelectorAll('[data-drag]')) b.addEventListener('click', () => setDragMode(b.dataset.drag === 'pan' && dragMode === 'pan' ? 'orbit' : b.dataset.drag));
 function setSpinAxis(on) {
   spinAxis = on;
   setPressed('bAxis', on);
@@ -6734,7 +7502,11 @@ function setExplode(on) {
   state.explode = on;
   state.explodeAt = performance.now() / 1000;
   setPressed('bExplode', on);
+  setPressed('bExplodeAll', on);
+  $('bExplodeAll').lastChild.textContent = on ? 'Put it back together' : 'Explode assembly';
   $('spreadWrap').hidden = !on;
+  // Assembled, the slider stays in the tool bar, dimmed, and takes no input until the machine is exploded.
+  $('sSpread').disabled = !on;
   $('bCut').setAttribute('aria-disabled', on ? 'true' : 'false');
   touched = true;
   if (iso.part) frameIsolated(false);
@@ -6752,6 +7524,7 @@ $('sSpread').addEventListener('input', (e) => {
 $('sSpread').addEventListener('change', () => { if (!iso.part) fitAll(); else frameIsolated(false); });
 function setCut(on) { state.cut = on; setPressed('bCut', on); dirty = true; }
 $('bExplode').addEventListener('click', () => setExplode(!state.explode));
+$('bExplodeAll').addEventListener('click', () => setExplode(!state.explode));
 $('bCut').addEventListener('click', () => setCut(!state.cut));
 // The theme is a radio group: one Tab stop, the arrows move to the next theme and pick it.
 const lookBtns = [...document.querySelectorAll('[data-look]')];
@@ -7078,7 +7851,9 @@ function updateReadout() {
   if (r.dataset.l1 === line1 && r.dataset.l2 === line2 && r.dataset.sc === scale) return;
   const sheet = !!r.dataset.sc;
   r.dataset.l1 = line1; r.dataset.l2 = line2; r.dataset.sc = scale;
-  $('roLine').textContent = `${line1}  ·  ${line2}`;
+  // On a wide window the hint at the foot of the view keeps to the counts or the name (the angles are its tooltip).
+  $('roLine').replaceChildren(el('span', 'l1', `${line1}  ·  `), el('span', 'l2', line2));
+  $('statbar').title = line1;
   // The title block comes and goes with Blueprint: the view's strip keeps clear of it.
   if (sheet !== blueprint) queueFoot();
   if (!blueprint) { r.replaceChildren(el('div', null, line1), el('div', null, line2)); return; }
@@ -7103,8 +7878,8 @@ const HINT = () => (coarse ? (iso.show ? 'Show me · links on the inspection bar
   : iso.show ? 'Show me · drag to turn round it · Esc goes back'
   : iso.joint ? 'Step through the joint with ‹ › · point at a bolt to name it · Esc closes the joint'
   : iso.part ? `Point at a sub-part to preview · ${allShown() ? 'click a piece to pick it' : 'click to keep · double-click to show it'} · Esc steps back`
-    : dragMode === 'pan' ? 'Drag to pan · right-drag to turn · scroll to zoom · double-click to inspect · I inspects the selected part'
-      : 'Drag to turn · right-drag to pan · scroll to zoom · double-click to inspect · I inspects the selected part');
+    : dragMode === 'pan' ? 'Drag to pan · right-drag to turn · scroll to zoom · double-click to inspect'
+      : 'Drag to turn · right-drag to pan · scroll to zoom · double-click to inspect');
 function setHint(text) {
   const h = $('hint'), t = text || HINT();
   if (h.textContent === t) return;
@@ -7113,18 +7888,18 @@ function setHint(text) {
 }
 // The desktop tools reserve the top row and the title block shares the foot with the scale.
 function fitFoot() {
-  const card = $('card'), vb = $('viewbar'), title = $('readout');
+  const card = $('card'), vb = $('toolbar'), title = $('readout');
   if (!card || !vb) return;
-  vb.classList.remove('tight');
   title.style.removeProperty('--tb-bottom');
   foldTitle(titleFolded);
-  if (stacked()) return;
   const c = card.getBoundingClientRect(), inset = blueprint ? 26 : 8;
-  const triadLeft = $('triad').getBoundingClientRect().left;
-  if (vb.getBoundingClientRect().right > triadLeft - 8) vb.classList.add('tight');
+  // What sits under the tool bar (the triad, the caption, the selected part) starts below it.
   const bottom = Math.ceil(vb.getBoundingClientRect().bottom - c.top + 10);
   card.style.setProperty('--tools-bottom', bottom + 'px');
-  card.style.setProperty('--view-menu-height', Math.max(48, c.height - bottom - inset) + 'px');
+  if (stacked()) return;
+  // The menu is inside the tool bar, which grows with large text: its height is in the bar's own pixels.
+  const barZoom = parseFloat(getComputedStyle(vb).zoom) || 1;
+  card.style.setProperty('--view-menu-height', Math.max(48, (c.height - bottom - inset) / barZoom) + 'px');
   const scale = card.querySelector('.corner.bl'), scaleBox = scale.getBoundingClientRect();
   const captionBottom = blueprint && scale.getClientRects().length ? scaleBox.top - 8 : c.bottom - inset;
   card.style.setProperty('--caption-height', Math.max(40, captionBottom - c.top - bottom) + 'px');
@@ -7134,6 +7909,16 @@ function fitFoot() {
     const t = title.getBoundingClientRect(), b = scaleBox;
     if (title.getClientRects().length && scale.getClientRects().length && t.left < b.right + 8 && t.bottom > b.top - 8)
       title.style.setProperty('--tb-bottom', (c.bottom - b.top + 8) / uiScale + 'px');
+  }
+  // Blueprint keeps the scale and the title block on the sheet, the hint between them. Where large text leaves no room
+  // there, the hint moves up above them.
+  const hint = $('statbar');
+  hint.style.removeProperty('bottom');
+  if (blueprint && hint.getClientRects().length && hint.offsetParent) {
+    const h = hint.getBoundingClientRect();
+    const boxes = [title, scale].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect());
+    if (boxes.some((r) => h.left < r.right && r.left < h.right && h.top < r.bottom && r.top < h.bottom))
+      hint.style.bottom = (hint.offsetParent.getBoundingClientRect().bottom - Math.min(...boxes.map((r) => r.top)) + 8) / uiScale + 'px';
   }
 }
 // Observe actual layout, not just the canvas: fonts, text size, panel grips, content and theme can all change it.
@@ -7149,7 +7934,7 @@ new ResizeObserver(() => {
   if (!dockLayout()) $('sheets').style.top = hudTop() + 'px';
 }).observe($('isobar'));
 const footObserver = new ResizeObserver(queueFoot);
-for (const id of ['card', 'readout', 'viewbar']) footObserver.observe($(id));
+for (const id of ['card', 'readout', 'toolbar']) footObserver.observe($(id));
 new MutationObserver(queueFoot).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
 document.fonts.ready.then(queueFoot);
 
@@ -7732,7 +8517,11 @@ function frame() {
   // The overlay shows only while nothing moves: it goes as soon as the camera or a part starts, and is laid out again a
   // moment after both have stopped. The parts ease the last millimetres over a second or more, so it does not wait for
   // those; it is laid out once more when they have stopped.
-  if (glide || d > 1e-3 || shift > 0.001) { if (ov.shown) hideOverlay(); ov.dirty = true; ov.at = now; }
+  // The slow turn of an untouched page keeps the machine's names on it, laid out again five times a second (not while
+  // the pointer is on one, so a press on it lands).
+  const idleTurn = !touched && !reduceMotion.matches && now - idleSince > 2.5 && !glide && shift <= 0.001 && !iso.part;
+  if (idleTurn) { if (now - ov.at > 0.2 && !ov.cl.querySelector(':hover')) { layoutOverlay(); ov.at = now; } }
+  else if (glide || d > 1e-3 || shift > 0.001) { if (ov.shown) hideOverlay(); ov.dirty = true; ov.at = now; }
   else {
     if (!shift && ov.crept) { ov.crept = false; ov.dirty = true; }
     if (ov.dirty && now - ov.at > 0.12) { layoutOverlay(); ov.crept = shift > 0; }
@@ -8039,6 +8828,8 @@ window.addEventListener('beforeprint', () => { if (install.open) buildPack(); })
 setSpinAxis(spinAxis);
 applyPanels();
 buildTree();
+keyFigures();
+setTab(tab, false);
 renderInspector();
 refreshPieces();
 applyClip();
@@ -8048,6 +8839,8 @@ if (renderer) {
   new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; dirty = true; }).observe(stage);
   document.addEventListener('visibilitychange', () => { lastT = performance.now() / 1000; dirty = true; });
   resize();
+  // The tool bar can wrap (inspecting, at a large text size): the home view keeps clear of it.
+  new ResizeObserver(() => { queueFoot(); if (width > 1) fitView(); }).observe($('toolbar'));
 }
 applyTheme();
 if (location.hash.length > 1) applyLink(location.hash);
