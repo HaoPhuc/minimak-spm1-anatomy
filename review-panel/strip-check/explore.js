@@ -1,7 +1,7 @@
 $('bExplode').click(); await sleep(200);
 ok('Explode reveals Spread', A.state.explode && shown($('spreadWrap')) && $('bExplode').getAttribute('aria-pressed') === 'true');
 set('sSpread', 1.8); ok('Spread sets separation and readout', Math.abs(A.state.spread - 1.8) < .001 && $('oSpread').textContent.includes('1.8'));
-$('bExplode').click(); ok('assemble hides Spread', !A.state.explode && !shown($('spreadWrap')));
+$('bExplode').click(); ok('assembled, Spread stays dimmed and takes no input', !A.state.explode && $('spreadWrap').hidden && $('sSpread').disabled);
 $('bCut').click(); ok('Cutaway turns on', A.state.cut && $('bCut').getAttribute('aria-pressed') === 'true');
 $('bCut').click(); ok('Cutaway turns off', !A.state.cut);
 $('bLinkHere').click(); await until(() => /link/i.test($('status').textContent));
@@ -14,9 +14,9 @@ ok('search removes nonmatching rows', ![...$('tree').querySelectorAll('.ti[data-
 set('search', ''); $('stage').focus(); A.setPanel('tree', false); key('/');
 ok('/ opens and focuses search', A.panels.tree && document.activeElement === $('search'));
 $('bPanels').click(); await sleep(300);
-ok('Panels hides both side panels', !A.panels.tree && !A.panels.insp && !shown($('treePanel')) && !shown($('inspPanel')));
+ok('Panels folds the side panel', !A.panels.insp && !shown($('inspPanel')));
 $('bPanels').click(); await sleep(300);
-ok('Panels shows both side panels', A.panels.tree && A.panels.insp && shown($('treePanel')) && shown($('inspPanel')));
+ok('Panels unfolds the side panel', A.panels.insp && shown($('inspPanel')));
 $('bHelp').click(); ok('Help opens Controls', A.tab() === 'help' && shown($('inspPanel')));
 return finish();
 

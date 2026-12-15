@@ -222,7 +222,7 @@
   }
 
   // The answerable material: each part's purpose, practical notes, spec rows,
-  // piece rows and connections, exactly as the inspector already shows them.
+  // piece rows and connections, exactly as the Part record already shows them.
   function chunksFor(parts) {
     const byId = new Map((parts || []).map((part) => [part.id, part]));
     const chunks = [];

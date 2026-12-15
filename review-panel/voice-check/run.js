@@ -2,7 +2,7 @@
 // Recognition itself needs a microphone and a browser speech service, so the
 // checks feed transcripts in and assert what the page does with them.
 A.voice.speak = false;
-ok('voice button is on the toolstrip', shown($('bVoice')));
+ok('voice button is on the top bar', shown($('bVoice')) && !!$('bVoice').closest('.top'));
 ok('voice bar starts hidden', $('voiceBar').hidden);
 
 let cmd = A.voiceCommand('Go to the toroidal field coils');

@@ -1,4 +1,4 @@
-ok('touch opens the full-width index', shown($('tree')) && document.activeElement === $('search'));
+ok('touch focuses search over the full-width list', shown($('tree')) && document.activeElement === $('search'));
 set('search', 'left viewport bolts');
 const hit = [...document.querySelectorAll('.ti-hit')].find(e => /Left viewport.*16 bolts/.test(e.textContent));
 ok('named hardware row is visible', shown(hit));
