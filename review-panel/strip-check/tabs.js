@@ -1,9 +1,12 @@
-// Assembly and inspection share a record and keep distinct history entries.
-const selected = id => A.state.select === id && A.tab() === 'part';
+// Assembly and inspection share a record and keep distinct history entries. Selecting a part keeps the components
+// list in view, its card lit, and adds the Part record tab.
+const selected = id => A.state.select === id, record = id => selected(id) && A.tab() === 'part';
 A.select('tf');
-ok('selection names and counts the part in the assembly', selected('tf') && !A.iso.part && $('selectionName').textContent === 'Toroidal field coils' && $('selectionCount').textContent === '×8');
+ok('selection names and counts the part in the assembly', selected('tf') && !A.iso.part && A.tab() === 'machine' && shown($('tPart')) && $('selectionName').textContent === 'Toroidal field coils' && $('selectionCount').textContent === '×8');
 A.applyLink('#select=viewport');
-ok('selection address updates the visible record', selected('viewport') && $('selectionName').textContent === 'Viewports');
+ok('selection address updates the selection', selected('viewport') && $('selectionName').textContent === 'Viewports');
+$('tPart').click();
+ok('Part record opens the selected part', record('viewport') && /Viewports/.test($('inspBody').textContent));
 const eye = document.querySelector('.ti[data-part="viewport"] .eye');
 eye.click();
 const visibility = () => document.querySelector('#inspBody [data-fk="act:hide"]');
@@ -12,10 +15,10 @@ visibility().click();
 ok('restoring the record updates the index', eye.getAttribute('aria-pressed') === 'true' && visibility().textContent === 'Hide');
 $('bInspectSelected').click();
 await until(() => location.hash.includes('part=viewport'));
-ok('Inspect names the isolated part', A.iso.part === 'viewport' && shown($('tsPart')) && $('tsPartName').textContent === 'Viewports');
+ok('Inspect names the isolated part', A.iso.part === 'viewport' && [...$('rowPart').children].some(shown) && /^Viewports/.test($('isoLabel').textContent.trim()));
 $('tSources').click();
 A.applyLink(location.hash);
-ok('following the same part link reopens its record', selected('viewport') && A.iso.part === 'viewport');
+ok('following the same part link reopens its record', record('viewport') && A.iso.part === 'viewport');
 $('bDone').click();
 await until(() => location.hash.includes('select=viewport'));
 ok('Done returns to the selected part', !A.iso.part && selected('viewport'));
@@ -28,7 +31,7 @@ await until(() => location.hash.includes('part=pump'));
 A.inspect('tf');
 await until(() => location.hash.includes('part=tf'));
 history.back();
-ok('browser Back restores the preceding inspected part', await until(() => selected('pump') && A.iso.part === 'pump'));
+ok('browser Back restores the preceding inspected part', await until(() => record('pump') && A.iso.part === 'pump'));
 history.back();
 ok('browser Back restores assembly and panel visibility', await until(() => !A.iso.part && !A.state.select) && [A.panels.tree, A.panels.insp].join() === panels);
 return finish();

@@ -14,6 +14,6 @@ It runs 28 checks in under a minute. Any console error fails its scenario.
 | --- | --- | --- |
 | `desk-check-desktop` | Opens an old `#desk=1` link, then uses the run cards' part pictures, inspects, and goes Back twice. | The link opens the run overview with focus on it; all four steps cite sources and link to parts; the desk is gone; a picture selects its part; Back restores the part, then the run overview. |
 | `desk-check-reduced` | The same with `prefers-reduced-motion: reduce`. | As above, with no animation. |
-| `desk-check-phone` | The same at 390 × 844 with touch. | As above, from the inspector under the view. |
+| `desk-check-phone` | The same at 390 × 844 with touch. | As above, from the panel under the view. |
 
 `out/` is not committed.

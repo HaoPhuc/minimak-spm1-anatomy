@@ -20,7 +20,12 @@ const checkLayout = async (state) => {
   ok(state + ': strip clears model viewport and view tools', clear(strip, card) && clear(strip, nav) && inside(R($('stage')), card));
   ok(state + ': view tools stay inside view', inside(nav, card) && (!shown($('turnTable')) || inside(R($('turnTable')), card)));
   ok(state + ': status bar visibility follows 520px breakpoint', shown($('statbar')) === (innerWidth > 520));
-  ok(state + ': status bar clears strip and view', !shown($('statbar')) || (clear(R($('statbar')), strip) && clear(R($('statbar')), card)));
+  // On the desktop the hint is a pill inside the view, clear of the tool bar and of Blueprint's scale and title block;
+  // stacked, it is a line under the view.
+  const hint = R($('statbar')), scale = document.querySelector('#card .corner.bl');
+  if (innerWidth > 960) ok(state + ': hint sits inside the view, clear of the tools, scale and title block', !shown($('statbar')) || (inside(hint, card) && clear(hint, R($('toolbar')))
+    && (!shown($('readout')) || clear(hint, R($('readout')))) && (!shown(scale) || clear(hint, R(scale)))));
+  else ok(state + ': status bar clears strip and view', !shown($('statbar')) || (clear(hint, strip) && clear(hint, card)));
   ok(state + ': no horizontal page scroll', document.documentElement.scrollWidth <= innerWidth, document.documentElement.scrollWidth + '/' + innerWidth);
 };
 await checkLayout('Explore');
