@@ -9145,7 +9145,9 @@ $('bVoiceSpeak').addEventListener('click', () => {
 });
 $('voiceBar').addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
+  // Esc here closes the bar only; it must not also step back out of the part on the page.
   event.preventDefault();
+  event.stopPropagation();
   showVoiceBar(false);
   $('bVoice').focus({ preventScroll: true });
 });

@@ -177,9 +177,10 @@
     if (has(/\b(close the joint)\b/)) return { action: 'joint', on: false, transcript };
     if (has(/\b(zoom in|closer)\b/) && !part) return { action: 'zoom', factor: 1.35, transcript };
     if (has(/\b(zoom out|further away|farther away)\b/) && !part) return { action: 'zoom', factor: 1 / 1.35, transcript };
-    const view = transcript.match(/\b(?:look from|view from|show me the|go to the)?\s*(front|back|left|right|top|above|below|three quarter|isometric)\s*(?:view|side)?\b/);
-    if (view && (has(/\b(look|view|side|from)\b/) || /^go to( the)? (front|back|left|right|top|above|below)$/.test(transcript)) && !piece) {
-      const name = { above: 'top', 'three quarter': 'iso', isometric: 'iso' }[view[1]] || view[1];
+    const view = transcript.match(/\b(?:look from|view from|show me the|go to the)?\s*(front|back|left|right|top|above|below|bottom|underneath|three quarter|isometric)\s*(?:view|side)?\b/);
+    if (view && (has(/\b(look|view|side|from)\b/) || /^go to( the)? (front|back|left|right|top|above|below|bottom)$/.test(transcript)) && !piece) {
+      // The page's views are named iso, front, right, back, left, top and bottom.
+      const name = { above: 'top', below: 'bottom', underneath: 'bottom', 'three quarter': 'iso', isometric: 'iso' }[view[1]] || view[1];
       return { action: 'view', view: name, transcript };
     }
     if (has(/\b(rotate|turn|spin)\b/)) {

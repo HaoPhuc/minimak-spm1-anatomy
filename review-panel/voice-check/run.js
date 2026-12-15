@@ -48,6 +48,9 @@ ok('explode works by voice', cmd.action === 'explode' && A.state.explode && !A.i
 cmd = A.voiceCommand('Reset');
 ok('reset returns to the whole machine', cmd.action === 'home' && !A.state.explode && !A.state.select);
 
+cmd = A.voiceCommand('Look from below');
+ok('look from below turns to the bottom view', cmd.action === 'view' && cmd.view === 'bottom');
+
 cmd = A.voiceCommand('flibberty gibbet');
 ok('an unheard command changes nothing', cmd.action === 'unknown' && !A.state.select && !A.iso.part);
 
@@ -56,5 +59,11 @@ $('voiceBar').hidden = false;
 $('voiceText').value = 'show the gasket';
 $('voiceForm').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
 ok('typing in the voice bar selects the gasket', A.state.select === 'gaskets');
+
+// Esc on a button in the bar closes the bar and nothing else.
+$('bVoiceSpeak').focus();
+$('bVoiceSpeak').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+ok('Esc in the voice bar closes it and keeps the selection', $('voiceBar').hidden && A.state.select === 'gaskets');
+$('voiceBar').hidden = false; // open again for the screenshot
 
 return finish();

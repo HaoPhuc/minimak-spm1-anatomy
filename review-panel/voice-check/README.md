@@ -11,5 +11,5 @@ Speech recognition itself needs a microphone and a browser speech service, so th
 transcripts through `__spm1.voiceCommand`, the same entry point recognition uses, and assert what
 the page does: go to, inspect, take apart, a grounded question with sources, a count, a spec row, a question that must not be forced onto the
 selected part, an uncovered question, a pronoun command, a negated command, exploding a named part,
-reassembling, explode, reset, an unheard command, and the typed fallback in the voice bar. Desktop
-and phone, 20 checks each including the no-console-errors line. `out/` is not committed.
+reassembling, explode, reset, a view from below, an unheard command, and the typed fallback in the voice bar, and that Esc there closes only the bar. Desktop
+and phone, 22 checks each including the no-console-errors line. `out/` is not committed.

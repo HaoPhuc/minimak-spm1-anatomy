@@ -136,7 +136,7 @@ node review-panel/shot.mjs . review-panel/voice-check/checks.json review-panel/v
 - [`review-panel/desk-check/`](review-panel/desk-check/README.md): **How a run works** and old desk links; 28 checks.
 - [`review-panel/guide-check/`](review-panel/guide-check/README.md): the viewport example on desktop, with reduced motion and on a phone; 61 checks.
 - [`review-panel/install-check/`](review-panel/install-check/README.md): the joint data against the model, the kit's arithmetic, Install on screen, keyboard, three layouts, print and the A4 and Letter PDFs; 111 checks.
-- [`review-panel/voice-check/`](review-panel/voice-check/README.md): voice transcripts driven through the page — go to, inspect, take apart, grounded questions, explode, reset and the typed fallback; 20 checks on desktop and phone.
+- [`review-panel/voice-check/`](review-panel/voice-check/README.md): voice transcripts driven through the page — go to, inspect, take apart, grounded questions, explode, reset, views and the typed fallback; 22 checks each on desktop and phone.
 
 ### Words explained where they are used
 
@@ -272,7 +272,7 @@ Arrows turn, Shift+arrows pan, `+`/`−` zoom, `0` resets, `A` fits everything, 
 | [`review-panel/strip-check/`](review-panel/strip-check/README.md) | Top bar, tool bar, panel, search, inspection, sheets, keyboard, touch and layout: 5,366 checks |
 | [`review-panel/install-check/`](review-panel/install-check/README.md) | Install: joint data, kit arithmetic, screen, keyboard, layouts, print and PDFs: 111 checks |
 | [`review-panel/desk-check/`](review-panel/desk-check/README.md) | How a run works and old desk links: 28 checks |
-| [`review-panel/voice-check/`](review-panel/voice-check/README.md) | Voice commands and grounded questions, desktop and phone: 20 checks each |
+| [`review-panel/voice-check/`](review-panel/voice-check/README.md) | Voice commands and grounded questions, desktop and phone: 22 checks each |
 | [`docs/user-guide.pdf`](docs/user-guide.pdf) | The user guide. [`docs/guide/`](docs/guide/README.md) has its page, the scenarios its screenshots are taken from, and how to print it again |
 
 ## Sources
