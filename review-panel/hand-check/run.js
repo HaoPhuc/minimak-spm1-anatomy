@@ -1,7 +1,8 @@
 // Hand gestures, driven through the same entry point the camera uses.
 // MediaPipe needs a real camera, so the checks feed synthetic landmark
 // fixtures in and assert what the page does with them.
-ok('hand button is on the top bar', shown($('bHand')));
+// Hand mode is for a laptop or a big screen; a phone's top bar leaves it out so the title keeps its room.
+ok(innerWidth > 640 ? 'hand button is on the top bar' : 'hand button stays off a phone\'s top bar', innerWidth > 640 ? shown($('bHand')) && !!$('bHand').closest('.top') : !shown($('bHand')));
 ok('hand layer starts hidden', $('handLayer').hidden);
 
 // A synthetic hand: wrist below, fingers up or folded, thumb near the index
@@ -73,10 +74,16 @@ feed([handAt(pumpPoint[0], pumpPoint[1], 'point', true)], 1);
 feed([handAt(pumpPoint[0], pumpPoint[1])], 2);
 ok('a false pinch changes nothing', A.iso.part === 'pump');
 
-// Open palm held still steps back out of inspection.
-feed([handAt(0.5, 0.5, 'open')], 30);
+// Open palm held still steps back out of inspection. It opens where the hand already is: moving
+// an open palm sideways on the way would be a swipe to the next piece instead.
+// Like Esc, each raise steps back one level: the piece, then the part.
+feed([handAt(pumpPoint[0], pumpPoint[1], 'open')], 30);
+feed([], 2);
+feed([handAt(pumpPoint[0], pumpPoint[1], 'open')], 40);
 await settled();
 ok('open palm steps back', !A.iso.part);
+// The edge targets follow the next camera frame, as they do with a live hand.
+feed([handAt(0.5, 0.5)], 1);
 
 // Pinch the Explode edge target.
 const explodeBtn = $('handTargets').querySelector('[data-hand-target="explode"]');

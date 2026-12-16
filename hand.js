@@ -94,6 +94,8 @@
           events.push({ type: 'lost' });
         }
         lost = true; pinching = false; pinchFrames = 0; zoomDist = null; palmSince = null; veeSince = null;
+        // Lowering the hand ends the raise: the next open palm or V sign counts again.
+        palmArmed = true; veeArmed = true;
         cursor = null; lastRaw = null; lastT = t;
         return events;
       }

@@ -430,6 +430,12 @@
   .hand-cal[hidden] { display: none; }
   .blueprint :is(.hand-targets button, .hand-exit, .hand-card, .hand-preview, .hand-setup) { border-radius: 0; }
   @media (max-width: 640px) { .hand-preview { width: 132px; } .hand-card { max-width: 58%; } }
+  /* The hand's own label names the part, so the mouse tooltip stays out of the way. In Blueprint the targets and the
+     preview keep inside the drawing frame, and the title block folds away with the rest of the study UI. */
+  body.hand-mode .tip, .blueprint body.hand-mode #readout { display: none !important; }
+  .blueprint .hand-targets { left: 34px; } .blueprint .hand-exit { right: 34px; } .blueprint .hand-preview { right: 34px; bottom: 34px; }
+  /* Hand mode is for a laptop or a big screen: a phone held in one hand has no room for it, nor its top bar for the button. */
+  @media (max-width: 640px) { .top #bHand { display: none; } }
 
   /* Kept sheets and the preview sit beside the part, or in a bottom drawer when the view is narrow. */
   .hud { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
@@ -8347,6 +8353,19 @@ function setHover(mesh, inst = null) {
   } else tip.classList.remove('on');
 }
 
+// Esc, and the open palm in hand mode: one level back each time.
+function stepBack() {
+  if (iso.step && iso.show) endShow(true);
+  else if (!$('isoMore').hidden) setMore(false);
+  else if (HUD.up && $('card').classList.contains('sheet-up')) setSheetUp(false);
+  else if (state.live) setLive(null);
+  else if (iso.show) endShow(true);
+  else if (iso.joint) setJoint(false);
+  else if (iso.step) setStep(null);
+  else if (iso.focus) setFocus(null);
+  else if (iso.part) endInspect();
+  else select(null);
+}
 window.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName) || '';
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -8394,18 +8413,7 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'z' && showCandidate()) { const c = showCandidate(); showMe(c.part, c.sub, c.pc); }
   // Esc steps back, one rung at a time: the preview, the Show me frame, the joint opened, the step shown, one piece to
   // every piece, the part to the assembly (what Done does), then the selection. It never closes a kept sheet. On a phone, ⋯ open closes first, then a sheet pulled up comes down.
-  else if (k === 'escape') {
-    if (iso.step && iso.show) endShow(true);
-    else if (!$('isoMore').hidden) setMore(false);
-    else if (HUD.up && $('card').classList.contains('sheet-up')) setSheetUp(false);
-    else if (state.live) setLive(null);
-    else if (iso.show) endShow(true);
-    else if (iso.joint) setJoint(false);
-    else if (iso.step) setStep(null);
-    else if (iso.focus) setFocus(null);
-    else if (iso.part) endInspect();
-    else select(null);
-  }
+  else if (k === 'escape') stepBack();
   else if (onStage && k.startsWith('arrow')) {
     const sx = k === 'arrowleft' ? -1 : k === 'arrowright' ? 1 : 0, sy = k === 'arrowup' ? -1 : k === 'arrowdown' ? 1 : 0;
     if (e.shiftKey) panBy(-sx * 40, -sy * 40); else orbitBy(sx * 16, -sy * 16);
@@ -9419,10 +9427,7 @@ function handleHandEvents(events) {
     } else if (event.type === 'zoom') {
       zoomBy(event.factor, { x: event.x * 2 - 1, y: 1 - event.y * 2 });
     } else if (event.type === 'back') {
-      if (iso.joint) setJoint(false);
-      else if (iso.focus) setFocus(null);
-      else if (iso.part) endInspect();
-      else select(null);
+      stepBack();
       announce('Back one level.');
     } else if (event.type === 'voice') {
       // The keyboard is out of reach in hand mode, so the V sign is the
