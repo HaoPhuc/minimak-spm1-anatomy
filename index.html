@@ -365,14 +365,78 @@
   .voice-form button { flex: none; border: 1px solid var(--line); background: var(--card); color: inherit;
     border-radius: 6px; padding: 6px 11px; font-size: 13px; cursor: pointer; }
   .voice-form button:hover { background: var(--soft); }
-  .ts-util #bVoice[aria-pressed="true"] { background: var(--chip); box-shadow: inset 0 -2px 0 var(--ink); }
-  .ts-util #bVoice svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  @media (max-width: 640px) { .ts-util #bVoice .lbl { display: none; } .voicebar { bottom: 8px; } }
+  .ts-util :is(#bVoice, #bHand)[aria-pressed="true"] { background: var(--chip); box-shadow: inset 0 -2px 0 var(--ink); }
+  .ts-util :is(#bVoice, #bHand) svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  @media (max-width: 640px) { .ts-util :is(#bVoice, #bHand) .lbl { display: none; } .voicebar { bottom: 8px; } }
   /* While the bar is open it is the view's hint: the hint pill under it steps aside. On a phone Voice takes Settings' place
      on the top bar so the title keeps its room; Help opens the same Controls guide, which starts with the settings. */
   body:has(#voiceBar:not([hidden])) #statbar { visibility: hidden; }
   @media (max-width: 640px) { .top #bSettings { display: none; } }
   @media (pointer: coarse) { .voice-form input { min-height: 44px; } }
+  /* Hand mode: a spatial layer over the same machine. The dense study UI folds away; a cursor
+     ring, a few large edge targets, a part card and the camera preview replace it. */
+  .handlayer { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+  .handlayer[hidden] { display: none; }
+  body.hand-mode #toolbar, body.hand-mode #statbar, body.hand-mode .hud { display: none !important; }
+  body.hand-mode .voicebar { z-index: 9; }
+  .hand-cursor { position: absolute; width: calc(46px * var(--hand-scale, 1)); height: calc(46px * var(--hand-scale, 1));
+    margin: calc(-23px * var(--hand-scale, 1)) 0 0 calc(-23px * var(--hand-scale, 1)); border: 2.5px solid var(--sel);
+    border-radius: 50%; box-shadow: 0 0 0 1.5px rgb(0 0 0 / 0.25), inset 0 0 0 1.5px rgb(0 0 0 / 0.15); }
+  .hand-cursor::after { content: ''; position: absolute; inset: 50% auto auto 50%; width: 5px; height: 5px;
+    margin: -2.5px; border-radius: 50%; background: var(--sel); }
+  .hand-cursor.pinching { background: color-mix(in srgb, var(--sel) 28%, transparent); }
+  .hand-cursor[hidden] { display: none; }
+  .hand-label { position: absolute; transform: translate(30px, -50%); white-space: nowrap; padding: 4px 10px;
+    border-radius: 999px; background: color-mix(in srgb, var(--card) 92%, transparent); color: var(--ink);
+    border: 1px solid var(--rule); font-size: calc(14px * var(--hand-scale, 1)); font-weight: 600; }
+  .hand-label[hidden] { display: none; }
+  .hand-targets { position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 10px; pointer-events: auto; }
+  .hand-targets button, .hand-exit { min-width: calc(118px * var(--hand-scale, 1)); min-height: calc(56px * var(--hand-scale, 1));
+    padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--rule); cursor: pointer;
+    background: color-mix(in srgb, var(--card) 90%, transparent); color: var(--ink);
+    font-size: calc(15px * var(--hand-scale, 1)); font-weight: 650; text-align: left; backdrop-filter: blur(8px); }
+  .hand-targets button.hot, .hand-exit.hot { border-color: var(--sel); box-shadow: 0 0 0 2px color-mix(in srgb, var(--sel) 55%, transparent); }
+  .hand-targets button[aria-pressed="true"] { background: var(--chip); box-shadow: inset 0 -3px 0 var(--ink); }
+  .hand-exit { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: auto; text-align: center; }
+  .hand-card { position: absolute; left: 12px; top: 12px; max-width: min(340px, 62%); padding: 12px 14px;
+    border-radius: 12px; border: 1px solid var(--rule); background: color-mix(in srgb, var(--card) 92%, transparent);
+    color: var(--ink); backdrop-filter: blur(8px); }
+  .hand-card[hidden] { display: none; }
+  .hand-card h3 { margin: 0 0 4px; font-size: calc(19px * var(--hand-scale, 1)); }
+  .hand-card p { margin: 0; font-size: calc(13.5px * var(--hand-scale, 1)); line-height: 1.45; color: var(--muted); }
+  .hand-preview { position: absolute; right: 12px; bottom: 12px; width: 192px; pointer-events: auto;
+    border-radius: 12px; overflow: hidden; border: 1px solid var(--rule); background: #000; color: #fff; }
+  .hand-preview video { pointer-events: none; display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transform: scaleX(-1); }
+  .hand-preview canvas { pointer-events: none; position: absolute; inset: 0 auto auto 0; width: 100%; aspect-ratio: 4 / 3; }
+  .hand-preview .hand-status { padding: 6px 9px; font-size: 12.5px; font-weight: 600; background: rgb(0 0 0 / 0.72); }
+  .hand-preview .hand-tools { display: flex; gap: 6px; padding: 0 8px 8px; background: rgb(0 0 0 / 0.72); }
+  .hand-preview .hand-tools button { flex: 1; padding: 6px 4px; border-radius: 7px; border: 1px solid rgb(255 255 255 / 0.35);
+    background: rgb(255 255 255 / 0.1); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .hand-setup { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(430px, calc(100% - 32px));
+    padding: 18px; border-radius: 14px; border: 1px solid var(--rule); pointer-events: auto;
+    background: color-mix(in srgb, var(--card) 96%, transparent); color: var(--ink); box-shadow: 0 16px 44px rgb(0 0 0 / 0.25); }
+  .hand-setup[hidden] { display: none; }
+  .hand-setup h3 { margin: 0 0 6px; font-size: 19px; }
+  .hand-setup p { margin: 0 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+  .hand-setup .profiles { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .hand-setup .profiles button, .hand-setup .start { padding: 11px 13px; border-radius: 10px; cursor: pointer;
+    border: 1.5px solid var(--rule); background: var(--card); color: var(--ink); font-size: 14.5px; font-weight: 650; text-align: left; }
+  .hand-setup .profiles button[aria-pressed="true"] { border-color: var(--sel); background: var(--chip); }
+  .hand-setup .start { width: 100%; text-align: center; background: var(--ink); color: var(--card); }
+  .hand-cal { position: absolute; width: 54px; height: 54px; margin: -27px; border: 3px solid var(--sel);
+    border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--sel);
+    background: color-mix(in srgb, var(--card) 70%, transparent); }
+  .hand-cal[hidden] { display: none; }
+  .blueprint :is(.hand-targets button, .hand-exit, .hand-card, .hand-preview, .hand-setup) { border-radius: 0; }
+  @media (max-width: 640px) { .hand-preview { width: 132px; } .hand-card { max-width: 58%; } }
+  /* The hand's own label names the part, so the mouse tooltip stays out of the way. In Blueprint the targets and the
+     preview keep inside the drawing frame, and the title block folds away with the rest of the study UI. */
+  body.hand-mode .tip, .blueprint body.hand-mode #readout { display: none !important; }
+  .blueprint .hand-targets { left: 34px; } .blueprint .hand-exit { right: 34px; } .blueprint .hand-preview { right: 34px; bottom: 34px; }
+  /* Hand mode is for a laptop or a big screen: a phone held in one hand has no room for it, nor its top bar for the button. */
+  @media (max-width: 640px) { .top #bHand { display: none; } }
+
   /* Kept sheets and the preview sit beside the part, or in a bottom drawer when the view is narrow. */
   .hud { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
   .hud[hidden] { display: none; }
@@ -1575,9 +1639,9 @@
   .top #bLook svg { color: var(--hi); width: 15px; height: 15px; }
   .top #bLook .mode { text-transform: none; }
   .top #bLook .car { margin-left: 4px; }
-  .top :is(#bSettings, #bHelp, #bVoice) { height: 28px; gap: 6px; padding: 0 8px; font-size: 12.5px; color: color-mix(in srgb, var(--ink) 62%, var(--muted)); }
-  .top :is(#bSettings, #bHelp, #bVoice):hover { color: var(--ink); }
-  .top :is(#bSettings, #bHelp, #bVoice) svg { width: 15px; height: 15px; }
+  .top :is(#bSettings, #bHelp, #bVoice, #bHand) { height: 28px; gap: 6px; padding: 0 8px; font-size: 12.5px; color: color-mix(in srgb, var(--ink) 62%, var(--muted)); }
+  .top :is(#bSettings, #bHelp, #bVoice, #bHand):hover { color: var(--ink); }
+  .top :is(#bSettings, #bHelp, #bVoice, #bHand) svg { width: 15px; height: 15px; }
   .top :is(#bPanels, #bTopFold) { width: 28px; height: 28px; padding: 0; justify-content: center; color: var(--muted); }
   .top #bPanels svg .fill { fill: currentColor; stroke: none; opacity: .5; }
   .top #bPanels[aria-pressed="true"] { color: var(--hi-text); }
@@ -1841,14 +1905,19 @@
     #toolbar .slide input { width: 82px; }
     .view > #toolbar { column-gap: 2px; }
   }
+  /* Voice and Hand keep only their icons a little sooner, so Find a part keeps its room beside them. */
+  @media (max-width: 1400px) {
+    .top :is(#bVoice, #bHand) .lbl { display: none; }
+    .top :is(#bVoice, #bHand) { padding: 0 6px; }
+  }
   @media (max-width: 1340px) {
-    .top :is(#bSettings, #bHelp, #bVoice) .lbl { display: none; }
-    .top :is(#bSettings, #bHelp, #bVoice) { padding: 0 6px; }
+    .top :is(#bSettings, #bHelp, #bVoice, #bHand) .lbl { display: none; }
+    .top :is(#bSettings, #bHelp, #bVoice, #bHand) { padding: 0 6px; }
   }
   @media (max-width: 1180px) {
     .top .ts-r1 { grid-template-columns: minmax(200px, 27%) auto minmax(0, 1fr); }
     .top .brand h1 span { display: none; }
-    .top :is(#bSettings, #bHelp, #bVoice) .lbl { display: none; }
+    .top :is(#bSettings, #bHelp, #bVoice, #bHand) .lbl { display: none; }
   }
   /* Narrow desktops: Find and the theme menu keep only their icons, so the tabs keep their room. */
   @media (max-width: 1180px) {
@@ -1872,7 +1941,7 @@
     .top .brand h1 { font-size: 17px; }
     .top .ts-util { gap: 2px; }
     .app .top #bFind { flex: none; width: 40px; padding: 0; justify-content: center; border-color: transparent; background: none; margin: 0; }
-    .top #bFind > span, .top #bFind kbd, .top #bLook :is(.lbl, .car), .top :is(#bSettings, #bHelp, #bVoice) .lbl, .top .ts-sep, .top #bPanels, .top #bTopFold { display: none; }
+    .top #bFind > span, .top #bFind kbd, .top #bLook :is(.lbl, .car), .top :is(#bSettings, #bHelp, #bVoice, #bHand) .lbl, .top .ts-sep, .top #bPanels, .top #bTopFold { display: none; }
     .top #bLook { border-color: transparent; background: none; padding: 0 8px; }
     /* One row; large text with Spread showing wraps it onto a second. */
     .view > #toolbar { top: 8px; left: 8px; right: 8px; min-height: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px; padding: 3px; }
@@ -1976,6 +2045,7 @@
       <div class="ts-util">
         <button type="button" id="bFind" class="ts-find" title="Find a part (/)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4l3.6 3.6"/></svg><span>Find a part…</span><kbd>/</kbd></button>
         <button type="button" id="bVoice" aria-pressed="false" aria-expanded="false" aria-controls="voiceBar" title="Voice control: say “inspect the TF coils” or ask about a part (V)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="1.8" width="4" height="7.4" rx="2"/><path d="M3.6 7.6a4.4 4.4 0 0 0 8.8 0M8 12v2.2M5.6 14.2h4.8"/></svg><span class="lbl">Voice</span></button>
+        <button type="button" id="bHand" aria-pressed="false" aria-controls="handLayer" title="Hand control: point, pinch to select, pinch-drag to turn (X)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 7.6V3.4a1.05 1.05 0 0 1 2.1 0V6m0-3.6a1.05 1.05 0 0 1 2.1 0V6m0-2.9a1.05 1.05 0 0 1 2.1 0V7m0-2.6a1.05 1.05 0 0 1 2.1.6v3.2c0 3-1.7 5.3-4.4 5.3-2.2 0-3.4-1-4.5-3L3.1 7.3c-.35-.7.1-1.5.9-1.5.5 0 .8.3 1.2.8z"/></svg><span class="lbl">Hand</span></button>
         <div class="ts-menu">
           <button type="button" id="bLook" aria-haspopup="true" aria-expanded="false" aria-controls="looks" title="Theme: Colour, Greyscale, Blueprint or Hologram"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg><span class="lbl" id="lookName">Colour</span><span class="lbl mode" aria-hidden="true">mode</span><i class="car" aria-hidden="true"></i></button>
           <div class="mb lookmenu" role="radiogroup" aria-label="Theme" id="looks" hidden>
@@ -2125,6 +2195,33 @@
         <button type="submit">Go</button>
       </form>
     </section>
+
+    <section class="handlayer" id="handLayer" aria-label="Hand control" hidden>
+      <div class="hand-card" id="handCard" hidden><h3 id="handCardName"></h3><p id="handCardText"></p></div>
+      <div class="hand-targets" id="handTargets"></div>
+      <button type="button" class="hand-exit" id="bHandExit">Exit hand mode</button>
+      <div class="hand-cursor" id="handCursor" hidden></div>
+      <div class="hand-label" id="handLabel" hidden></div>
+      <div class="hand-cal" id="handCal" hidden>1</div>
+      <div class="hand-preview" id="handPreview">
+        <video id="handVideo" playsinline muted></video>
+        <canvas id="handSkeleton" width="192" height="144"></canvas>
+        <div class="hand-status" id="handStatus" role="status">Hand mode</div>
+        <div class="hand-tools">
+          <button type="button" id="bHandCalibrate">Calibrate</button>
+          <button type="button" id="bHandSetup">Setup</button>
+        </div>
+      </div>
+      <div class="hand-setup" id="handSetup" hidden>
+        <h3>Hand control</h3>
+        <p>Point to hover, pinch to select (pinch again to inspect), pinch and drag to turn,
+        fist and drag to pan, two pinching hands to zoom, open palm held still to step back,
+        swipe an open palm sideways for the next piece, and hold a V sign (index and middle finger) to start or stop voice control. Video is processed on this device only
+        and never uploaded; the preview stays visible while the camera is on.</p>
+        <div class="profiles" id="handProfiles"></div>
+        <button type="button" class="start" id="bHandStart">Start camera</button>
+      </div>
+    </section>
     <div class="tip" id="tip"></div>
     <div class="loupe" id="loupe" aria-hidden="true" hidden><span></span><canvas></canvas></div>
     <div class="corner bl"><div class="scale" id="scale"><i></i><span></span></div></div>
@@ -2214,6 +2311,7 @@
 
 <script src="parts.js"></script>
 <script src="voice.js"></script>
+<script src="hand.js"></script>
 <script src="joints.js"></script>
 <script src="device.js"></script>
 <script type="module">
@@ -4950,7 +5048,7 @@ function setPanel(which, show) {
 }
 // Selecting or inspecting opens the record until the reader returns to the assembly.
 function showPartRecord() {
-  if (panels.insp || stacked()) return;
+  if (panels.insp || stacked() || document.body.classList.contains('hand-mode')) return;
   temporaryRecord = true;
   panels.insp = true;
   applyPanels();
@@ -7274,6 +7372,17 @@ function renderHelp(box) {
       ['Show me (on a sheet’s bar or a Made of row)', 'frame the sub-part close up; the links on the inspection bar go back'],
       ['Hold a finger still', 'a loupe shows the view under it at 3×, with the name of what it is on; slide to move it, lift to act as a tap there (preview the sheet, select, or answer). Lifting over nothing keeps the preview'],
     ]],
+    ['Hand (camera)', [
+      ['Hand button or X', 'hand mode: the panel and tool bar fold away, a cursor ring follows your index finger. Video is processed on this device only'],
+      ['Point', 'hover: the part under the ring lights and is named'],
+      ['Pinch and release', 'select the part; pinch again on it to inspect. Pinch a large edge target for Explode, Cutaway, Home, Voice, or while inspecting Take apart, Ghost, previous/next piece, Done'],
+      ['Pinch and drag', 'turn the machine. Open your hand or take it out of frame to reposition your arm without moving anything'],
+      ['Fist and drag', 'pan'],
+      ['Two hands, both pinching, move apart or together', 'zoom'],
+      ['Open palm held still', 'step back one level, as Esc. Swipe it sideways while inspecting for the previous or next piece'],
+      ['V sign held still (index and middle finger)', 'start or stop voice control, since the keyboard is out of reach in hand mode'],
+      ['Calibrate (in the camera preview)', 'point at each corner ring and pinch, so the comfortable reach in front of your camera maps to the whole view'],
+    ]],
     ['Made of rows', [
       ['Click or Space', 'keep its sheet, or close it'],
       ['Enter or Z', 'Show me'],
@@ -7311,6 +7420,7 @@ function renderHelp(box) {
       ['L', 'tidy: floating sheets back into the column'],
       ['Backspace', 'back to the part you came from by a link'],
       ['F', 'fold or unfold the panel and the top bar'],
+      ['X', 'hand control on or off (camera)'],
       ['V', 'voice control: “inspect the TF coils”, “take apart the viewports”, “what does the pump do?” (typing in the voice bar does the same)'],
       ['H', 'hide the selected part'],
       ['Esc', 'step back: the preview, Show me, the joint opened, the step shown, one piece, the part (as Done), then the selection. Kept sheets stay.'],
@@ -8248,6 +8358,19 @@ function setHover(mesh, inst = null) {
   } else tip.classList.remove('on');
 }
 
+// Esc, and the open palm in hand mode: one level back each time.
+function stepBack() {
+  if (iso.step && iso.show) endShow(true);
+  else if (!$('isoMore').hidden) setMore(false);
+  else if (HUD.up && $('card').classList.contains('sheet-up')) setSheetUp(false);
+  else if (state.live) setLive(null);
+  else if (iso.show) endShow(true);
+  else if (iso.joint) setJoint(false);
+  else if (iso.step) setStep(null);
+  else if (iso.focus) setFocus(null);
+  else if (iso.part) endInspect();
+  else select(null);
+}
 window.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName) || '';
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -8289,23 +8412,13 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'backspace' && iso.history.length) goBack();
   else if (k === 'f') togglePanels();
   else if (k === 'v') toggleVoice();
+  else if (k === 'x') toggleHand();
   else if (k === '/') findPart();
   else if ((k === ',' || k === '.') && iso.part) stepPiece(k === '.' ? 1 : -1);
   else if (k === 'z' && showCandidate()) { const c = showCandidate(); showMe(c.part, c.sub, c.pc); }
   // Esc steps back, one rung at a time: the preview, the Show me frame, the joint opened, the step shown, one piece to
   // every piece, the part to the assembly (what Done does), then the selection. It never closes a kept sheet. On a phone, ⋯ open closes first, then a sheet pulled up comes down.
-  else if (k === 'escape') {
-    if (iso.step && iso.show) endShow(true);
-    else if (!$('isoMore').hidden) setMore(false);
-    else if (HUD.up && $('card').classList.contains('sheet-up')) setSheetUp(false);
-    else if (state.live) setLive(null);
-    else if (iso.show) endShow(true);
-    else if (iso.joint) setJoint(false);
-    else if (iso.step) setStep(null);
-    else if (iso.focus) setFocus(null);
-    else if (iso.part) endInspect();
-    else select(null);
-  }
+  else if (k === 'escape') stepBack();
   else if (onStage && k.startsWith('arrow')) {
     const sx = k === 'arrowleft' ? -1 : k === 'arrowright' ? 1 : 0, sy = k === 'arrowup' ? -1 : k === 'arrowdown' ? 1 : 0;
     if (e.shiftKey) panBy(-sx * 40, -sy * 40); else orbitBy(sx * 16, -sy * 16);
@@ -9159,6 +9272,409 @@ $('voiceForm').addEventListener('submit', (event) => {
   handleVoiceTranscript(text);
 });
 
+
+// ---------- Hand control ----------
+// A spatial layer over the same machine: hand.js turns MediaPipe landmarks into semantic events,
+// and each event runs through the same functions as the buttons and keys. The dense study UI
+// folds away; a cursor ring, a few large edge targets, a part card and the camera preview
+// replace it. MediaPipe and its model load lazily from a CDN on first use, inference runs on
+// this device, and no video leaves the machine. The preview is visible whenever the camera is.
+const Hand = window.SPM1_HAND;
+const HAND_CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+const HAND_MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const hand = {
+  on: false, running: false, test: false, stream: null, landmarker: null, raf: 0, lastDetect: 0,
+  tracker: null, profile: store.get('spm1-hand-profile') || null,
+  hoverPart: null, hoverPiece: null, hotTarget: null,
+  pinchTarget: null, pinchPart: null, pinchPiece: null,
+  calibrating: null, savedPanels: null, targetSig: '',
+};
+function handBounds() {
+  try {
+    const cal = JSON.parse(store.get('spm1-hand-cal') || 'null');
+    if (cal && cal.profile === hand.profile && cal.bounds) return cal.bounds;
+  } catch { /* a stale calibration is just ignored */ }
+  return (Hand.PROFILES[hand.profile] || Hand.PROFILES.monitor).bounds;
+}
+function newHandTracker() { hand.tracker = Hand.createTracker({ bounds: handBounds() }); }
+function setHandStatus(text) { $('handStatus').textContent = text; }
+
+const HAND_TARGETS = () => iso.part ? [
+  { id: 'apart', label: iso.apart ? 'Put back together' : 'Take apart', pressed: iso.apart,
+    run: () => setApart(!iso.apart) },
+  { id: 'ghost', label: 'Ghost', pressed: iso.context, run: () => setContext(!iso.context) },
+  { id: 'prev', label: '‹ Previous piece', run: () => stepPiece(-1) },
+  { id: 'next', label: 'Next piece ›', run: () => stepPiece(1) },
+  { id: 'done', label: 'Done', run: () => endInspect() },
+] : [
+  { id: 'explode', label: state.explode ? 'Put together' : 'Explode', pressed: state.explode,
+    run: () => setExplode(!state.explode) },
+  { id: 'cutaway', label: 'Cutaway', pressed: state.cut, run: () => setCut(!state.cut) },
+  { id: 'home', label: 'Home view', run: () => { select(null); resetView(); } },
+  { id: 'voice', label: 'Voice', run: () => toggleVoice() },
+];
+function renderHandTargets() {
+  const targets = HAND_TARGETS();
+  const sig = targets.map((t) => `${t.id}:${t.label}:${t.pressed}`).join('|');
+  if (sig === hand.targetSig) return;
+  hand.targetSig = sig;
+  const box = $('handTargets');
+  box.replaceChildren();
+  for (const target of targets) {
+    const b = el('button', null, target.label);
+    b.type = 'button';
+    b.dataset.handTarget = target.id;
+    if (target.pressed != null) b.setAttribute('aria-pressed', target.pressed ? 'true' : 'false');
+    b.addEventListener('click', () => { target.run(); dirty = true; renderHandTargets(); updateHandCard(); });
+    box.append(b);
+  }
+}
+function updateHandCard() {
+  const id = hand.hoverPart || iso.part || state.select;
+  const card = $('handCard');
+  if (!id || !partById.has(id)) { card.hidden = true; hand.cardSig = ''; return; }
+  const part = partById.get(id);
+  $('handCardName').textContent = part.count > 1 ? `${part.name} ×${part.count}` : part.name;
+  const first = (part.what || '').split(/(?<=[.!?])\s/)[0] || '';
+  const hint = iso.part === id ? 'Pinch-drag to turn · open palm to step back'
+    : state.select === id ? 'Pinch again to inspect it' : 'Pinch to select';
+  const sig = `${id}|${hint}`;
+  if (hand.cardSig !== sig) {
+    hand.cardSig = sig;
+    $('handCardText').textContent = `${first} ${hint}.`;
+  }
+  card.hidden = false;
+}
+// A hand is less precise than a mouse: pick at the ring, then in a ring around it.
+function pickHand(x, y) {
+  const stageRect = stage.getBoundingClientRect();
+  const clientX = stageRect.left + x * width, clientY = stageRect.top + y * height;
+  lastPointer = { clientX, clientY };
+  let mesh = pickMesh(ndcOf({ clientX, clientY }));
+  if (!mesh) {
+    let size = Infinity;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const m = pickMesh(ndcOf({ clientX: clientX + Math.cos(a) * 30, clientY: clientY + Math.sin(a) * 30 }), true);
+      if (m && meshSize(m) < size) { mesh = m; size = meshSize(m); }
+    }
+  }
+  return mesh;
+}
+function handTargetAt(x, y) {
+  const stageRect = stage.getBoundingClientRect();
+  const elAt = document.elementFromPoint(stageRect.left + x * width, stageRect.top + y * height);
+  return elAt?.closest?.('[data-hand-target], #bHandExit, .hand-preview button, .hand-setup button, .hand-setup, .hand-card, .hand-preview') || null;
+}
+const GESTURE_WORDS = { point: 'Pointing — pinch to select', pinch: 'Pinching', fist: 'Fist — drag to pan',
+  open: 'Open palm — hold still to step back', vee: 'V sign — hold to toggle voice',
+  zoom: 'Two hands — zoom', hand: 'Hand seen' };
+function handleHandEvents(events) {
+  for (const event of events) {
+    if (event.type === 'hover') {
+      const cursor = $('handCursor'), label = $('handLabel');
+      cursor.hidden = false;
+      cursor.style.left = `${event.x * width}px`;
+      cursor.style.top = `${event.y * height}px`;
+      cursor.classList.toggle('pinching', event.gesture === 'pinch');
+      const shrink = 1 - Math.min(0.45, Math.max(0, (0.55 - event.pinchRatio)) * 0.8);
+      cursor.style.transform = `scale(${shrink.toFixed(2)})`;
+      hand.lastRaw = event.raw || hand.lastRaw;
+      const target = handTargetAt(event.x, event.y);
+      if (target !== hand.hotTarget) {
+        hand.hotTarget?.classList.remove('hot');
+        hand.hotTarget = target;
+        target?.classList.add('hot');
+      }
+      if (target) {
+        hand.hoverPart = null; hand.hoverPiece = null;
+        label.textContent = target.tagName === 'BUTTON' ? target.textContent.trim() : '';
+        label.hidden = !label.textContent;
+      } else if (!hand.tracker.pinching
+          && (!hand.lastPick || Math.hypot(event.x - hand.lastPick.x, event.y - hand.lastPick.y) > 0.004)) {
+        hand.lastPick = { x: event.x, y: event.y };
+        const mesh = pickHand(event.x, event.y);
+        setHover(mesh, pickInst);
+        hand.hoverPart = mesh?.userData.part || null;
+        hand.hoverPiece = mesh?.userData.piece || null;
+        const name = hand.hoverPiece && iso.part
+          ? hand.hoverPiece.userData.label
+          : hand.hoverPart ? partById.get(hand.hoverPart).name : '';
+        label.textContent = name;
+        label.hidden = !name;
+      }
+      label.style.left = `${event.x * width}px`;
+      label.style.top = `${event.y * height}px`;
+      if (!hand.calibrating) setHandStatus(GESTURE_WORDS[event.gesture] || 'Hand seen');
+      updateHandCard();
+    } else if (event.type === 'pinchStart') {
+      if (hand.calibrating) { calibrationPinch(event); continue; }
+      hand.pinchTarget = handTargetAt(event.x, event.y);
+      hand.pinchPart = hand.hoverPart;
+      hand.pinchPiece = hand.hoverPiece;
+    } else if (event.type === 'pinchMove') {
+      if (!hand.pinchTarget && event.moved > 0.015) orbitBy(event.dx * width, event.dy * height);
+    } else if (event.type === 'pinchEnd') {
+      if (event.cancelled || event.moved > 0.025) continue;
+      if (hand.pinchTarget) {
+        if (hand.pinchTarget.id === 'bHandExit') stopHand();
+        else if (hand.pinchTarget.tagName === 'BUTTON') hand.pinchTarget.click();
+      } else if (hand.pinchPart) {
+        if (iso.part && hand.pinchPart !== iso.part) inspect(hand.pinchPart, hand.pinchPiece);
+        else if (iso.part === hand.pinchPart && hand.pinchPiece && iso.focus !== hand.pinchPiece) setFocus(hand.pinchPiece);
+        else if (!iso.part && state.select === hand.pinchPart) inspect(hand.pinchPart, hand.pinchPiece);
+        else if (!iso.part) select(hand.pinchPart);
+      }
+      hand.pinchTarget = null; hand.pinchPart = null; hand.pinchPiece = null;
+      dirty = true;
+    } else if (event.type === 'pan') {
+      panBy(event.dx * width, event.dy * height);
+    } else if (event.type === 'zoom') {
+      zoomBy(event.factor, { x: event.x * 2 - 1, y: 1 - event.y * 2 });
+    } else if (event.type === 'back') {
+      stepBack();
+      announce('Back one level.');
+    } else if (event.type === 'voice') {
+      // The keyboard is out of reach in hand mode, so the V sign is the
+      // voice switch: raise it to listen, raise it again to stop.
+      if (voice.listening) { stopListening(); setVoiceState('Stopped listening.'); }
+      else startListening();
+      announce(voice.listening ? 'Voice control listening.' : 'Voice control ready.');
+    } else if (event.type === 'swipe') {
+      if (iso.part) stepPiece(event.dir);
+    } else if (event.type === 'lost') {
+      $('handCursor').hidden = true;
+      $('handLabel').hidden = true;
+      hand.hotTarget?.classList.remove('hot');
+      hand.hotTarget = null;
+      setHover(null);
+      hand.hoverPart = null; hand.hoverPiece = null;
+      setHandStatus('No hand — raise one in front of the camera');
+      updateHandCard();
+    }
+  }
+  renderHandTargets();
+}
+function handLandmarks(hands, t = performance.now()) {
+  if (!hand.on) return [];
+  const events = hand.tracker.push(hands, t);
+  handleHandEvents(events);
+  return events;
+}
+// Calibration: point at each corner ring and pinch. The raw positions become
+// the active area, so a comfortable reach maps to the whole view.
+const CAL_CORNERS = [
+  { label: 'top left', x: 0.06, y: 0.08 }, { label: 'top right', x: 0.94, y: 0.08 },
+  { label: 'bottom right', x: 0.94, y: 0.92 }, { label: 'bottom left', x: 0.06, y: 0.92 },
+];
+function startCalibration() {
+  hand.calibrating = { step: 0, points: [] };
+  showCalibrationStep();
+}
+function showCalibrationStep() {
+  const corner = CAL_CORNERS[hand.calibrating.step];
+  const marker = $('handCal');
+  marker.hidden = false;
+  marker.textContent = String(hand.calibrating.step + 1);
+  marker.style.left = `${corner.x * width}px`;
+  marker.style.top = `${corner.y * height}px`;
+  setHandStatus(`Calibrating: point at the ${corner.label} ring and pinch`);
+}
+function calibrationPinch(event) {
+  hand.calibrating.points.push(hand.lastRaw || hand.tracker.cursor);
+  hand.calibrating.step += 1;
+  if (hand.calibrating.step < CAL_CORNERS.length) { showCalibrationStep(); return; }
+  const pts = hand.calibrating.points;
+  hand.calibrating = null;
+  $('handCal').hidden = true;
+  const bounds = {
+    x0: Math.min(...pts.map((p) => p.x)), x1: Math.max(...pts.map((p) => p.x)),
+    y0: Math.min(...pts.map((p) => p.y)), y1: Math.max(...pts.map((p) => p.y)),
+  };
+  if (bounds.x1 - bounds.x0 < 0.15 || bounds.y1 - bounds.y0 < 0.15) {
+    setHandStatus('Calibration too small — keeping the previous reach');
+    return;
+  }
+  store.set('spm1-hand-cal', JSON.stringify({ profile: hand.profile, bounds }));
+  newHandTracker();
+  setHandStatus('Calibrated — your reach now maps to the whole view');
+  announce('Hand control calibrated.');
+}
+const HAND_CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
+  [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function drawSkeleton(hands) {
+  const cv = $('handSkeleton');
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = 'rgba(120,220,255,0.9)';
+  ctx.fillStyle = '#fff';
+  ctx.lineWidth = 1.6;
+  for (const landmarks of hands || []) {
+    for (const [a, b] of HAND_CONNECTIONS) {
+      ctx.beginPath();
+      ctx.moveTo((1 - landmarks[a].x) * cv.width, landmarks[a].y * cv.height);
+      ctx.lineTo((1 - landmarks[b].x) * cv.width, landmarks[b].y * cv.height);
+      ctx.stroke();
+    }
+    for (const point of landmarks) {
+      ctx.beginPath();
+      ctx.arc((1 - point.x) * cv.width, point.y * cv.height, 2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+async function loadHandLandmarker() {
+  if (hand.landmarker) return hand.landmarker;
+  const vision = await import(`${HAND_CDN}/vision_bundle.mjs`);
+  const fileset = await vision.FilesetResolver.forVisionTasks(`${HAND_CDN}/wasm`);
+  const options = (delegate) => ({
+    baseOptions: { modelAssetPath: HAND_MODEL, delegate },
+    runningMode: 'VIDEO', numHands: 2,
+    minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5,
+  });
+  try {
+    hand.landmarker = await vision.HandLandmarker.createFromOptions(fileset, options('GPU'));
+  } catch {
+    hand.landmarker = await vision.HandLandmarker.createFromOptions(fileset, options('CPU'));
+  }
+  return hand.landmarker;
+}
+function handLoop() {
+  if (!hand.running) return;
+  hand.raf = requestAnimationFrame(handLoop);
+  const video = $('handVideo');
+  const now = performance.now();
+  if (video.readyState < 2 || now - hand.lastDetect < 33) return;
+  hand.lastDetect = now;
+  let result;
+  try { result = hand.landmarker.detectForVideo(video, now); } catch { return; }
+  drawSkeleton(result.landmarks);
+  handLandmarks(result.landmarks, now);
+}
+function enterHandMode() {
+  closeInstall();
+  hand.on = true;
+  hand.savedPanels = { top: panels.top, insp: panels.insp };
+  panels.top = false; panels.insp = false;
+  applyPanels();
+  document.body.classList.add('hand-mode');
+  document.documentElement.style.setProperty('--hand-scale',
+    String((Hand.PROFILES[hand.profile] || Hand.PROFILES.monitor).scale));
+  $('handLayer').hidden = false;
+  $('bHand').setAttribute('aria-pressed', 'true');
+  newHandTracker();
+  hand.targetSig = '';
+  renderHandTargets();
+  updateHandCard();
+  resize();
+}
+async function runHand() {
+  $('handSetup').hidden = true;
+  if (hand.running) return;
+  setHandStatus('Starting camera…');
+  try {
+    hand.stream = await navigator.mediaDevices.getUserMedia({
+      video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false,
+    });
+  } catch {
+    setHandStatus('Camera blocked — allow it in the browser, or exit hand mode');
+    announce('Camera access was blocked.');
+    return;
+  }
+  if (!hand.on) { hand.stream.getTracks().forEach((track) => track.stop()); hand.stream = null; return; }
+  const video = $('handVideo');
+  video.srcObject = hand.stream;
+  await video.play().catch(() => {});
+  setHandStatus('Loading hand tracking…');
+  try {
+    await loadHandLandmarker();
+  } catch {
+    setHandStatus('Hand tracking could not load — check the connection and try again');
+    return;
+  }
+  if (!hand.on) return;
+  hand.running = true;
+  setHandStatus('No hand — raise one in front of the camera');
+  announce('Hand control on. Point to hover, pinch to select.');
+  handLoop();
+}
+function showHandSetup() {
+  const box = $('handProfiles');
+  box.replaceChildren();
+  for (const [id, profile] of Object.entries(Hand.PROFILES)) {
+    const b = el('button', null, profile.label);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', hand.profile === id ? 'true' : 'false');
+    b.addEventListener('click', () => {
+      hand.profile = id;
+      store.set('spm1-hand-profile', id);
+      document.documentElement.style.setProperty('--hand-scale', String(profile.scale));
+      newHandTracker();
+      showHandSetup();
+    });
+    box.append(b);
+  }
+  $('handSetup').hidden = false;
+}
+function startHand() {
+  if (hand.on) return;
+  if (!hand.profile) hand.profile = 'monitor';
+  enterHandMode();
+  if (!store.get('spm1-hand-profile')) showHandSetup();
+  else runHand();
+}
+function stopHand() {
+  if (!hand.on) return;
+  hand.on = false;
+  hand.running = false;
+  cancelAnimationFrame(hand.raf);
+  hand.stream?.getTracks().forEach((track) => track.stop());
+  hand.stream = null;
+  $('handVideo').srcObject = null;
+  drawSkeleton([]);
+  hand.calibrating = null;
+  $('handCal').hidden = true;
+  $('handLayer').hidden = true;
+  document.body.classList.remove('hand-mode');
+  $('bHand').setAttribute('aria-pressed', 'false');
+  setHover(null);
+  if (hand.savedPanels) {
+    panels.top = hand.savedPanels.top;
+    panels.insp = hand.savedPanels.insp;
+    hand.savedPanels = null;
+    applyPanels();
+  }
+  resize();
+  announce('Hand control off.');
+}
+function toggleHand() { if (hand.on) stopHand(); else startHand(); }
+// Checks drive landmarks through the same entry point the camera uses.
+function handTest() {
+  if (!hand.profile) hand.profile = 'monitor';
+  hand.test = true;
+  enterHandMode();
+  $('handSetup').hidden = true;
+  setHandStatus('Hand checks');
+}
+$('bHand').addEventListener('click', toggleHand);
+$('bHandExit').addEventListener('click', stopHand);
+$('bHandStart').addEventListener('click', () => {
+  if (!store.get('spm1-hand-profile')) store.set('spm1-hand-profile', hand.profile || 'monitor');
+  runHand();
+});
+$('bHandSetup').addEventListener('click', showHandSetup);
+$('bHandCalibrate').addEventListener('click', startCalibration);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && hand.on) stopHand();
+});
+window.addEventListener('keydown', (event) => {
+  if (hand.on && event.key === 'Escape' && !iso.part && !hand.calibrating && $('voiceBar').hidden) {
+    event.preventDefault();
+    event.stopPropagation();
+    stopHand();
+  }
+}, true);
+
 setSpinAxis(spinAxis);
 applyPanels();
 buildTree();
@@ -9185,6 +9701,7 @@ window.__spm1 = { hasDrawn: () => footFitted, strip, syncStrip, view, goal, iso,
   lineInfo, setTab, joinOf, setScale, setLetterKeys, dockLayout, linkOf, draft, dimAt,
   install, openInstall, closeInstall, openJoint, kitOf, csvOf, buildPack,
   voiceCommand: handleVoiceTranscript, voice,
+  handLandmarks, handTest, handStop: stopHand, hand,
   setGrid: (v) => { draft.grid = v; applyTheme(); },
   showMe, endShow, boxOfSub, seatBox, freeRect, toScreen, screenRect, ov,
   setStep, stepBy, stepList, setJoint, jointHere, loupe, ringOf, oneOf, applyLink, subMeshes,

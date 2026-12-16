@@ -108,6 +108,12 @@ Questions are answered only from material already on the page: each part's purpo
 
 The command parser and answer retrieval are in [`voice.js`](voice.js), kept free of DOM and three.js code so they can be checked on their own; `index.html` performs each action.
 
+### Hand control
+
+**Hand** on the top bar (or `X`) turns the webcam into the pointer. It is for a laptop or a big screen, so a phone's top bar leaves it out. It is not mouse emulation over the study UI: the panel, top bar and tool bar fold away, the model takes the view, and a cursor ring follows your index finger over a few large edge targets. Point to hover (the part lights and is named, with a card giving its first lines), pinch and release to select, pinch again on the selected part to inspect it, pinch and drag to turn, fist and drag to pan, two pinching hands moving apart or together to zoom, an open palm held still to step back as Esc does, and an open-palm swipe sideways while inspecting for the previous or next piece, and a held V sign (index and middle finger) to start or stop voice control, since the keyboard is out of reach in hand mode. The edge targets are Explode, Cutaway, Home and Voice, or while inspecting Take apart, Ghost, previous/next piece and Done; voice stays available for naming parts and asking questions.
+
+Tracking is MediaPipe's Hand Landmarker, loaded lazily from a CDN the first time hand mode starts, running on the device: no account, no API key, and no video leaves the machine. The camera preview with the hand skeleton stays visible while the camera is on, and exiting stops the camera tracks at once. The camera needs HTTPS or localhost, as the microphone does. Setup asks for the screen (laptop webcam, external monitor, or big screen/projector), which sets the comfortable reach in front of the camera that maps to the whole view and the target size; **Calibrate** in the preview refines that reach by pointing at four corner rings and pinching. The gesture state machine is in [`hand.js`](hand.js), kept free of DOM and three.js code like `voice.js`, so it is checked with synthetic landmark fixtures and no camera.
+
 ### Install
 
 **Install** on the top bar opens a reference sheet for each of the 21 vacuum joints: the four vessel joints, the lateral ports, the top and bottom ports, the gauge and gas stack, and the KF joints of the pumping line. The view and the panel step aside for it; **Study** brings them back. Every sheet is **Reference only**: it identifies a joint and checks a kit, and is not an approved procedure.
@@ -122,7 +128,7 @@ The joints are in [`joints.js`](joints.js). In Install only `/` (find a part, wh
 
 ### Checks
 
-Five suites drive the page in headless Chrome. Run each from the repository root, one at a time, so renderer contention cannot affect the results:
+Six suites drive the page in headless Chrome. Run each from the repository root, one at a time, so renderer contention cannot affect the results:
 
 ```bash
 node review-panel/shot.mjs . review-panel/strip-check/checks.json review-panel/strip-check/out
@@ -130,6 +136,7 @@ node review-panel/shot.mjs . review-panel/desk-check/checks.json review-panel/de
 node review-panel/shot.mjs . review-panel/guide-check/checks.json review-panel/guide-check/out
 node review-panel/shot.mjs . review-panel/install-check/checks.json review-panel/install-check/out
 node review-panel/shot.mjs . review-panel/voice-check/checks.json review-panel/voice-check/out
+node review-panel/shot.mjs . review-panel/hand-check/checks.json review-panel/hand-check/out
 ```
 
 - [`review-panel/strip-check/`](review-panel/strip-check/README.md): the top bar, tool bar, panel, search, selection, inspection, sheets, keyboard and touch, and layout in every theme; 5,366 checks.
@@ -137,6 +144,7 @@ node review-panel/shot.mjs . review-panel/voice-check/checks.json review-panel/v
 - [`review-panel/guide-check/`](review-panel/guide-check/README.md): the viewport example on desktop, with reduced motion and on a phone; 61 checks.
 - [`review-panel/install-check/`](review-panel/install-check/README.md): the joint data against the model, the kit's arithmetic, Install on screen, keyboard, three layouts, print and the A4 and Letter PDFs; 111 checks.
 - [`review-panel/voice-check/`](review-panel/voice-check/README.md): voice transcripts driven through the page — go to, inspect, take apart, grounded questions, explode, reset, views and the typed fallback; 22 checks each on desktop and phone.
+- [`review-panel/hand-check/`](review-panel/hand-check/README.md): synthetic hand landmarks driven through the page — hover, pinch select and inspect, pinch-drag orbit, false-pinch rejection, open-palm back one level at a time, edge targets, two-hand zoom, lost hand and exit; 17 checks each on desktop and phone.
 
 ### Words explained where they are used
 
@@ -244,7 +252,7 @@ The model’s animation runs at 30 frames a second while the page is idle, and s
 
 ### Keys
 
-Arrows turn, Shift+arrows pan, `+`/`−` zoom, `0` resets, `A` fits everything, `1`–`4` pick a view, `E` explode, `[` `]` spread, `C` cutaway, `I` inspect, `T` take apart, `J` open the joint, `,` `.` previous and next piece, `G` ghost, `S` sheets, `Z` Show me, `L` floating sheets back into the column, `Backspace` back to the previous part, `Esc` one step back, `F` panels, `V` voice control, `H` hide, `O`/`P` left-drag turns or pans, `R` turn about the machine's axis or the middle of the view.
+Arrows turn, Shift+arrows pan, `+`/`−` zoom, `0` resets, `A` fits everything, `1`–`4` pick a view, `E` explode, `[` `]` spread, `C` cutaway, `I` inspect, `T` take apart, `J` open the joint, `,` `.` previous and next piece, `G` ghost, `S` sheets, `Z` Show me, `L` floating sheets back into the column, `Backspace` back to the previous part, `Esc` one step back, `F` panels, `V` voice control, `X` hand control, `H` hide, `O`/`P` left-drag turns or pans, `R` turn about the machine's axis or the middle of the view.
 
 ### Settings, links and access
 
@@ -264,6 +272,7 @@ Arrows turn, Shift+arrows pan, `+`/`−` zoom, `0` resets, `A` fits everything, 
 | [`parts.js`](parts.js) | The documentation: `SOURCES`, `GROUPS`, one entry per component in `PARTS` (with `pieces` where the pieces differ), `NOT_DRAWN`, how each connected pair attaches (`JOINS`), the run steps (`RUN`), the fitting order (`ORDER`), the glossary (`GLOSSARY`), and the sub-part sheets (`SUBDOCS`, `SUBMAP`). A pair in `connects` with no join, or a join for parts that do not connect, is reported in the browser console |
 | [`joints.js`](joints.js) | The Install reference: `RELEASE` (status, revision, date), `GROUPS`, and `JOINTS`, one entry per physical vacuum joint with its ID, two ends, the drawn pieces, its kit (each item a sheet in `SUBDOCS`, a quantity for that one joint, fitted or single-use, and the drawn sub-part it is counted from) and the fields awaiting owner data |
 | [`voice.js`](voice.js) | Voice control's brain, with no DOM or three.js in it: spoken aliases for each part, the transcript-to-action parser, and question answering retrieved from the part documentation in `parts.js` |
+| [`hand.js`](hand.js) | Hand control's brain, with no DOM or three.js in it: MediaPipe landmarks in, semantic gesture events out (hover, pinch, pan, zoom, back, swipe), with smoothing, pinch hysteresis, setup profiles and calibration bounds |
 | [`PLAN.md`](PLAN.md) | The first critique and plan for Inspect; its three phases are done |
 | [`PLAN-2.md`](PLAN-2.md) | The next plan, from an eight-critic review panel: inspecting small parts, Stark-style, and showing where they go; Phases 0 to 3 are done. Its record is in [`review-panel/`](review-panel/) |
 | [`PLAN-3.md`](PLAN-3.md) | Historical: the guided analysis that phase 1 removed, with the control inventory it used |
@@ -273,6 +282,7 @@ Arrows turn, Shift+arrows pan, `+`/`−` zoom, `0` resets, `A` fits everything, 
 | [`review-panel/install-check/`](review-panel/install-check/README.md) | Install: joint data, kit arithmetic, screen, keyboard, layouts, print and PDFs: 111 checks |
 | [`review-panel/desk-check/`](review-panel/desk-check/README.md) | How a run works and old desk links: 28 checks |
 | [`review-panel/voice-check/`](review-panel/voice-check/README.md) | Voice commands and grounded questions, desktop and phone: 22 checks each |
+| [`review-panel/hand-check/`](review-panel/hand-check/README.md) | Hand gestures from synthetic landmarks, desktop and phone: 17 checks each |
 | [`docs/user-guide.pdf`](docs/user-guide.pdf) | The user guide. [`docs/guide/`](docs/guide/README.md) has its page, the scenarios its screenshots are taken from, and how to print it again |
 
 ## Sources
