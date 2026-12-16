@@ -9556,6 +9556,7 @@ async function runHand() {
     announce('Camera access was blocked.');
     return;
   }
+  if (!hand.on) { hand.stream.getTracks().forEach((track) => track.stop()); hand.stream = null; return; }
   const video = $('handVideo');
   video.srcObject = hand.stream;
   await video.play().catch(() => {});
@@ -9639,7 +9640,7 @@ $('bHandStart').addEventListener('click', () => {
 $('bHandSetup').addEventListener('click', showHandSetup);
 $('bHandCalibrate').addEventListener('click', startCalibration);
 window.addEventListener('keydown', (event) => {
-  if (hand.on && event.key === 'Escape' && !iso.part && !hand.calibrating) {
+  if (hand.on && event.key === 'Escape' && !iso.part && !hand.calibrating && $('voiceBar').hidden) {
     event.preventDefault();
     event.stopPropagation();
     stopHand();
