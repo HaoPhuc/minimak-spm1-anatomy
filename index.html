@@ -2034,7 +2034,7 @@
       <div class="ts-util">
         <button type="button" id="bFind" class="ts-find" title="Find a part (/)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4l3.6 3.6"/></svg><span>Find a part…</span><kbd>/</kbd></button>
         <button type="button" id="bVoice" aria-pressed="false" aria-expanded="false" aria-controls="voiceBar" title="Voice control: say “inspect the TF coils” or ask about a part (V)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="1.8" width="4" height="7.4" rx="2"/><path d="M3.6 7.6a4.4 4.4 0 0 0 8.8 0M8 12v2.2M5.6 14.2h4.8"/></svg><span class="lbl">Voice</span></button>
-        <button type="button" id="bHand" aria-pressed="false" title="Hand control: point, pinch to select, pinch-drag to turn (X)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 7.6V3.4a1.05 1.05 0 0 1 2.1 0V6m0-3.6a1.05 1.05 0 0 1 2.1 0V6m0-2.9a1.05 1.05 0 0 1 2.1 0V7m0-2.6a1.05 1.05 0 0 1 2.1.6v3.2c0 3-1.7 5.3-4.4 5.3-2.2 0-3.4-1-4.5-3L3.1 7.3c-.35-.7.1-1.5.9-1.5.5 0 .8.3 1.2.8z"/></svg><span class="lbl">Hand</span></button>
+        <button type="button" id="bHand" aria-pressed="false" aria-controls="handLayer" title="Hand control: point, pinch to select, pinch-drag to turn (X)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 7.6V3.4a1.05 1.05 0 0 1 2.1 0V6m0-3.6a1.05 1.05 0 0 1 2.1 0V6m0-2.9a1.05 1.05 0 0 1 2.1 0V7m0-2.6a1.05 1.05 0 0 1 2.1.6v3.2c0 3-1.7 5.3-4.4 5.3-2.2 0-3.4-1-4.5-3L3.1 7.3c-.35-.7.1-1.5.9-1.5.5 0 .8.3 1.2.8z"/></svg><span class="lbl">Hand</span></button>
         <div class="ts-menu">
           <button type="button" id="bLook" aria-haspopup="true" aria-expanded="false" aria-controls="looks" title="Theme: Colour, Greyscale, Blueprint or Hologram"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg><span class="lbl" id="lookName">Colour</span><span class="lbl mode" aria-hidden="true">mode</span><i class="car" aria-hidden="true"></i></button>
           <div class="mb lookmenu" role="radiogroup" aria-label="Theme" id="looks" hidden>
@@ -9319,13 +9319,17 @@ function renderHandTargets() {
 function updateHandCard() {
   const id = hand.hoverPart || iso.part || state.select;
   const card = $('handCard');
-  if (!id || !partById.has(id)) { card.hidden = true; return; }
+  if (!id || !partById.has(id)) { card.hidden = true; hand.cardSig = ''; return; }
   const part = partById.get(id);
   $('handCardName').textContent = part.count > 1 ? `${part.name} ×${part.count}` : part.name;
   const first = (part.what || '').split(/(?<=[.!?])\s/)[0] || '';
   const hint = iso.part === id ? 'Pinch-drag to turn · open palm to step back'
     : state.select === id ? 'Pinch again to inspect it' : 'Pinch to select';
-  $('handCardText').textContent = `${first} ${hint}.`;
+  const sig = `${id}|${hint}`;
+  if (hand.cardSig !== sig) {
+    hand.cardSig = sig;
+    $('handCardText').textContent = `${first} ${hint}.`;
+  }
   card.hidden = false;
 }
 // A hand is less precise than a mouse: pick at the ring, then in a ring around it.
@@ -9373,7 +9377,9 @@ function handleHandEvents(events) {
         hand.hoverPart = null; hand.hoverPiece = null;
         label.textContent = target.tagName === 'BUTTON' ? target.textContent.trim() : '';
         label.hidden = !label.textContent;
-      } else if (!hand.tracker.pinching) {
+      } else if (!hand.tracker.pinching
+          && (!hand.lastPick || Math.hypot(event.x - hand.lastPick.x, event.y - hand.lastPick.y) > 0.004)) {
+        hand.lastPick = { x: event.x, y: event.y };
         const mesh = pickHand(event.x, event.y);
         setHover(mesh, pickInst);
         hand.hoverPart = mesh?.userData.part || null;
@@ -9648,6 +9654,9 @@ $('bHandStart').addEventListener('click', () => {
 });
 $('bHandSetup').addEventListener('click', showHandSetup);
 $('bHandCalibrate').addEventListener('click', startCalibration);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && hand.on) stopHand();
+});
 window.addEventListener('keydown', (event) => {
   if (hand.on && event.key === 'Escape' && !iso.part && !hand.calibrating && $('voiceBar').hidden) {
     event.preventDefault();
