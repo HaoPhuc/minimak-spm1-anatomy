@@ -1905,6 +1905,11 @@
     #toolbar .slide input { width: 82px; }
     .view > #toolbar { column-gap: 2px; }
   }
+  /* Voice and Hand keep only their icons a little sooner, so Find a part keeps its room beside them. */
+  @media (max-width: 1400px) {
+    .top :is(#bVoice, #bHand) .lbl { display: none; }
+    .top :is(#bVoice, #bHand) { padding: 0 6px; }
+  }
   @media (max-width: 1340px) {
     .top :is(#bSettings, #bHelp, #bVoice, #bHand) .lbl { display: none; }
     .top :is(#bSettings, #bHelp, #bVoice, #bHand) { padding: 0 6px; }
