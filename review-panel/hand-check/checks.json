@@ -1,0 +1,1 @@
+[{"h":900,"name":"hand-check-desktop","steps":[{"jsFile":["../strip-check/settled.js","../strip-check/common.js","run.js"]},{"shot":"hand-mode"}],"theme":"light","w":1440},{"h":844,"mobile":true,"name":"hand-check-phone","reduced":true,"steps":[{"jsFile":["../strip-check/settled.js","../strip-check/common.js","run.js"]},{"shot":"hand-mode-phone"}],"theme":"light","w":390}]
