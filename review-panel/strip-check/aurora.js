@@ -8,13 +8,14 @@ const pick = async theme => {
   $('bLook').click(); $('looks').querySelector('[data-look="' + theme + '"]').click(); await settled();
 };
 // Use mounted surfaces where present, CSS fixtures for unmounted sheets/desk.
+// Newer Chrome lists one background-size when every layer has the same size, older Chrome lists all seven.
 const surfaces = active => {
   for (const cls of ['top', 'panel', 'screen']) {
     let e = document.querySelector('.' + cls), fixture = !e;
     if (fixture) { e = document.createElement('div'); e.className = cls; document.body.append(e); }
     const s = getComputedStyle(e, '::after'), n = (s.backgroundImage.match(/radial-gradient/g) || []).length;
     const sizes = s.backgroundSize.split(',').map(x => x.trim()), b = getComputedStyle(e, '::before');
-    ok(cls + ': ' + (active ? 'six soft lobes in the fixed viewport field' : 'no aurora field'), active ? n === 6 && s.content === '""' && s.backgroundAttachment.split(',').every(x => x.trim() === 'fixed') && sizes.length === 7 && sizes.every(x => x === innerWidth + 'px ' + innerHeight + 'px') : n === 0, sizes.join('|'));
+    ok(cls + ': ' + (active ? 'six soft lobes in the fixed viewport field' : 'no aurora field'), active ? n === 6 && s.content === '""' && s.backgroundAttachment.split(',').every(x => x.trim() === 'fixed') && (sizes.length === 7 || sizes.length === 1) && sizes.every(x => x === innerWidth + 'px ' + innerHeight + 'px') : n === 0, sizes.join('|'));
     ok(cls + ': ' + (active ? 'event-only plasma overlay in the same fixed field' : 'no hot-rim overlay'), active ? b.content === '""' && b.backgroundAttachment.split(',').every(x => x.trim() === 'fixed') : !/url\(|gradient/.test(b.backgroundImage));
     if (fixture) e.remove();
   }
