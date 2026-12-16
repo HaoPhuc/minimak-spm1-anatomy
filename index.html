@@ -398,7 +398,7 @@
     font-size: calc(15px * var(--hand-scale, 1)); font-weight: 650; text-align: left; backdrop-filter: blur(8px); }
   .hand-targets button.hot, .hand-exit.hot { border-color: var(--sel); box-shadow: 0 0 0 2px color-mix(in srgb, var(--sel) 55%, transparent); }
   .hand-targets button[aria-pressed="true"] { background: var(--chip); box-shadow: inset 0 -3px 0 var(--ink); }
-  .hand-exit { position: absolute; right: 12px; top: 12px; pointer-events: auto; text-align: center; }
+  .hand-exit { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: auto; text-align: center; }
   .hand-card { position: absolute; left: 12px; top: 12px; max-width: min(340px, 62%); padding: 12px 14px;
     border-radius: 12px; border: 1px solid var(--rule); background: color-mix(in srgb, var(--card) 92%, transparent);
     color: var(--ink); backdrop-filter: blur(8px); }
@@ -9347,7 +9347,7 @@ function pickHand(x, y) {
 function handTargetAt(x, y) {
   const stageRect = stage.getBoundingClientRect();
   const elAt = document.elementFromPoint(stageRect.left + x * width, stageRect.top + y * height);
-  return elAt?.closest?.('[data-hand-target], #bHandExit') || null;
+  return elAt?.closest?.('[data-hand-target], #bHandExit, .hand-preview button, .hand-setup button, .hand-setup, .hand-card, .hand-preview') || null;
 }
 const GESTURE_WORDS = { point: 'Pointing — pinch to select', pinch: 'Pinching', fist: 'Fist — drag to pan',
   open: 'Open palm — hold still to step back', vee: 'V sign — hold to toggle voice',
@@ -9371,8 +9371,8 @@ function handleHandEvents(events) {
       }
       if (target) {
         hand.hoverPart = null; hand.hoverPiece = null;
-        label.textContent = target.textContent.trim();
-        label.hidden = false;
+        label.textContent = target.tagName === 'BUTTON' ? target.textContent.trim() : '';
+        label.hidden = !label.textContent;
       } else if (!hand.tracker.pinching) {
         const mesh = pickHand(event.x, event.y);
         setHover(mesh, pickInst);
@@ -9399,7 +9399,7 @@ function handleHandEvents(events) {
       if (event.cancelled || event.moved > 0.025) continue;
       if (hand.pinchTarget) {
         if (hand.pinchTarget.id === 'bHandExit') stopHand();
-        else hand.pinchTarget.click();
+        else if (hand.pinchTarget.tagName === 'BUTTON') hand.pinchTarget.click();
       } else if (hand.pinchPart) {
         if (iso.part && hand.pinchPart !== iso.part) inspect(hand.pinchPart, hand.pinchPiece);
         else if (iso.part === hand.pinchPart && hand.pinchPiece && iso.focus !== hand.pinchPiece) setFocus(hand.pinchPiece);
@@ -9554,6 +9554,7 @@ function enterHandMode() {
 }
 async function runHand() {
   $('handSetup').hidden = true;
+  if (hand.running) return;
   setHandStatus('Starting camera…');
   try {
     hand.stream = await navigator.mediaDevices.getUserMedia({
