@@ -59,7 +59,7 @@ if (['light', 'greyscale', 'blueprint'].includes(mode)) {
   surfaces(true);
   plain('table.specs', 'table', 'specs', 'rgb(10, 29, 51)');
   plain('table.ptab', 'table', 'ptab', 'rgb(10, 29, 51)');
-  plain('.search', 'input', 'search', 'rgb(19, 32, 48)');
+  plain('.search', 'input', 'search', 'rgb(21, 31, 41)'); // workspace.css: Hologram's --field-bg
   // The stand recedes: the table's edges at its rank (0.5) and its glass at the rank squared; lit, it is at full strength.
   const RANK = 0.5, at = (w, v) => w.every(m => Math.abs(m.dim - v) < 1e-6);
   const off = (w, v) => [...new Set(w.filter(m => Math.abs(m.dim - v) >= 1e-6).map(m => m.sub + '=' + m.dim))].join(', ');

@@ -20,10 +20,9 @@ const checkLayout = async (state) => {
   ok(state + ': strip clears model viewport and view tools', clear(strip, card) && clear(strip, nav) && inside(R($('stage')), card));
   ok(state + ': view tools stay inside view', inside(nav, card) && (!shown($('turnTable')) || inside(R($('turnTable')), card)));
   ok(state + ': status bar visibility follows 520px breakpoint', shown($('statbar')) === (innerWidth > 520));
-  // On the desktop the hint is a pill inside the view, clear of the tool bar and of Blueprint's scale and title block;
-  // stacked, it is a line under the view.
+  // The status strip sits at the foot of the view or below the Blueprint frame.
   const hint = R($('statbar')), scale = document.querySelector('#card .corner.bl');
-  if (innerWidth > 960) ok(state + ': hint sits inside the view, clear of the tools, scale and title block', !shown($('statbar')) || (inside(hint, card) && clear(hint, R($('toolbar')))
+  if (innerWidth > 960) ok(state + ': hint stays clear of tools, scale and title block', !shown($('statbar')) || ((inside(hint, card) || Math.abs(hint.top - card.bottom) <= 1) && clear(hint, R($('viewbar'))) && clear(hint, R($('toolbar')))
     && (!shown($('readout')) || clear(hint, R($('readout')))) && (!shown(scale) || clear(hint, R(scale)))));
   else ok(state + ': status bar clears strip and view', !shown($('statbar')) || (clear(hint, strip) && clear(hint, card)));
   ok(state + ': no horizontal page scroll', document.documentElement.scrollWidth <= innerWidth, document.documentElement.scrollWidth + '/' + innerWidth);
@@ -36,6 +35,6 @@ A.setFocus([...A.piecesOf.get('viewport')].sort((a, b) => b.userData.label.lengt
 $('bApart').click(); await settled(); await checkLayout('Part apart');
 const longest = [...SPM1_DOCS.PARTS].sort((a, b) => b.name.length - a.name.length)[0];
 A.inspect(longest.id); await checkLayout('Longest part (' + longest.name + ')');
-A.endInspect(); $('bRun').click(); await checkLayout('Run overview');
+A.endInspect(); $('tRun').click(); await checkLayout('Run overview');
 return finish();
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SPM1 Anatomy</title>
+<title>MinimaK SPM1 · Interactive anatomy</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="description" content="An interactive anatomy of the MinimaK SPM1 simple magnetised torus: turn it like a turntable, take it apart, inspect each component on its own and read where every number comes from.">
@@ -1490,12 +1490,8 @@
   .is-foot ul { margin: 4px 0; padding-left: 1.2em; }
   .is-foot b { color: var(--ink); }
   .inst-pack { display: none; }
-  /* ---------- One page layout, as the reference picture lays it out ----------
-     A top bar across the window (the name, the tabs, find, the theme and help), the view under it at the left with a
-     glass tool bar floating over its top (icons over their names) and the hint at its foot, and one panel at the right:
-     the components as cards over the machine's key figures, with the part's record, how a run works, the controls and
-     the sources a tab away. The top bar and the panel each fold away, and the view grows into the room. Every theme
-     keeps its own palette in it; the surfaces are named once here (--bar-bg … --hi), per theme. */
+  /* Base layout and theme colours. workspace.css defines the responsive screen layout.
+     Printed Install sheets use only the rules in this document. */
   :root {
     --bar-bg: color-mix(in srgb, var(--card) 94%, transparent);
     --panel-bg: color-mix(in srgb, var(--card) 94%, transparent);
@@ -1612,15 +1608,6 @@
   .app.fold-top > .top { visibility: hidden; overflow: hidden; border-bottom-width: 0; }
   .top .ts-r1 { display: grid; grid-template-columns: minmax(250px, 30.4%) auto minmax(0, 1fr); column-gap: 0; align-items: center; height: 54px; min-height: 0; padding: 0 14px 0 17px; }
   .brand { gap: 11px; min-width: 0; }
-  /* The mark: a torus with its depth, cyan to pink, glowing a little; the name in plain bold over its small-caps line. */
-  .brand .glyph { flex: none; width: 34px; height: 24px; filter: drop-shadow(0 0 5px rgb(255 110 210 / 0.4)) drop-shadow(0 0 3px rgb(120 220 255 / 0.3)); }
-  .glyph .g-side { fill: url(#glyphSide); }
-  .glyph .g-top { fill: url(#glyphTop); }
-  .glyph .g-hole { fill: #0b1320; }
-  .glyph .g-wall { fill: none; stroke: #ff9be0; stroke-width: 1.1; opacity: .85; }
-  .glyph .g-shine { fill: none; stroke: #e8f6ff; stroke-width: 1.1; stroke-linecap: round; opacity: .4; }
-  :root:not(.holo) .glyph .g-hole { fill: var(--card); }
-  .greyscale .glyph, .blueprint .glyph { filter: grayscale(1) brightness(1.5); }
   .top .brand h1 { display: flex; flex-direction: column; gap: 5px; font: 700 17.5px/1 var(--sans); font-stretch: 100%; letter-spacing: 0.01em; text-transform: uppercase; color: var(--ink); }
   .top .brand h1 span { font: 500 10px/1 var(--sans); letter-spacing: 0.035em; text-transform: uppercase; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
   .holo .top .brand h1 span { color: #8e99a6; }
@@ -1779,6 +1766,8 @@
   /* The machine, in a few lines. */
   #inspPanel[data-tab="machine"] #inspBody > h2 { margin: 2px 0 3px; font-size: 22px; font-weight: 750; font-stretch: 100%; letter-spacing: 0.01em; line-height: 1.1; }
   .doc .machine-sub { margin: 0 0 9px; font-size: 12.5px; color: var(--muted); }
+  .winding, .figure-mark { display: none; }
+  .machine-sub .maker::before { content: " · "; }
   #inspPanel .machine-intro { margin: 0 0 9px; font-size: 12.5px; line-height: 1.5; color: color-mix(in srgb, var(--ink) 66%, var(--muted)); }
   #inspPanel #inspBody > .study-links { gap: 0; margin: 0; padding: 0 0 13px; border-bottom: 1px solid var(--edge); font-size: 12.5px; }
   #inspPanel #inspBody > .study-links a { display: inline-flex; align-items: center; gap: 7px; color: var(--hi-text); text-decoration: none; }
@@ -1793,10 +1782,6 @@
   #treePanel .search { display: block; width: 100%; height: 28px; margin: 0; padding: 0 9px 0 31px; border: 1px solid var(--tool-line); border-radius: var(--r); background: var(--field-bg); font-size: 12.5px; color: var(--ink); }
   #treePanel .search::placeholder { color: var(--muted); opacity: 0.9; }
   #treePanel #closeIndex { display: none; }
-  .filter { display: flex; gap: 6px; margin-top: 9px; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(to left, transparent, #000 18px); mask-image: linear-gradient(to left, transparent, #000 18px); padding-right: 14px; }
-  .filter button { flex: none; height: 20px; padding: 0 7px; border: 1px solid var(--tool-line); border-radius: 4px; background: none; font-size: 11.5px; line-height: 1; color: color-mix(in srgb, var(--ink) 62%, var(--muted)); cursor: pointer; }
-  .filter button:hover { color: var(--ink); }
-  .filter button[aria-pressed="true"] { color: var(--hi-text); background: var(--hi-tint); border-color: var(--hi-line); }
   .comp-scroll { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding: 0 9px 12px 15px; scrollbar-gutter: stable; }
   #treePanel #tree { padding: 0; overflow: visible; flex: none; }
   #tree .tg { margin: 0; }
@@ -1835,7 +1820,7 @@
   #tree .ti.sel { grid-template-areas: "pic name eye go" "pic facts eye go" ". rec rec rec"; }
   #tree .ti-hit { margin: -3px 0 6px; padding: 4px 8px 4px 62px; border-radius: var(--r); font-size: 12px; color: var(--hi-text); }
   .machine-more-box { padding: 6px 0 4px; }
-  /* The key figures, four tiles in a row, and Explode under them. */
+  /* Key figures and their source references. */
   .keyfigs { flex: none; padding: 11px 15px 13px; border-top: 1px solid var(--edge); }
   .keyfigs .kf-title { margin: 0 0 8px; font: 600 13px/1.2 var(--sans); letter-spacing: 0; text-transform: none; color: var(--ink); }
   .kf-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
@@ -1846,12 +1831,6 @@
   #kfRow .machine-figure :is(.figure-label, .figure-detail) { display: block; margin: 0; font-size: 10.5px; line-height: 1.3; color: var(--muted); overflow-wrap: anywhere; }
   .blueprint #kfRow .machine-figure :is(.figure-label, .figure-detail) { text-transform: none; letter-spacing: 0; font-family: var(--sans); }
   .keyfigs .kf-title .refs .ref { font-size: 10px; font-weight: 500; }
-  .big-act { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 34px; margin-top: 11px; border: 1px solid var(--hi-line); border-radius: var(--r);
-    background: var(--hi-tint); color: var(--hi-text); font: 600 13px/1 var(--sans); letter-spacing: 0.07em; text-transform: uppercase; cursor: pointer;
-    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--hi) 70%, transparent), 0 0 18px -8px var(--hi); }
-  .big-act svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linejoin: round; }
-  .big-act:hover { background: color-mix(in srgb, var(--hi) 22%, transparent); }
-  .big-act[aria-pressed="true"] { background: color-mix(in srgb, var(--hi) 26%, transparent); }
   /* The foot: the controls guide and the sources, as tabs. */
   .insp-foot { flex: none; display: flex; align-items: center; justify-content: center; gap: 10px; height: 42px; border-top: 1px solid var(--edge); }
   .insp-foot button { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 9px; border: 0; border-radius: var(--r); background: none; font-size: 12.5px; color: color-mix(in srgb, var(--ink) 62%, var(--muted)); cursor: pointer; }
@@ -1898,7 +1877,7 @@
   .holo :is(.top, .app > .panel) { text-shadow: none; }
   .holo :is(.top, .app > .panel)::before, .holo :is(.top, .app > .panel)::after { display: none; }
   .holo .doc h2, .holo .brand h1 { color: #f4f8fb; }
-  .blueprint :is(#tree .ti, #kfRow .machine-figure, .big-act, .filter button, #tree .ti .go, .rec-head, .view > #toolbar, #toolbar button.tb, .callouts .callout.sel, .app > .statbar) { border-radius: 0; }
+  .blueprint :is(#tree .ti, #kfRow .machine-figure, #tree .ti .go, .rec-head, .view > #toolbar, #toolbar button.tb, .callouts .callout.sel, .app > .statbar) { border-radius: 0; }
 
   @media (max-width: 1400px) {
     #toolbar button.tb { min-width: 46px; padding: 3px 5px 2px; }
@@ -1947,7 +1926,6 @@
     .view > #toolbar { top: 8px; left: 8px; right: 8px; min-height: 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px; padding: 3px; }
     #toolbar #rowExplore:not([hidden]) { display: contents; }
     #toolbar #rowExplore > .ts-g:nth-child(2) { margin: 0; }
-    #toolbar :is(#bRun, #bExample) { display: none; }
     #toolbar #spreadWrap[hidden] { display: none; }
     #toolbar .ts-g, #toolbar .ts-c { gap: 2px; }
     #toolbar .navcluster .mb { gap: 2px; }
@@ -1977,7 +1955,6 @@
   }
   @media (max-width: 520px) {
     .top .brand h1 { font-size: 15.5px; }
-    .top .brand .glyph { width: 30px; height: 22px; }
     #tree .ti { grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "pic name go" "pic facts go"; }
     #tree .ti .eye { display: none; }
     #tree .ti .thumb { width: 40px; }
@@ -2013,14 +1990,16 @@
     #instPack .await { border-style: dashed; border-color: #000; color: #000; }
   }
 </style>
+<link rel="stylesheet" href="workspace.css" media="screen">
 <script>
   // Pick the theme before first paint, so a dark-theme viewer never sees the light page flash. A link's theme comes
   // first: Blueprint moves the view's controls in, and the first view is framed clear of them.
   try {
-    const t = (/[#&]theme=(light|greyscale|blueprint|dark|night)(?:&|$)/.exec(location.hash) || [])[1] || localStorage.getItem('spm1-theme');
+    const t = (/[#&]theme=(light|greyscale|blueprint|dark|night|lab|studio|space)(?:&|$)/.exec(location.hash) || [])[1] || localStorage.getItem('spm1-theme');
+    if (['lab','studio','space'].includes(t)) document.documentElement.dataset.theme = t;
     if (t === 'greyscale') document.documentElement.classList.add('greyscale');
     else if (t === 'blueprint' || t === 'night') document.documentElement.classList.add('blueprint');
-    else if (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('holo');
+    else if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('holo');
   } catch { if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('holo'); }
 </script>
 <script type="importmap">
@@ -2033,30 +2012,57 @@
   <header class="top" id="strip" data-tab="explore">
     <div class="ts-r1">
       <div class="brand">
-        <svg class="glyph" viewBox="0 0 40 28" aria-hidden="true"><defs><linearGradient id="glyphTop" x1="0" y1="0" x2="1" y2="0.4"><stop offset="0" stop-color="#62cdf2"/><stop offset=".45" stop-color="#9a78f2"/><stop offset="1" stop-color="#ec5cbc"/></linearGradient><linearGradient id="glyphSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3b46b4"/><stop offset=".5" stop-color="#b3338f"/><stop offset="1" stop-color="#e2479f"/></linearGradient></defs><ellipse class="g-side" cx="20" cy="16.2" rx="17" ry="9.2"/><ellipse class="g-top" cx="20" cy="13" rx="17" ry="9"/><ellipse class="g-hole" cx="20" cy="12.2" rx="7.6" ry="3.8"/><path class="g-wall" d="M12.9 12.9c1.2 2 4 3.1 7.1 3.1s5.9-1.1 7.1-3.1"/><path class="g-shine" d="M6.5 10.2c2.6-3.4 7.6-5.2 13.5-5.2"/></svg>
-        <h1>MinimaK SPM1 <span>Anatomy of a tabletop magnetised torus</span></h1>
+        <!-- The MinimaK: the vessel ring with its eight coils looped round it, leaning like the panel drawing. -->
+          <svg class="coil-mark" viewBox="0 0 42 36" aria-hidden="true" fill="none" stroke="currentColor">
+          <defs>
+          <mask id="cmBehind" maskUnits="userSpaceOnUse" x="-10" y="-10" width="62" height="56">
+          <rect x="-10" y="-10" width="62" height="56" fill="#fff"/>
+          <ellipse cx="21" cy="18" rx="12.4" ry="6.82" stroke="#000" stroke-width="7"/>
+          </mask>
+          </defs>
+          <g transform="rotate(12 21 18)">
+          <g class="cm-coil" stroke-width="2" mask="url(#cmBehind)">
+          <circle r="5.7" transform="matrix(-0.92 -0.21 0 0.84 9.54 15.39)"/>
+          <circle r="5.7" transform="matrix(-0.38 -0.51 0 0.84 16.25 11.7)"/>
+          <circle r="5.7" transform="matrix(0.38 -0.51 0 0.84 25.75 11.7)"/>
+          <circle r="5.7" transform="matrix(0.92 -0.21 0 0.84 32.46 15.39)"/>
+          </g>
+          <ellipse class="cm-vessel" cx="21" cy="18" rx="12.4" ry="6.82" stroke-width="5.6"/>
+          <g class="cm-coil" stroke-width="2">
+          <circle r="5.7" transform="matrix(0.92 0.21 0 0.84 32.46 20.61)"/>
+          <circle r="5.7" transform="matrix(0.38 0.51 0 0.84 25.75 24.3)"/>
+          <circle r="5.7" transform="matrix(-0.38 0.51 0 0.84 16.25 24.3)"/>
+          <circle r="5.7" transform="matrix(-0.92 0.21 0 0.84 9.54 20.61)"/>
+          </g>
+          </g>
+          </svg>
+        <h1>MinimaK<span class="sr-only"> SPM1 · Anatomy of a tabletop magnetised torus</span></h1>
       </div>
       <nav class="ts-tabs" aria-label="Study workspace">
         <button type="button" id="tsExplore" aria-label="Study overview" aria-controls="inspBody" aria-current="page">Study</button>
         <button type="button" id="tsInstall" aria-label="Install reference sheets" aria-controls="install" title="Install reference: a sheet and a kit for each vacuum joint">Install</button>
-        <a id="tsDocs" class="ts-doc" href="docs/user-guide.pdf" download="SPM1-anatomy-user-guide.pdf" title="The user guide, as a PDF to keep or print">Documentation</a>
+        <a id="tsDocs" class="ts-doc" href="docs/user-guide.pdf" download="SPM1-anatomy-user-guide.pdf" title="The user guide, as a PDF to keep or print">Documentation <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v8m-3-3 3 3 3-3M2 10v3h12v-3"/></svg></a>
         <span id="tsPart" hidden>Inspecting · <b id="tsPartName"></b></span>
       </nav>
       <div class="ts-util">
-        <button type="button" id="bFind" class="ts-find" title="Find a part (/)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4l3.6 3.6"/></svg><span>Find a part…</span><kbd>/</kbd></button>
-        <button type="button" id="bVoice" aria-pressed="false" aria-expanded="false" aria-controls="voiceBar" title="Voice control: say “inspect the TF coils” or ask about a part (V)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="1.8" width="4" height="7.4" rx="2"/><path d="M3.6 7.6a4.4 4.4 0 0 0 8.8 0M8 12v2.2M5.6 14.2h4.8"/></svg><span class="lbl">Voice</span></button>
-        <button type="button" id="bHand" aria-pressed="false" aria-controls="handLayer" title="Hand control: point, pinch to select, pinch-drag to turn (X)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 7.6V3.4a1.05 1.05 0 0 1 2.1 0V6m0-3.6a1.05 1.05 0 0 1 2.1 0V6m0-2.9a1.05 1.05 0 0 1 2.1 0V7m0-2.6a1.05 1.05 0 0 1 2.1.6v3.2c0 3-1.7 5.3-4.4 5.3-2.2 0-3.4-1-4.5-3L3.1 7.3c-.35-.7.1-1.5.9-1.5.5 0 .8.3 1.2.8z"/></svg><span class="lbl">Hand</span></button>
+        <button type="button" id="bFind" aria-label="Find a part" class="ts-find" title="Find a part (/)"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4l3.6 3.6"/></svg><span>Find a part…</span><kbd>/</kbd></button>
+        <button type="button" id="bVoice" aria-label="Voice control" aria-pressed="false" aria-expanded="false" aria-controls="voiceBar" title="Voice control: say “inspect the TF coils” or ask about a part (V)"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="1.8" width="4" height="7.4" rx="2"/><path d="M3.6 7.6a4.4 4.4 0 0 0 8.8 0M8 12v2.2M5.6 14.2h4.8"/></svg><span class="lbl">Voice</span></button>
+        <button type="button" id="bHand" aria-label="Hand control" aria-pressed="false" aria-controls="handLayer" title="Hand control: point, pinch to select, pinch-drag to turn (X)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 7.6V3.4a1.05 1.05 0 0 1 2.1 0V6m0-3.6a1.05 1.05 0 0 1 2.1 0V6m0-2.9a1.05 1.05 0 0 1 2.1 0V7m0-2.6a1.05 1.05 0 0 1 2.1.6v3.2c0 3-1.7 5.3-4.4 5.3-2.2 0-3.4-1-4.5-3L3.1 7.3c-.35-.7.1-1.5.9-1.5.5 0 .8.3 1.2.8z"/></svg><span class="lbl">Hand</span></button>
         <div class="ts-menu">
-          <button type="button" id="bLook" aria-haspopup="true" aria-expanded="false" aria-controls="looks" title="Theme: Colour, Greyscale, Blueprint or Hologram"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg><span class="lbl" id="lookName">Colour</span><span class="lbl mode" aria-hidden="true">mode</span><i class="car" aria-hidden="true"></i></button>
+          <button type="button" id="bLook" aria-haspopup="true" aria-expanded="false" aria-controls="looks" title="Choose appearance"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg><span class="lbl" id="lookName">Colour</span><span class="lbl mode" aria-hidden="true">mode</span><i class="car" aria-hidden="true"></i></button>
           <div class="mb lookmenu" role="radiogroup" aria-label="Theme" id="looks" hidden>
+            <button type="button" role="radio" data-look="lab" aria-checked="false" tabindex="-1"><span class="swatch"></span><span class="lbl">Fusion lab</span></button>
+            <button type="button" role="radio" data-look="studio" aria-checked="false" tabindex="-1"><span class="swatch"></span><span class="lbl">Industrial studio</span></button>
+            <button type="button" role="radio" data-look="space" aria-checked="false" tabindex="-1"><span class="swatch"></span><span class="lbl">Observatory</span></button>
             <button type="button" role="radio" data-look="light" aria-checked="false" tabindex="-1" title="Colour: the drawing in colour"><svg viewBox="0 0 16 16"><circle cx="6" cy="6.3" r="3.6"/><circle cx="10" cy="6.3" r="3.6"/><circle cx="8" cy="9.7" r="3.6"/></svg><span class="lbl">Colour</span></button>
             <button type="button" role="radio" data-look="greyscale" aria-checked="false" tabindex="-1" title="Greyscale: shaded in greys, with cast shadows"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1"/><path d="M1.5 3.5h4.3v9H1.5z" fill="currentColor"/><path d="M5.8 3.5h4.4v9H5.8z" fill="currentColor" fill-opacity=".45"/></svg><span class="lbl">Greyscale</span></button>
             <button type="button" role="radio" data-look="blueprint" aria-checked="false" tabindex="-1" title="Blueprint: white drafting lines on blue paper, with centre lines and dimensions"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M9.5 13.5v-3h5M4 6h5M4 6v4"/></svg><span class="lbl">Blueprint</span></button>
             <button type="button" role="radio" data-look="dark" aria-checked="false" tabindex="-1" title="Hologram: glowing blue on night"><svg viewBox="0 0 16 16"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg><span class="lbl">Hologram</span></button>
           </div>
         </div>
-        <button type="button" id="bSettings" title="Settings: text size, single-letter keys and the user guide"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.6v1.8M8 12.6v1.8M1.6 8h1.8M12.6 8h1.8M3.5 3.5l1.3 1.3M11.2 11.2l1.3 1.3M3.5 12.5l1.3-1.3M11.2 4.8l1.3-1.3"/><circle cx="8" cy="8" r="4.6"/></svg><span class="lbl">Settings</span></button>
+        <button type="button" id="bSettings" aria-label="Settings" title="Settings: text size, single-letter keys and the user guide"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.6v1.8M8 12.6v1.8M1.6 8h1.8M12.6 8h1.8M3.5 3.5l1.3 1.3M11.2 11.2l1.3 1.3M3.5 12.5l1.3-1.3M11.2 4.8l1.3-1.3"/><circle cx="8" cy="8" r="4.6"/></svg><span class="lbl">Settings</span></button>
         <button type="button" id="bHelp" title="Keys, gestures and settings" aria-label="Help: keys, gestures and settings"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M6.1 6.3a1.9 1.9 0 1 1 2.8 1.7c-.6.4-.9.8-.9 1.5M8 11.6v.2"/></svg><span class="lbl">Help</span></button>
+          <button type="button" id="bLinkHere" class="share" aria-label="Copy link" title="Copy a link to what is shown: the view, the theme and what is selected"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7L5.3 7.8"/></svg><span class="lbl">Copy link</span></button>
         <span class="ts-sep" aria-hidden="true"></span>
         <button type="button" id="bPanels" aria-pressed="true" title="The panel at the right: hide it to give the view the room (F hides the top bar too)" aria-label="Side panel"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M10 2.5v11"/><path class="fill" d="M10 2.5h3a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-3z"/></svg></button>
         <button type="button" class="fold" data-panel="top" id="bTopFold" title="Hide the top bar to give the view the room (F hides the panel too)" aria-label="Hide the top bar"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 9.5 8 5.5l4 4"/></svg></button>
@@ -2069,24 +2075,18 @@
       <canvas id="canvas"></canvas>
     </div>
     <div class="fallback" id="fallback">This figure needs WebGL. The parts list and the sources still work.</div>
-    <!-- The tool bar floats over the top of the view: the page's tools (or, inspecting, the part's) at its left, the
-         view's own at its right. Each tool is an icon over its name. -->
+    <!-- Assembly tools and camera controls share a single row during inspection on small screens. -->
     <div class="toolbar" id="toolbar">
     <div class="ts-r2" id="tsRow">
       <div class="ts-page isobar" data-tab="explore" id="rowExplore" role="group" aria-label="Assembly tools">
         <div class="ts-g"><div class="ts-c">
           <button type="button" id="bExplode" class="toggle tb" aria-pressed="false" title="Show the exploded diagram (E)"><svg viewBox="0 0 16 16"><path d="M8 1.2v3.2M6.4 2.8 8 1.2l1.6 1.6M8 14.8v-3.2M6.4 13.2 8 14.8l1.6-1.6M1.2 8h3.2M2.8 6.4 1.2 8l1.6 1.6M14.8 8h-3.2M13.2 6.4 14.8 8l-1.6 1.6"/><rect x="6" y="6" width="4" height="4" rx=".6"/></svg><span class="lbl">Explode</span><span class="ind" aria-hidden="true"></span></button>
-          <button type="button" id="bCut" class="toggle tb" aria-pressed="false" title="Cut away the top of the vessel to show the plasma (C)"><svg viewBox="0 0 16 16"><path d="M2.5 5.5 8 2.5l5.5 3v5L8 13.5l-5.5-3z"/><path d="M2.5 5.5 8 8.5l5.5-3M8 8.5v5"/></svg><span class="lbl">Cutaway</span><span class="ind" aria-hidden="true"></span></button>
-          <span class="ts-sep" aria-hidden="true"></span>
+          <button type="button" id="bCut" aria-label="Cutaway" class="toggle tb" aria-pressed="false" title="Cut away the top of the vessel to show the plasma (C)"><svg viewBox="0 0 16 16"><path d="M2.5 5.5 8 2.5l5.5 3v5L8 13.5l-5.5-3z"/><path d="M2.5 5.5 8 8.5l5.5-3M8 8.5v5"/></svg><span class="lbl">Cutaway</span><span class="ind" aria-hidden="true"></span></button>
+          <button type="button" id="bLabels" class="tb" aria-label="Labels" aria-pressed="true" title="Show or hide component labels"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="12.5" r="1.6"/><path d="M4.2 11.3 7 8.5"/><rect x="5.5" y="2.5" width="9" height="6" rx="1.4"/><path d="M8.2 5.5h3.6"/></svg><span class="lbl">Labels</span></button>
           <label class="slide" id="spreadWrap" hidden title="Spacing in the exploded diagram ([ and ])"><span class="sl-head">Spread <output id="oSpread">1.0×</output></span><input type="range" id="sSpread" min="0.4" max="2.5" step="0.05" value="1" aria-label="Explode distance" disabled></label>
         </div><small>Diagram</small></div>
-        <div class="ts-g"><div class="ts-c">
-          <button type="button" id="bRun" class="tb" title="How a run works: the steps of a run, each with the parts it uses"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.2 1.5 3.6 9h4l-1 5.5L12.4 7H8.4z"/></svg><span class="lbl">How a run works</span></button>
-          <button type="button" id="bExample" class="tb" title="Viewport example: the left viewport, its bolts and its flange, step by step"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="4" width="9" height="8" rx="1.5"/><path d="M10.5 7l4-2.3v6.6l-4-2.3"/></svg><span class="lbl">Viewport example</span></button>
-          <button type="button" id="bLinkHere" class="tb" title="Copy a link to what is shown: the view, the theme and what is selected"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5l3-3M7 4.5l1.2-1.2a2.6 2.6 0 0 1 3.7 3.7L10.7 8.2M9 11.5l-1.2 1.2a2.6 2.6 0 0 1-3.7-3.7L5.3 7.8"/></svg><span class="lbl">Copy link</span></button>
-        </div><small>Study</small></div>
       </div>
-      <div class="ts-page isobar" data-tab="part" id="rowPart" role="group" aria-label="The part inspected">
+      <div class="ts-page isobar" data-tab="part" id="rowPart" hidden role="group" aria-label="The part inspected">
         <div class="ts-g"><div class="ts-c" id="gPiece"></div><small>Piece</small></div>
         <div class="ts-g"><div class="ts-c" id="gApart"></div><small>Take apart</small></div>
         <div class="ts-g"><div class="ts-c" id="gShow"></div><small>Show</small></div>
@@ -2112,6 +2112,9 @@
             <span class="lbl" aria-hidden="true">Zoom</span>
           </span>
           <button type="button" id="bAxis" class="tb" aria-pressed="true" title="Turn about the machine’s own axis, the middle of the ring under it, wherever you pan; off, a turn goes about the middle of the view (R)" aria-label="Axis: turn about the machine’s axis"><svg viewBox="0 0 16 16"><path d="M8 1.5v13"/><ellipse cx="8" cy="9" rx="6" ry="2.4"/><path d="M9.6 10.3 8 11.4l1.6 1.1"/></svg><span class="lbl" aria-hidden="true">Axis</span></button>
+          <button type="button" id="bRotate" class="tb" aria-pressed="false" aria-label="Auto-rotate" title="Start automatic rotation">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path class="play" d="M4.5 2.5 13 8l-8.5 5.5Z"/><path class="pause" d="M5 3v10M11 3v10"/></svg>
+          </button>
           <button type="button" id="openTop" class="tb" hidden title="Show the top bar again (F shows the panel too)" aria-label="Show the top bar"><svg viewBox="0 0 16 16"><path d="M4 6.5 8 10.5l4-4"/></svg><span class="lbl" aria-hidden="true">Top bar</span></button>
           <button type="button" id="openInsp" class="tb" hidden title="Show the panel again (F shows the top bar too)" aria-label="Show the panel"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M10 2.5v11"/></svg><span class="lbl" aria-hidden="true">Panel</span></button>
         </div>
@@ -2233,8 +2236,8 @@
     <div class="panel-head">
       <div class="head-row">
         <div class="tabs" role="tablist" aria-label="Inspector">
-          <button type="button" role="tab" id="tMachine" aria-selected="true" aria-controls="inspBody treePanel"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12.5" rx="1.5"/><path d="M6 1.5h4v2H6zM5.5 7h5M5.5 9.5h5M5.5 12h3"/></svg>Components list</button>
-          <button type="button" role="tab" id="tRun" aria-selected="false" aria-controls="inspBody"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1.5h4M6.8 1.5v4.4L3 12.6a1.3 1.3 0 0 0 1.1 1.9h7.8a1.3 1.3 0 0 0 1.1-1.9L9.2 5.9V1.5M4.6 10h6.8"/></svg>How a run works</button>
+          <button type="button" role="tab" id="tMachine" aria-selected="true" aria-controls="inspBody treePanel"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="10" height="12.5" rx="1.5"/><path d="M6 1.5h4v2H6zM5.5 7h5M5.5 9.5h5M5.5 12h3"/></svg>Components <span id="partTotal"></span></button>
+          <button type="button" role="tab" id="tRun" aria-selected="false" aria-controls="inspBody"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1.5h4M6.8 1.5v4.4L3 12.6a1.3 1.3 0 0 0 1.1 1.9h7.8a1.3 1.3 0 0 0 1.1-1.9L9.2 5.9V1.5M4.6 10h6.8"/></svg>Run guide</button>
           <button type="button" role="tab" id="tPart" aria-selected="false" aria-controls="inspBody" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg>Part record</button>
         </div>
         <button type="button" id="toDiagram">↑ Diagram</button>
@@ -2249,7 +2252,7 @@
         <div class="search-box"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.6"/><path d="M10.4 10.4l3.6 3.6"/></svg><input class="search" id="search" type="search" placeholder="Find a part or size…" aria-label="Find a part" aria-describedby="searchNote" autocomplete="off"></div>
         <button type="button" id="closeIndex">Close list</button>
         <p class="search-note" id="searchNote" role="status" hidden></p>
-        <div class="filter" id="compFilter" role="group" aria-label="Show one group"></div>
+        <select id="compFilter" aria-label="Filter by group"></select>
       </div>
       <div class="comp-scroll" id="compScroll">
         <div class="panel-body" id="tree"></div>
@@ -2259,7 +2262,6 @@
     <div class="keyfigs" id="keyFigs">
       <h3 class="kf-title">Key figures</h3>
       <div class="kf-row" id="kfRow"></div>
-      <button type="button" class="big-act" id="bExplodeAll" aria-pressed="false" title="Explode every component off the machine, or put it back together (E)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg><span>Explode assembly</span></button>
     </div>
     <div class="insp-foot" role="tablist" aria-label="Reference">
       <button type="button" role="tab" id="tHelp" aria-selected="false" aria-controls="inspBody"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.6v1.8M8 12.6v1.8M1.6 8h1.8M12.6 8h1.8M3.5 3.5l1.3 1.3M11.2 11.2l1.3 1.3M3.5 12.5l1.3-1.3M11.2 4.8l1.3-1.3"/><circle cx="8" cy="8" r="4.6"/></svg>Controls guide</button>
@@ -2348,11 +2350,17 @@ document.documentElement.style.setProperty('--ui-scale', String(uiScale));
 // 'light' is the drawing in colour, 'greyscale' the greyscale drawing, 'blueprint' the blueprint and 'dark' the
 // hologram. With no choice saved, the system's light or dark setting picks between the light drawing and the hologram.
 // A theme that has gone (Night) maps to the one that took its place, in a saved choice and in a link.
-const LOOKS = ['light', 'greyscale', 'blueprint', 'dark'];
+// These workspaces use the colour model, with their own lighting backdrop and controls.
+const WORKSPACES = { lab: 1, studio: 2, space: 3 };
+const LOOKS = ['light', 'greyscale', 'blueprint', 'dark', ...Object.keys(WORKSPACES)];
 const LOOK_GONE = { night: 'blueprint' };
-function themeName() {
+function appearanceName() {
   const t = document.documentElement.dataset.theme;
   return LOOKS.includes(t) ? t : systemDark.matches ? 'dark' : 'light';
+}
+function themeName() {
+  const name = appearanceName();
+  return WORKSPACES[name] ? 'light' : name;
 }
 const savedTheme = LOOK_GONE[store.get('spm1-theme')] || store.get('spm1-theme');
 if (LOOKS.includes(savedTheme)) { document.documentElement.dataset.theme = savedTheme; store.set('spm1-theme', savedTheme); }
@@ -3216,11 +3224,13 @@ for (const pc of pieces) {
 // In the hologram the shadow becomes the projector's floor: rings every 10 cm, spokes, and a pulse running outward.
 // In the other themes the floor carries the showroom's turntable (uRing, alpha 0 for none): a ring of ticks, one every
 // 3°, 78–82 cm from the axis, clear of the table's feet.
+const workspaceMode = { value: 0 };
 const shadow = (() => {
   const mat = new THREE.ShaderMaterial({
-    uniforms: { uInk: { value: new THREE.Color(0, 0, 0) }, uA: { value: 0.12 }, uHolo: { value: 0 }, uTime: shared.uTime, uRing: { value: new THREE.Vector4(1, 1, 1, 0) } },
+    uniforms: { uWorkspace: workspaceMode, uInk: { value: new THREE.Color(0, 0, 0) }, uA: { value: 0.12 }, uHolo: { value: 0 }, uTime: shared.uTime, uRing: { value: new THREE.Vector4(1, 1, 1, 0) } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: /* glsl */`
+      uniform float uWorkspace;
       uniform vec3 uInk; uniform float uA; uniform float uHolo; uniform float uTime; uniform vec4 uRing; varying vec2 vUv;
       // Squares and gaussians written out: pow() of a negative number is undefined, and the hologram's half floats keep
       // the NaN it may give.
@@ -3255,6 +3265,16 @@ const shadow = (() => {
         float k = atan(x.y, x.x) / 6.2831853 * 120.0;
         float tick = 1.0 - smoothstep(0.16, 0.16 + fwidth(k) * 1.5, abs(fract(k) - 0.5));
         float ra = uRing.a * band * tick;
+        // A graduated annulus on the actual floor plane, indexed every 30 degrees.
+        if (uWorkspace > 0.5) {
+          float w = max(0.18, pw * 0.6);
+          float major = 1.0 - smoothstep(0.1, 0.1 + fwidth(k), abs(mod(k, 10.0) - 0.5));
+          float arc = step(0.78, fract(k / 30.0 + 0.1));
+          float rim = gs((d - 77.0) / w) + gs((d - 87.0) / w) * 0.46;
+          float index = gs((d - 84.0) / (w + 0.32)) * arc;
+          ra = uRing.a * clamp(0.48 * band * tick + rim + index + major * gs((d - 81.0) / 3.5), 0.0, 1.0);
+          sa = t * 0.38 + 0.1 * (1.0 - smoothstep(76.0, 77.0 + pw, d));
+        }
         float a = ra + sa * (1.0 - ra);
         gl_FragColor = vec4((uRing.rgb * ra + uInk * sa * (1.0 - ra)) / max(a, 0.0001), a);
       }
@@ -3463,7 +3483,7 @@ const post = (() => {
       tColor: { value: null }, tNid: { value: null }, tDepth: { value: null }, uFocus: shared.uFocus, uDetail: { value: 1 }, uBlue: { value: 0 }, uGrid: { value: 0 },
       uTexel: { value: new THREE.Vector2() }, uThick: { value: 1 }, uLineW: { value: 1 }, uInk: shared.uInk,
       uRange: { value: camera.far - camera.near }, uDepthT: { value: 0.45 }, uInkAlpha: { value: 0.9 },
-      uHolo: { value: 0 }, uDpr: shared.uDpr, uLitColor: shared.uLitColor,
+      uHolo: { value: 0 }, uWorkspace: workspaceMode, uDpr: shared.uDpr, uLitColor: shared.uLitColor,
       uStage: { value: 0 }, uPaper: shared.uPaper, uStageTop: { value: new THREE.Color() }, uStageBot: { value: new THREE.Color() },
       uStageGlow: { value: new THREE.Color() }, uGlowA: { value: 0 }, uGridC: { value: new THREE.Vector4(0, 0, 0, 0) }, uWin: { value: new THREE.Vector4(0, 0, 1, 1) },
     },
@@ -3494,9 +3514,77 @@ const post = (() => {
       uniform float uGlowA;
       uniform vec4 uGridC;
       uniform vec4 uWin;
+      uniform float uWorkspace;
       varying vec2 vUv;
       ${HOLO_TONE}
       float dep(sampler2D d, vec2 uv) { return texture2D(d, uv).x * uRange; }
+      // Handled in the existing background pass so the model and its shadows stay interactive.
+      float scatter(vec2 p) {
+        vec3 a = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
+        a += dot(a, a.yzx + 33.33);
+        return fract((a.x + a.y) * a.z);
+      }
+      // The laboratory and observatory share a single, stationary particle field.
+      float starsAt(vec2 px) {
+        vec2 cell = px / 27.0;
+        float star = scatter(floor(cell));
+        float dist = length(fract(cell) - vec2(fract(star * 38.0),fract(star * 75.0))) * 27.0;
+        return smoothstep(0.43,1.0,star) * exp(-dist*dist*1.6);
+      }
+      vec3 workspaceAt(vec2 px) {
+        vec2 size = 1.0 / (uTexel * uDpr);
+        vec2 uv = px / size;
+        vec2 p = (px - size * 0.5) / min(size.x, size.y);
+        float grain = scatter(floor(px)) - 0.5;
+        vec3 c = mix(uStageBot, uStageTop, uv.y);
+        if (uWorkspace < 1.5) {
+          // A fan of field lines opens out around the vessel. Vary their spacing
+          // across the view, with narrower bands at the centre.
+          float x = uv.x - 0.5;
+          float y = uv.y - 0.49 - x * 0.28 + 0.093 * sin(x * 8.0);
+          float spread = 0.14 + 0.21 * abs(x);
+          float arc = y / spread;
+          // Keep the coloured light at the edges. A neutral pool of light
+          // behind the machine separates the black frame from the floor.
+          vec3 gas = mix(uStageGlow, vec3(0.24,0.34,0.52), smoothstep(-0.4,0.13,x));
+          gas = mix(gas, vec3(0.48,0.27,0.45), smoothstep(0.06,0.47,x));
+          float dome = exp(-3.0*x*x - 4.6*p.y*p.y);
+          float band = exp(-arc * arc * 0.69);
+          c += gas * (0.37*dome + 0.16*band);
+          c += vec3(0.23,0.26,0.25) * exp(-20.0*x*x - 9.0*(p.y+0.07)*(p.y+0.07));
+          float strand = arc * 8.0 + 1.1 * sin(arc * 2.4 + x * 4.0);
+          float filaments = 1.0 - smoothstep(0.0, max(0.02, fwidth(strand)), abs(fract(strand) - 0.5));
+          c += (gas + 0.28) * filaments * band * smoothstep(0.08,0.45,abs(x)) * 0.078;
+          c += vec3(0.69,0.92,1.0) * starsAt(px) * 0.28;
+          // Reflections fall away towards the front edge of the gridded floor.
+          c = mix(c, uStageBot + gas * 0.085, 1.0 - smoothstep(0.0,0.34,uv.y));
+          float z = max(0.06, 0.54 - uv.y);
+          vec2 floorUV = vec2(p.x, 0.28) * 4.0 / z;
+          vec2 dx = abs(fract(floorUV - 0.5) - 0.5) / max(fwidth(floorUV), vec2(0.001));
+          float grid = 1.0 - smoothstep(0.0, 1.0, min(dx.x, dx.y));
+          c += uGridC.rgb * grid * smoothstep(0.13, 0.36, z) * uGridC.a;
+        } else if (uWorkspace < 2.5) {
+          // Warm stock with a centre-registered dot grid and draughting crosses.
+          c = mix(c,uStageGlow,exp(-4.2 * dot(p,p)));
+          vec2 paper = px - size * 0.5;
+          vec2 crosshair = abs(mod(paper + 60.0,120.0) - 60.0);
+          float dots = 1.0 - smoothstep(0.35,1.25,length(mod(paper + 12.0,24.0) - 12.0));
+          float plus = (1.0 - step(0.6,min(crosshair.x,crosshair.y))) * step(max(crosshair.x,crosshair.y),4.0);
+          c = mix(c,uGridC.rgb,uGridC.a * max(dots,plus * 1.2));
+        } else {
+          // A static star field and an inclined band of plasma filaments.
+          float y = p.y - p.x * 0.26 + 0.06 * sin(7.0*p.x);
+          vec3 gas = mix(uStageGlow,vec3(0.89,0.21,0.62),smoothstep(-0.3,0.55,p.x));
+          c += gas * exp(-4.0 * dot(p,p)) * 0.52;
+          for (int i = 0; i < 4; i++) {
+            float f = float(i);
+            float h = y + 0.047 * sin(7.0*p.x+f*0.52) + 0.043 * f;
+            c += gas * (0.057 * exp(-abs(h)*13.0) + 0.05 * exp(-abs(h)*160.0));
+          }
+          c += vec3(0.76,0.9,1.0) * starsAt(px);
+        }
+        return c + grain * 0.024;
+      }
       // The page's backdrop at this pixel, as the body's CSS draws it: a fall from top to bottom of the window, under a
       // light behind the machine that fades out to an ellipse 42% of the window wide and 56% high. \`uWin\` is the
       // view's top left in the window and the window's size, in CSS px.
@@ -3508,7 +3596,9 @@ const post = (() => {
         c = mix(c, uStageGlow, uGlowA * (1.0 - clamp(length(g), 0.0, 1.0)));
         // The body's grid: a 1 px line every 40 px of the window.
         vec2 cell = step(mod(w, 44.0), vec2(1.0));
-        return mix(c, uGridC.rgb, uGridC.a * max(cell.x, cell.y));
+        vec3 result = mix(c, uGridC.rgb, uGridC.a * max(cell.x, cell.y));
+        if (uWorkspace > 0.5) result = workspaceAt(px);
+        return result;
       }
       vec3 nrm(vec4 t) {
         if (t.a <= 0.0) return vec3(0.0);
@@ -3609,7 +3699,15 @@ const post = (() => {
             }
           }
           // The stage: where nothing is drawn, the page's backdrop shows, and a shadow on the floor keeps its share of it.
-          if (uStage > 0.5 && texture2D(tNid, vUv).a <= 0.0) col *= stageAt() / max(uPaper, vec3(0.01));
+          if (uStage > 0.5 && texture2D(tNid, vUv).a <= 0.0) {
+            vec3 stage = stageAt();
+            vec3 ratio = col / max(uPaper, vec3(0.01));
+            col = ratio * stage;
+            // Keep the bright floor marks visible against dark backgrounds.
+            if (uWorkspace == 1.0) {
+              col = mix(col, vec3(0.93,0.68,0.46), clamp((ratio.r - ratio.b) * 1.15, 0.0, 1.0));
+            } else if (uWorkspace == 3.0) col += max(0.0, ratio.g - ratio.r) * vec3(0.16,0.46,0.66);
+          }
           vec3 c = mix(col, uInk, e * uInkAlpha);
           // Two tones of one hue: a soft light glow outside the part, a crisp line on its edge, pale under the pointer
           // (the glass's own edge) and deep selected or kept.
@@ -3968,7 +4066,22 @@ function turnGoal(d) {
   if (axisSpin()) goal.target.applyAxisAngle(ZUP, d * DEG);
   goal.az += d;
 }
-let touched = false;
+let touched = false, rotating = false;
+function setRotation(on) {
+  rotating = on;
+  setPressed('bRotate', on);
+  $('bRotate').title = on ? 'Pause automatic rotation' : 'Start automatic rotation';
+}
+$('bRotate').addEventListener('click', () => {
+  stopGlide();
+  setRotation(!rotating);
+});
+function stopRotation(e) {
+  if (rotating && !e.target.closest?.('#bRotate')) setRotation(false);
+}
+for (const event of ['pointerdown', 'focusin', 'wheel', 'keydown']) {
+  document.addEventListener(event, stopRotation, { capture: true, passive: true });
+}
 // A timed camera move to `goal` that starts at `at` (seconds), used to fly slowly back to the assembly.
 // Any other camera move ends it where it is.
 let glide = null;
@@ -4024,8 +4137,9 @@ function fitView() {
   }
   // The machine is framed in the room right of the view's buttons, a little in from the other edges; its caption and
   // the turntable stand in the margins over and under it.
-  // Over it the tool bar floats, and under it the hint: the machine stands in the room between them.
-  const side = Math.max(navReserve(), 16), far = 16, top = Math.max(40, toolsBottom() + 10), bot = Math.max(40, hintReserve() + 8);
+  // Allow for the controls above the assembly and the camera dock below the turntable.
+  const side = Math.max(navReserve(), 16), far = 16;
+  const top = Math.max(40, toolsBottom() - (stacked() ? 0 : 26)), bot = Math.max(40, hintReserve() + 20);
   const room = 1 - (side + far) / width, vroom = 1 - (top + bot) / height;
   const f = frameOf(machinePts, HOME.az, HOME.el, 1.03, Math.max(0.5, room), Math.max(0.5, vroom));
   const px = (2 * f.half) / height;
@@ -4350,6 +4464,7 @@ function inspect(id, focusPiece = null, o = {}) {
   }
   state.leaveUntil = 0;
   state.plasmaHold = 0;
+  setRotation(false);
   iso.part = id;
   iso.focus = focusPiece;
   state.select = id;
@@ -5177,11 +5292,15 @@ function barBottom() {
 function navReserve() { return 0; }
 // Where the tool bar floating over the top of the view ends, in px from the view's top (0 if it is not shown).
 function toolsBottom() {
-  const tb = $('toolbar');
+  const tb = iso.part ? $('toolbar') : $('rowExplore');
   return tb && tb.getClientRects().length ? Math.max(0, Math.round(tb.getBoundingClientRect().bottom - $('card').getBoundingClientRect().top)) : 0;
 }
 // The hint at the foot of the view, on a wide window: a part is framed above it.
-const hintReserve = () => (!stacked() && $('statbar').getClientRects().length ? Math.round($('card').getBoundingClientRect().bottom - $('statbar').getBoundingClientRect().top) + 6 : 0);
+function hintReserve() {
+  const edge = $('card').getBoundingClientRect().bottom;
+  const foot = iso.part ? $('statbar') : $('viewbar');
+  return (!iso.part || !stacked()) && foot.getClientRects().length ? Math.max(0, Math.round(edge - foot.getBoundingClientRect().top) + 6) : 0;
+}
 function hudInsets() {
   const t = Math.max(barBottom(), toolsBottom() + 6), l = navReserve(), hb = hintReserve();
   if (!iso.part || !HUD.on) return { l, r: 0, b: hb, t };
@@ -5928,12 +6047,13 @@ function layoutOverlay() {
 // The machine named on the model at rest, as the reference picture names it: three landmarks (the TF coils at the
 // left, the vessel and a viewport at the right), each its number and name in a small glass box on a thin leader line
 // that ends on a point of the part you can see. The part selected is lit (and named too if it is not a landmark). A
-// press on a name selects the part; on the selected one, it opens its record. Narrow views name only the selected one.
+// press on a name selects the part; on the selected one, it opens its record. Narrow views use the same numbers as the list.
 const LANDMARKS = [['tf', 'left', 0.3], ['vessel', 'right', 0.22], ['viewport', 'right', 0.62]];
 function drawSelected(occ) {
   const all = { x0: 0, y0: 0, x1: width, y1: height }, free = freeRect();
   const sel = state.select && !hidden.has(state.select) ? state.select : null;
-  const wanted = (width < 640 ? [] : LANDMARKS.filter(([id]) => !hidden.has(id))).map((l) => [...l]);
+  const showLabels = $('bLabels').getAttribute('aria-pressed') === 'true';
+  const wanted = (!showLabels ? [] : LANDMARKS.filter(([id]) => !hidden.has(id))).map((l) => [...l]);
   if (sel && !wanted.some(([id]) => id === sel)) wanted.push([sel, null, 0.25]);
   const ptsOf = (id) => {
     const out = [];
@@ -5954,20 +6074,28 @@ function drawSelected(occ) {
     pts.sort((a, b) => Math.hypot(a.s.x - target.x, a.s.y - target.y) - Math.hypot(b.s.x - target.x, b.s.y - target.y));
     const at = (pts.slice(0, 24).find((q) => seenAt(q, q.s, occ)) || pts[0]).s;
     const box = el('div', id === sel ? 'callout sel' : 'callout land');
-    box.append(el('b', null, String(p.n).padStart(2, '0')), el('span', 'dotsep', '·'), p.name);
+    box.append(el('b', null, String(p.n).padStart(2, '0')));
+    if (width >= 700 * uiScale) box.append(el('span', 'label-name', p.name));
     box.title = id === sel ? `${p.name}: click to read its record` : `${p.name}: click to select it`;
     box.addEventListener('click', () => { if (state.select === id) { openInsp('part'); focusPartName(); } else select(id); });
     lights(box, () => { state.legendHot = id; refreshLit(); }, () => { state.legendHot = null; refreshLit(); });
     ov.cl.append(box);
     labels.push({ id, side, at, box, w: box.offsetWidth, h: box.offsetHeight });
   }
+  // Keep the labels clear of the selection bar when a long name wraps.
+  const selectedBar = $('gSelected');
+  const labelTop = Math.max(free.y0 + 44, selectedBar.hidden ? 0 :
+    selectedBar.getBoundingClientRect().bottom - $('card').getBoundingClientRect().top + 8);
   // Each side's names in order down the view, never on top of each other.
   for (const side of ['left', 'right']) {
     const list = labels.filter((l) => l.side === side).sort((a, b) => a.at.y - b.at.y);
-    let next = free.y0 + 44;
-    for (const l of list) {
-      l.x = side === 'left' ? clamp(hub.x0 - 58 - l.w, free.x0 + 8, free.x1 - l.w - 8) : clamp(hub.x1 + 58, free.x0 + 8, free.x1 - l.w - 8);
-      l.y = clamp(Math.max(l.at.y - l.h / 2 - 34, next), free.y0 + 44, free.y1 - l.h - 8);
+    let next = labelTop;
+    for (const [i, l] of list.entries()) {
+      // Keep short leaders readable from the front and separate adjacent viewport and vessel names.
+      const offset = (i ? 1 : -1) * Math.min(height * 0.075, 62);
+      const gap = Math.min(width * (width < 700 ? .16 : .105), 118);
+      l.x = side === 'left' ? clamp(hub.x0 - gap - l.w, free.x0 + 18, free.x1 - l.w - 18) : clamp(hub.x1 + gap, free.x0 + 18, free.x1 - l.w - 18);
+      l.y = clamp(Math.max(l.at.y - l.h / 2 + offset, next), labelTop, free.y1 - l.h - 8);
       next = l.y + l.h + 10;
     }
   }
@@ -5978,7 +6106,7 @@ function drawSelected(occ) {
     const elbow = { x: from.x + (l.side === 'left' ? 18 : -18), y: from.y };
     const g = svgEl('g', {}, l.id === sel ? 'sel-lead lit' : 'sel-lead');
     g.append(svgEl('polyline', { points: `${from.x.toFixed(1)},${from.y.toFixed(1)} ${elbow.x.toFixed(1)},${elbow.y.toFixed(1)} ${l.at.x.toFixed(1)},${l.at.y.toFixed(1)}` }, 'line'));
-    g.append(svgEl('circle', { cx: l.at.x, cy: l.at.y, r: 2.5 }, 'dot'));
+    g.append(svgEl('circle', { cx: l.at.x, cy: l.at.y, r: 4 }, 'dot'));
     ov.svg.append(g);
   }
 }
@@ -6387,7 +6515,9 @@ function buildTree() {
     const geye = eyeButton(`Show or hide ${g.name}`);
     const ids = DOCS.PARTS.filter((p) => p.group === g.id).map((p) => p.id);
     geye.addEventListener('click', (e) => { e.stopPropagation(); setHidden(ids, !ids.every((id) => hidden.has(id))); });
-    head.append(el('span', 'caret', g.name), geye);
+    const caret = el('span', 'caret', g.name);
+    caret.append(el('span', 'group-count', String(ids.length)));
+    head.append(caret, geye);
     head.addEventListener('click', () => { setTreeCursor(sec); openGroup(sec, sec.classList.contains('closed')); });
     const ul = el('ul');
     ul.setAttribute('role', 'group');
@@ -6408,13 +6538,18 @@ function buildTree() {
       name.append(el('span', 'n', String(p.n).padStart(2, '0')), el('span', 'nm', p.name));
       if (p.count > 1) name.append(el('span', 'cnt', `×${p.count}`));
       const fact = p.specs.find((r) => !/^count$/i.test(r[0]) && typeof r[1] === 'string');
-      const facts = el('span', 'facts', `${p.count} ${p.count === 1 ? 'piece' : 'pieces'}${fact ? ` · ${fact[0]}: ${fact[1]}` : ''}`);
+      const facts = el('span', 'facts', `${p.count} ${p.count === 1 ? 'piece' : 'pieces'}`);
+      if (fact) {
+        const detail = `${fact[0]}: ${fact[1]}`;
+        facts.title = detail;
+        if (detail.length <= 17) facts.append(' · ', detail);
+      }
       const go = el('button', 'go');
       go.type = 'button';
       go.tabIndex = -1;
       go.title = `Inspect the ${p.name.toLowerCase()} on its own (I)`;
       go.setAttribute('aria-label', `Inspect ${p.name}`);
-      go.innerHTML = 'Inspect<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+      go.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
       go.addEventListener('click', (e) => { e.stopPropagation(); setTreeCursor(li); inspect(p.id); });
       // The card selected opens out with its record a press away (Enter on the card does the same).
       const rec = el('button', 'rec');
@@ -6474,7 +6609,11 @@ const GROUP_SHORT = { vessel: 'Vessel', magnets: 'Magnets', discharge: 'Plasma',
 let compFilter = null;
 function setFilter(g) {
   compFilter = g;
-  for (const b of $('compFilter').children) b.setAttribute('aria-pressed', String((b.dataset.group || null) === g));
+  $('compFilter').value = g || '';
+  if (g && $('search').value) {
+    $('search').value = '';
+    $('search').dispatchEvent(new Event('input'));
+  }
   for (const sec of $('tree').querySelectorAll('.tg[data-group]')) {
     sec.classList.toggle('filtered', !!g && sec.dataset.group !== g);
     if (g === sec.dataset.group) openGroup(sec, true);
@@ -6485,14 +6624,10 @@ function setFilter(g) {
 function buildFilter() {
   const host = $('compFilter');
   host.replaceChildren();
-  for (const g of [{ id: null, name: 'All' }, ...DOCS.GROUPS]) {
-    const b = el('button', null, g.id ? GROUP_SHORT[g.id] || g.name : 'All');
-    b.type = 'button';
-    if (g.id) { b.dataset.group = g.id; b.title = `Only the ${g.name.toLowerCase()}`; }
-    b.setAttribute('aria-pressed', String(!g.id));
-    b.addEventListener('click', () => setFilter(g.id));
-    host.append(b);
-  }
+  host.add(new Option('All groups', ''));
+  for (const g of DOCS.GROUPS) host.add(new Option(GROUP_SHORT[g.id] || g.name, g.id));
+  host.onchange = () => setFilter(host.value || null);
+  $('partTotal').textContent = DOCS.PARTS.length;
 }
 // The skip link, the first Tab stop, goes to the list (opening it if it is folded).
 $('skip').addEventListener('click', (e) => {
@@ -6607,7 +6742,9 @@ $('search').addEventListener('input', (e) => {
     else note.replaceChildren('Closest matches: nothing has ', el('b', null, missed.join(', ')), '.');
   }
   for (const g of document.querySelectorAll('.tg[data-group]')) {
-    const any = [...g.querySelectorAll('.ti')].some((li) => li.style.display !== 'none');
+    const matches = [...g.querySelectorAll('.ti')].filter((li) => li.style.display !== 'none').length;
+    g.querySelector('.group-count').textContent = matches;
+    const any = matches > 0;
     g.style.display = any ? '' : 'none';
     if (q) openGroup(g, true);
   }
@@ -7160,18 +7297,53 @@ function runPicture(id) {
 }
 // The first tab: the machine in a few lines, then the components as cards (static, #treePanel), then the rest of the
 // overview under them (#machineMore). Its key figures stand at the panel's foot (keyFigures).
-function renderOverview(box) {
-  const name = el('h2', null, 'MinimaK SPM1'); name.tabIndex = -1; box.append(name);
-  box.append(el('p', 'machine-sub', 'Simple magnetised torus · Rideo Systems'));
-  box.append(el('p', 'machine-intro', 'Eight copper coils surround a ring-shaped vacuum chamber on an optical table. Together with the discharge electrodes, they produce and shape a cold plasma.'));
-  const shortcuts = el('nav', 'study-links');
-  shortcuts.setAttribute('aria-label', 'Study the machine');
-  for (const [label, target] of [['How a run works', '#run=1'], ['Viewport example', '#example=viewport']]) {
-    const link = el('a', null, label); link.href = target;
-    shortcuts.append(link);
+let overviewOpen = false;
+// A projected winding diagram for the inspector. The 8 copper bands sit on a
+// wireframe with the same major/minor radius ratio as the vacuum chamber.
+function windingDrawing() {
+  const drawing = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  drawing.setAttribute('class', 'winding');
+  drawing.setAttribute('viewBox', '-105 -62 210 124');
+  drawing.setAttribute('aria-hidden', 'true');
+  const add = (tag, attrs) => {
+    const node = document.createElementNS(drawing.namespaceURI, tag);
+    for (const [key, val] of Object.entries(attrs)) node.setAttribute(key, val);
+    drawing.append(node);
+  };
+  const tau = 2 * Math.PI, r = 63, bore = r * 75 / 230, tilt = 0.47;
+  for (const a of [93, 102]) add('ellipse', {rx: a, ry: a * tilt, class:'guide'});
+  add('path', {d:'M-105 0H105M0 -62V62',class:'guide'});
+  for (let i = 0; i < 13; i++) {
+    const angle = tau*i/13, radius = r + bore*Math.cos(angle);
+    add('ellipse', {rx:radius, ry:radius*tilt, cy:bore*Math.sin(angle)*Math.sqrt(1-tilt*tilt)});
   }
-  box.append(shortcuts);
+  for (let i = 0; i < 128; i++) {
+    const a = i*tau/128, x = Math.cos(a), y = Math.sin(a)*tilt;
+    const coil = Math.abs(i%16 - 8) <= 1;
+    const b = coil ? bore + 3 : bore;
+    add('circle', {r:b, transform:'matrix(' + [x,y,0,Math.sqrt(1-tilt*tilt),r*x,r*y].join(' ') + ')', class:coil ? 'coil' : 'rib'});
+  }
+  return drawing;
+}
+
+function renderOverview(box) {
+  const name = el('h2', null, 'MinimaK ');
+  name.append(el('span', 'model-name', 'SPM1'));
+  name.tabIndex = -1; box.append(name);
+  const sub = el('p', 'machine-sub', 'Simple magnetised torus');
+  sub.append(el('span', 'maker', 'Rideo Systems'));
+  box.append(sub);
+  const aboutMachine = el('details', 'overview-info');
+  aboutMachine.open = overviewOpen;
+  aboutMachine.addEventListener('toggle', () => { if (aboutMachine.isConnected) overviewOpen = aboutMachine.open; });
+  aboutMachine.append(el('summary', null, 'About the machine'));
+  aboutMachine.append(el('p', 'machine-intro', 'Eight copper coils surround a ring-shaped vacuum chamber on an optical table. Together with the discharge electrodes, they produce and shape a cold plasma.'));
+  box.append(aboutMachine);
+  const exampleLink = el('a', 'viewport-link', 'Viewport example');
+  exampleLink.href = '#example=viewport';
+  box.append(exampleLink);
   markTerms(box, 'machine');
+  box.append(windingDrawing());
   const more = $('machineMore');
   more.replaceChildren();
   const about = el('details', 'machine-more');
@@ -7201,9 +7373,9 @@ function renderOverview(box) {
     'Drag to turn the model like a turntable; right-drag or shift-drag to slide; scroll to zoom where the pointer is. The tool bar over the view lets you go back to the home view (the whole machine), look from a side (Views, or a click on an axis of the triad), make left-drag orbit or pan, zoom, and turn about the machine’s own axis (the middle of the ring under it, wherever you pan) or about the middle of the view. The panel button and the top bar’s arrow, or F, fold the panel and the top bar.',
     'Use Find a part or / to search the components list.',
     'Click a part, on the model or its card in the list, to select it; its Part record says what it is, its numbers and where they come from.',
-    'Double-click a part, or press “Inspect”: it lifts out of the machine, the rest turns to a ghost, and the view frames it. “Take apart” then separates it into its sub-parts (flanges, gaskets, bolts, windings), with a slider for the spacing.',
+    'Double-click a part or choose the arrow on its row to inspect it. The part lifts out and the rest of the machine fades. “Take apart” then separates it into its sub-parts (flanges, gaskets, bolts, windings), with a slider for the spacing.',
     'Explode separates every component at once; the Spread slider beside it sets how far.',
-    'The search box above the list finds names, sizes and seals (M8, o-ring) and takes plain words: “the gasket between the right and back quarters” finds that gasket. The square on a button (Explode, Ghost, Sheets) is filled while it is on.',
+    'The search box above the list finds names, sizes and seals (M8, o-ring) and takes plain words: “the gasket between the right and back quarters” finds that gasket. Use Labels to hide or show the part names. The play button starts automatic rotation.',
     'On a tablet, hold a finger still for a loupe that names and magnifies the part.',
     'While inspecting, rest the pointer on a sub-part to preview its technical sheet (material, dimensions and sources) in the column beside the part. With every piece shown, a click picks a piece; with one piece shown, a click keeps the sheet and a second click closes it. Kept sheets stay in the column, which scrolls, until you close them. The arrows by “All”, or the Pieces table, step through the pieces one at a time.',
     'Show me (the frame button on a sheet or a Made of row, Z, or a double-click on a sub-part) brings one sub-part close up: the rest of the part fades and the inspection bar names it. Esc restores the previous view.',
@@ -7229,6 +7401,12 @@ function keyFigures() {
   ];
   // Sources the four share go once by the heading; any other stay on their own tile.
   const tagsOf = (i) => HEADLINE[i][2].join(' ');
+  const symbols = {
+    0: 'M15 3a12 12 0 1 0 .1 0M15 8a7 7 0 1 0 .1 0M15 15L25 5M21 5h4v4',
+    4: 'M4 23C-2 2 32 2 26 23M8 23C3 8 27 8 22 23M12 23C9 14 21 14 18 23M2 23h12M16 23h12',
+    6: 'M1 15h5l3-6 4 15 4-20 4 16 3-5h5M3 9Q15-4 27 9M3 21Q15 34 27 21',
+    7: 'M4 8l11-6 11 6v14l-11 6-11-6zM4 8l11 6 11-6M15 14v14M4 22l11-6 11 6M15 2v10',
+  };
   const shared = figs.every(([i]) => tagsOf(i) === tagsOf(figs[0][0]));
   const head = $('keyFigs').querySelector('.kf-title');
   head.querySelector('.refs')?.remove();
@@ -7241,6 +7419,14 @@ function keyFigures() {
     tile.append(v);
     if (!shared) { const refs = el('span', 'refs'); for (const tag of r[2]) refs.append(refButton(tag)); v.append(' ', refs); }
     tile.append(el('span', 'figure-label', label), el('span', 'figure-detail', detail));
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('viewBox','0 0 30 30');
+    icon.setAttribute('aria-hidden','true');
+    icon.setAttribute('class','figure-mark');
+    const path = document.createElementNS(icon.namespaceURI,'path');
+    path.setAttribute('d', symbols[index]);
+    icon.append(path);
+    tile.append(icon);
     row.append(tile);
   }
 }
@@ -7340,6 +7526,8 @@ function renderHelp(box) {
       ['Right-drag, Shift-drag, middle-drag', 'pan'],
       ['Wheel', 'zoom toward the pointer'],
       ['The tool bar over the view (a row of icons on a phone)', 'the home view, Views (look from a side; the same as a click on an axis of the triad, top right), Orbit or Pan for a left-drag, zoom (not on touch, where you pinch), Axis: turn about the machine’s axis. The panel button and the top bar’s arrow fold the panel and the top bar'],
+      ['Labels', 'show or hide the assembly landmarks'],
+      ['Play or pause', 'start or stop rotation. Dragging the machine also stops it.'],
       ['Click', 'select a part'],
       ['Double-click a part', 'inspect it on its own'],
       ['Rest the pointer on a sub-part (inspecting)', 'preview its sheet; it stays until another one replaces it, or × or Esc. A click that misses leaves it'],
@@ -7394,7 +7582,7 @@ function renderHelp(box) {
       ['Space', 'show or hide it'],
     ]],
     ['Theme buttons (one Tab stop)', [
-      ['← →', 'switch to the next theme: Colour, Greyscale, Blueprint, Hologram'],
+      ['← →', 'switch between Fusion lab, Industrial studio, Observatory, Colour, Greyscale, Blueprint and Hologram'],
       ['Blueprint title-block chevron: click, Enter or Space', 'unfold or fold the title block; it starts folded and remembers your choice. While folded, its readout appears in the hint at the foot of the view on wide windows'],
     ]],
     ['Keys (click the model first; with single-letter keys off, only the arrows, Esc and Backspace)', [
@@ -7501,7 +7689,7 @@ function writeLink() {
 function applyLink(h) {
   const q = new Map(h.replace(/^#/, '').split('&').filter((kv) => kv.includes('=')).map((kv) => { const i = kv.indexOf('='); return [kv.slice(0, i), decodeURIComponent(kv.slice(i + 1))]; }));
   const theme = LOOK_GONE[q.get('theme')] || q.get('theme');
-  if (LOOKS.includes(theme) && theme !== themeName()) { document.documentElement.dataset.theme = theme; applyTheme(); }
+  if (LOOKS.includes(theme) && theme !== appearanceName()) { document.documentElement.dataset.theme = theme; applyTheme(); }
   overviewSection = '';
   if (q.has('install')) {
     const pick = q.get('pick');
@@ -7545,9 +7733,21 @@ function applyLink(h) {
   linkKey = linkKeyNow();
 }
 window.addEventListener('popstate', () => applyLink(location.hash));
+let copiedTimer;
 async function copyLink() {
   writeLink();
-  try { await navigator.clipboard.writeText(location.href); announce('Link copied.'); }
+  try {
+    await navigator.clipboard.writeText(location.href);
+    announce('Link copied.');
+    const share = $('bLinkHere');
+    share.classList.add('copied');
+    share.querySelector('.lbl').textContent = 'Copied';
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => {
+      share.classList.remove('copied');
+      share.querySelector('.lbl').textContent = 'Copy link';
+    }, 1800);
+  }
   catch { announce('The link is in the address bar.'); }
 }
 $('bLink').addEventListener('click', copyLink);
@@ -7563,8 +7763,6 @@ function openOverviewSection(id) {
   if (id === 'runOverview' && !stacked()) $('inspBody').scrollTop = 0;
   else heading.scrollIntoView({ block: 'start' });
 }
-$('bRun').addEventListener('click', () => { openOverviewSection('runOverview'); writeLink(); });
-$('bExample').addEventListener('click', () => { openOverviewSection('viewportExample'); writeLink(); });
 
 // ---------- The toolstrip ----------
 // Inspection tools follow the current part. Study always returns to the overview.
@@ -7663,10 +7861,9 @@ function setExplode(on) {
   state.explode = on;
   state.explodeAt = performance.now() / 1000;
   setPressed('bExplode', on);
-  setPressed('bExplodeAll', on);
-  $('bExplodeAll').lastChild.textContent = on ? 'Put it back together' : 'Explode assembly';
+  $('bExplode').querySelector('.lbl').textContent = on ? 'Assemble' : 'Explode';
+  $('bExplode').title = on ? 'Reassemble the machine (E)' : 'Show the exploded diagram (E)';
   $('spreadWrap').hidden = !on;
-  // Assembled, the slider stays in the tool bar, dimmed, and takes no input until the machine is exploded.
   $('sSpread').disabled = !on;
   $('bCut').setAttribute('aria-disabled', on ? 'true' : 'false');
   touched = true;
@@ -7685,7 +7882,11 @@ $('sSpread').addEventListener('input', (e) => {
 $('sSpread').addEventListener('change', () => { if (!iso.part) fitAll(); else frameIsolated(false); });
 function setCut(on) { state.cut = on; setPressed('bCut', on); dirty = true; }
 $('bExplode').addEventListener('click', () => setExplode(!state.explode));
-$('bExplodeAll').addEventListener('click', () => setExplode(!state.explode));
+$('bLabels').addEventListener('click', () => {
+  setPressed('bLabels', $('bLabels').getAttribute('aria-pressed') !== 'true');
+  ov.dirty = true;
+  dirty = true;
+});
 $('bCut').addEventListener('click', () => setCut(!state.cut));
 // The theme is a radio group: one Tab stop, the arrows move to the next theme and pick it.
 const lookBtns = [...document.querySelectorAll('[data-look]')];
@@ -7724,7 +7925,11 @@ systemDark.addEventListener('change', applyTheme);
 
 function applyTheme() {
   const t = themeName();
-  $('lookName').textContent = { light: 'Colour', greyscale: 'Greyscale', blueprint: 'Blueprint', dark: 'Hologram' }[t] || 'Colour';
+  const look = appearanceName();
+  $('lookName').textContent = lookBtns.find(b => b.dataset.look === look).querySelector('.lbl').textContent;
+  $('bLook').setAttribute('aria-label', 'Appearance: ' + $('lookName').textContent);
+  workspaceMode.value = WORKSPACES[look] || 0;
+  document.documentElement.classList.toggle('workbench', !!workspaceMode.value);
   const pal = THEME[t];
   holo = t === 'dark';
   greyscale = t === 'greyscale';
@@ -7802,8 +8007,8 @@ function applyTheme() {
     g.material.needsUpdate = true;
   }
   for (const b of lookBtns) {
-    b.setAttribute('aria-checked', b.dataset.look === t ? 'true' : 'false');
-    b.tabIndex = b.dataset.look === t ? 0 : -1;
+    b.setAttribute('aria-checked', b.dataset.look === look ? 'true' : 'false');
+    b.tabIndex = b.dataset.look === look ? 0 : -1;
   }
   applyLook();
   dirty = true;
@@ -8055,11 +8260,11 @@ function fitFoot() {
   foldTitle(titleFolded);
   const c = card.getBoundingClientRect(), inset = blueprint ? 26 : 8;
   // What sits under the tool bar (the triad, the caption, the selected part) starts below it.
-  const bottom = Math.ceil(vb.getBoundingClientRect().bottom - c.top + 10);
+  const bottom = toolsBottom() + 10;
   card.style.setProperty('--tools-bottom', bottom + 'px');
   if (stacked()) return;
   // The menu is inside the tool bar, which grows with large text: its height is in the bar's own pixels.
-  const barZoom = parseFloat(getComputedStyle(vb).zoom) || 1;
+  const barZoom = parseFloat(getComputedStyle(iso.part ? vb : $('viewbar')).zoom) || 1;
   card.style.setProperty('--view-menu-height', Math.max(48, (c.height - bottom - inset) / barZoom) + 'px');
   const scale = card.querySelector('.corner.bl'), scaleBox = scale.getBoundingClientRect();
   const captionBottom = blueprint && scale.getClientRects().length ? scaleBox.top - 8 : c.bottom - inset;
@@ -8107,7 +8312,7 @@ new ResizeObserver(() => {
   if (!dockLayout()) $('sheets').style.top = hudTop() + 'px';
 }).observe($('isobar'));
 const footObserver = new ResizeObserver(queueFoot);
-for (const id of ['card', 'readout', 'toolbar']) footObserver.observe($(id));
+for (const id of ['card', 'readout', 'toolbar', 'rowExplore', 'viewbar']) footObserver.observe($(id));
 new MutationObserver(queueFoot).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
 document.fonts.ready.then(queueFoot);
 
@@ -8529,7 +8734,7 @@ function syncAurora() {
 }
 document.addEventListener('visibilitychange', syncAurora);
 // ---------- Animation ----------
-let visible = true, lastT = performance.now() / 1000, idleSince = lastT, lastDraw = 0;
+let visible = true, lastT = performance.now() / 1000, lastDraw = 0;
 // How far an object has moved from rest: the sum of its own and its parents' offsets.
 function offsetOf(o) { const v = new V3(); for (let x = o; x && x !== dev.root; x = x.parent) v.add(x.position); return v; }
 // A cable or hose follows the two things it plugs into, wherever explode, inspect or take-apart sends them.
@@ -8559,8 +8764,8 @@ function frame() {
   const low = coarse && (pointers.size > 0 || !!glide);
   if (low !== lowRes) { lowRes = low; resize(); }
 
-  // Idle motion stops on first interaction.
-  if ((!touched && !reduceMotion.matches && now - idleSince > 2.5)) { turnGoal(5 * dt); active = true; }
+  // Hold the initial three-quarter view until the visitor starts rotation.
+  if (rotating) { turnGoal(5 * dt); active = true; }
 
   const k = reduceMotion.matches ? 1 : 1 - Math.exp(-dt * 16);
   const d = Math.abs(goal.az - view.az) + Math.abs(goal.el - view.el) + Math.abs(Math.log(goal.zoom / view.zoom)) * 50 + goal.target.distanceTo(view.target);
@@ -8696,7 +8901,7 @@ function frame() {
   // those; it is laid out once more when they have stopped.
   // The slow turn of an untouched page keeps the machine's names on it, laid out again five times a second (not while
   // the pointer is on one, so a press on it lands).
-  const idleTurn = !touched && !reduceMotion.matches && now - idleSince > 2.5 && !glide && shift <= 0.001 && !iso.part;
+  const idleTurn = rotating && !glide && shift <= 0.001 && !iso.part;
   if (idleTurn) { if (now - ov.at > 0.2 && !ov.cl.querySelector(':hover')) { layoutOverlay(); ov.at = now; } }
   else if (glide || d > 1e-3 || shift > 0.001) { if (ov.shown) hideOverlay(); ov.dirty = true; ov.at = now; }
   else {
@@ -9727,8 +9932,9 @@ if (renderer) {
   new IntersectionObserver((entries) => { visible = entries[0].isIntersecting; dirty = true; }).observe(stage);
   document.addEventListener('visibilitychange', () => { lastT = performance.now() / 1000; dirty = true; });
   resize();
-  // The tool bar can wrap (inspecting, at a large text size): the home view keeps clear of it.
-  new ResizeObserver(() => { queueFoot(); if (width > 1) fitView(); }).observe($('toolbar'));
+  // Update Home when either control group wraps or switches layout.
+  const toolObserver = new ResizeObserver(() => { queueFoot(); if (width > 1) fitView(); });
+  for (const id of ['toolbar', 'rowExplore', 'viewbar']) toolObserver.observe($(id));
 }
 applyTheme();
 if (location.hash.length > 1) applyLink(location.hash);

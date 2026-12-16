@@ -6,7 +6,7 @@ Run from the repository root, with output outside the repository:
 node review-panel/shot.mjs . review-panel/strip-check/checks.json <temporary-output-folder>
 ```
 
-The 77 scenarios run 5,366 assertions covering the top bar, the tool bar and the part’s tools, themes, search, folding the panel and top bar, first visits,
+The scenarios cover the top bar, assembly and camera controls, part tools, rotation, labels, themes, group filters, search, folding the panel and top bar, first visits,
 selection and history, inspection, sheets, keyboard and touch input, and layout in four themes at 1× and 2× text. Each
 assertion prints `PASS` or `FAIL`; JavaScript exceptions and console errors also fail the run. Output images are
 disposable.
@@ -32,6 +32,6 @@ fit, overlap and pointer hit testing, including controls reached through the top
 | `piece-figures-and-step` | Sourced headline figures follow the piece in view (front, left and back viewports, ports, coils); Resume step, Esc and Show me restore a step; Esc steps back one level at a time. |
 | `phone-touch`, `phone-sheets` | At 390 × 844 with touch: the full-width list, selecting hardware, the record and diagram, the sheet drawer peeking and expanded, and every header button hit-tested. |
 | `themes`, `title` | The theme menu in each theme, and Blueprint's title block. |
-| `layout-…` | 961 × 640, 1024 × 768, 1280 × 660, 1280 × 800, 1366 × 700 and 1440 × 900 in all four themes at both text sizes: the tool bar spans the top of the view (inside Blueprint's inner frame), clear of the triad, title block and step caption; the hint sits inside the view, clear of the tools, scale and title block; Views opens downward and every choice takes pointer input; no turntable control. |
+| `layout-…` | Tests the camera dock and upper tools for fit and overlap with the axis indicator, caption and Blueprint title block. Views opens toward the model and every menu entry is hit-tested. |
 | `aurora…` | Hologram's six background clocks, the panel plasma's textures (present but at rest without the old desk's glow), hidden-tab pausing, reduced motion, and the stand's rank (the table recedes; selected, it is at full strength). |
 | Controls (in `learn.js`) | The keyboard reference, the PDF link, text size and Sources. |
