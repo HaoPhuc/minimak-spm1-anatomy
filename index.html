@@ -2080,7 +2080,6 @@
         <div class="ts-g"><div class="ts-c">
           <button type="button" id="bExplode" class="toggle tb" aria-pressed="false" title="Show the exploded diagram (E)"><svg viewBox="0 0 16 16"><path d="M8 1.2v3.2M6.4 2.8 8 1.2l1.6 1.6M8 14.8v-3.2M6.4 13.2 8 14.8l1.6-1.6M1.2 8h3.2M2.8 6.4 1.2 8l1.6 1.6M14.8 8h-3.2M13.2 6.4 14.8 8l-1.6 1.6"/><rect x="6" y="6" width="4" height="4" rx=".6"/></svg><span class="lbl">Explode</span><span class="ind" aria-hidden="true"></span></button>
           <button type="button" id="bCut" aria-label="Cutaway" class="toggle tb" aria-pressed="false" title="Cut away the top of the vessel to show the plasma (C)"><svg viewBox="0 0 16 16"><path d="M2.5 5.5 8 2.5l5.5 3v5L8 13.5l-5.5-3z"/><path d="M2.5 5.5 8 8.5l5.5-3M8 8.5v5"/></svg><span class="lbl">Cutaway</span><span class="ind" aria-hidden="true"></span></button>
-          <button type="button" id="bLabels" class="tb" aria-label="Labels" aria-pressed="true" title="Show or hide component labels"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3" cy="12.5" r="1.6"/><path d="M4.2 11.3 7 8.5"/><rect x="5.5" y="2.5" width="9" height="6" rx="1.4"/><path d="M8.2 5.5h3.6"/></svg><span class="lbl">Labels</span></button>
           <label class="slide" id="spreadWrap" hidden title="Spacing in the exploded diagram ([ and ])"><span class="sl-head">Spread <output id="oSpread">1.0×</output></span><input type="range" id="sSpread" min="0.4" max="2.5" step="0.05" value="1" aria-label="Explode distance" disabled></label>
         </div><small>Diagram</small></div>
       </div>
@@ -4127,7 +4126,10 @@ function fitView() {
   // the turntable stand in the margins over and under it.
   // Allow for the controls above the assembly and the camera dock below the turntable.
   const side = Math.max(navReserve(), 16), far = 16;
-  const top = Math.max(40, toolsBottom() - (stacked() ? 0 : 26)), bot = Math.max(40, hintReserve() + 20);
+  // The machine may rise beside the tool bar at the top left, to the bar's own height: the margin above the bar (wider
+  // inside Blueprint's frame) is not kept, so every theme frames it the same size.
+  const inset = parseFloat(getComputedStyle($('card')).getPropertyValue('--inset')) || 22;
+  const top = Math.max(40, toolsBottom() - (stacked() ? 0 : inset + 4)), bot = Math.max(40, hintReserve() + 20);
   const room = 1 - (side + far) / width, vroom = 1 - (top + bot) / height;
   const f = frameOf(machinePts, HOME.az, HOME.el, 1.03, Math.max(0.5, room), Math.max(0.5, vroom));
   const px = (2 * f.half) / height;
@@ -6032,17 +6034,13 @@ function layoutOverlay() {
   showTurn(turnOffered());
   ov.shown = true;
 }
-// The machine named on the model at rest, as the reference picture names it: three landmarks (the TF coils at the
-// left, the vessel and a viewport at the right), each its number and name in a small glass box on a thin leader line
-// that ends on a point of the part you can see. The part selected is lit (and named too if it is not a landmark). A
-// press on a name selects the part; on the selected one, it opens its record. Narrow views use the same numbers as the list.
-const LANDMARKS = [['tf', 'left', 0.3], ['vessel', 'right', 0.22], ['viewport', 'right', 0.62]];
+// The part selected is named on the model: its number and name in a small box on a thin leader line that ends on a
+// point of the part you can see. A press on the name opens its record. Narrow views use the same number as the list.
+// Nothing is named at rest: the parts list names them all.
 function drawSelected(occ) {
   const all = { x0: 0, y0: 0, x1: width, y1: height }, free = freeRect();
   const sel = state.select && !hidden.has(state.select) ? state.select : null;
-  const showLabels = $('bLabels').getAttribute('aria-pressed') === 'true';
-  const wanted = (!showLabels ? [] : LANDMARKS.filter(([id]) => !hidden.has(id))).map((l) => [...l]);
-  if (sel && !wanted.some(([id]) => id === sel)) wanted.push([sel, null, 0.25]);
+  const wanted = sel ? [[sel, null, 0.25]] : [];
   const ptsOf = (id) => {
     const out = [];
     for (const pc of (piecesOf.get(id) || []).filter((p) => p.visible)) for (const sub of subsOf(id, pc).keys()) for (const q of subPoints(pc, sub, 10)) { const s = toScreen(q.p); if (inRect(s, all)) out.push({ ...q, s }); }
@@ -7514,7 +7512,6 @@ function renderHelp(box) {
       ['Right-drag, Shift-drag, middle-drag', 'pan'],
       ['Wheel', 'zoom toward the pointer'],
       ['The tool bar over the view (a row of icons on a phone)', 'the home view, Views (look from a side; the same as a click on an axis of the triad, top right), Orbit or Pan for a left-drag, zoom (not on touch, where you pinch), Axis: turn about the machine’s axis. The panel button and the top bar’s arrow fold the panel and the top bar'],
-      ['Labels', 'show or hide the assembly landmarks'],
       ['Play or pause', 'start or stop rotation. Dragging the machine also stops it.'],
       ['Click', 'select a part'],
       ['Double-click a part', 'inspect it on its own'],
@@ -7870,11 +7867,6 @@ $('sSpread').addEventListener('input', (e) => {
 $('sSpread').addEventListener('change', () => { if (!iso.part) fitAll(); else frameIsolated(false); });
 function setCut(on) { state.cut = on; setPressed('bCut', on); dirty = true; }
 $('bExplode').addEventListener('click', () => setExplode(!state.explode));
-$('bLabels').addEventListener('click', () => {
-  setPressed('bLabels', $('bLabels').getAttribute('aria-pressed') !== 'true');
-  ov.dirty = true;
-  dirty = true;
-});
 $('bCut').addEventListener('click', () => setCut(!state.cut));
 // The theme is a radio group: one Tab stop, the arrows move to the next theme and pick it.
 const lookBtns = [...document.querySelectorAll('[data-look]')];
@@ -8264,6 +8256,32 @@ function fitFoot() {
     const t = title.getBoundingClientRect(), b = scaleBox;
     if (title.getClientRects().length && scale.getClientRects().length && t.left < b.right + 8 && t.bottom > b.top - 8)
       title.style.setProperty('--tb-bottom', (c.bottom - b.top + 8) / uiScale + 'px');
+  }
+  // Blueprint's bottom tool bar stands on the sheet's foot row, level with the title block's foot, between it and the
+  // scale: centred where it fits there, else in the middle of the gap between them. The machine is then framed as large
+  // as in the other themes. Where the gap is too narrow, it stands a row up, over them.
+  const viewbar = $('viewbar'), was = viewbar.getBoundingClientRect().top;
+  for (const p of ['bottom', 'left', 'transform']) viewbar.style.removeProperty(p);
+  if (blueprint && !iso.part && !card.classList.contains('tight') && viewbar.getClientRects().length && title.getClientRects().length && scale.getClientRects().length) {
+    const z = parseFloat(getComputedStyle(viewbar).zoom) || 1, t = title.getBoundingClientRect(), sc = scale.getBoundingClientRect();
+    const clear = (v) => [t, sc].every((r) => v.right + 12 <= r.left || r.right + 12 <= v.left || v.bottom <= r.top || r.bottom <= v.top);
+    viewbar.style.bottom = (c.bottom - t.bottom) / z + 'px';
+    let v = viewbar.getBoundingClientRect();
+    if (!clear(v)) {
+      const g0 = sc.right + 12, g1 = t.left - 12;
+      if (g1 - g0 >= v.width) {
+        viewbar.style.transform = 'none';
+        viewbar.style.left = (g0 + (g1 - g0 - v.width) / 2 - c.left) / z + 'px';
+        v = viewbar.getBoundingClientRect();
+      }
+      if (!clear(v)) for (const p of ['bottom', 'left', 'transform']) viewbar.style.removeProperty(p);
+    }
+  }
+  // A move frames home again; a view still at home goes there with it.
+  if (Math.abs(viewbar.getBoundingClientRect().top - was) > 0.5 && width > 1) {
+    const atHome = !touched && goal.zoom === home.zoom && goal.target.distanceTo(homeAt(goal.az)) < 1e-6;
+    fitView();
+    if (atHome) { view.target.copy(homeAt(view.az)); goal.target.copy(homeAt(goal.az)); view.zoom = goal.zoom = home.zoom; dirty = true; }
   }
   // Blueprint keeps the scale and the title block on the sheet, the hint between them. Where large text leaves no room
   // there, the hint moves up above them.

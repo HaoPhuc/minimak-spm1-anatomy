@@ -1,7 +1,5 @@
-$('bLabels').click();
-ok('Labels hides the three landmarks', await until(() => !document.querySelector('.callout.land')));
-$('bLabels').click();
-ok('Labels restores the three landmarks', await until(() => document.querySelectorAll('.callout.land').length === 3));
+// Nothing is named on the model at rest, and there is no Labels button: the parts list names every part.
+ok('no labels button, and no part named at rest', !$('bLabels') && !A.state.select && !document.querySelector('.callouts .callout'));
 const startAngle = A.goal.az;
 $('bRotate').click();
 ok('Play rotates the model', await until(() => Math.abs(A.goal.az - startAngle) > 1));
