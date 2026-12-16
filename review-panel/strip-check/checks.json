@@ -1559,7 +1559,7 @@
         ]
       },
       {
-        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
+        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=lab]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -1582,7 +1582,7 @@
         "click": "(()=>{const r=document.querySelector('.tb-fold').getBoundingClientRect();return [(r.left+r.right)/2,(r.top+r.bottom)/2]})()"
       },
       {
-        "js": "document.querySelector('[data-look=light]').click()"
+        "js": "document.querySelector('[data-look=lab]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -1757,7 +1757,7 @@
         ]
       },
       {
-        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
+        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=lab]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -1780,7 +1780,7 @@
         "click": "(()=>{const r=document.querySelector('.tb-fold').getBoundingClientRect();return [(r.left+r.right)/2,(r.top+r.bottom)/2]})()"
       },
       {
-        "js": "document.querySelector('[data-look=light]').click()"
+        "js": "document.querySelector('[data-look=lab]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -1955,7 +1955,7 @@
         ]
       },
       {
-        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
+        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=lab]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -1978,7 +1978,7 @@
         "click": "(()=>{const r=document.querySelector('.tb-fold').getBoundingClientRect();return [(r.left+r.right)/2,(r.top+r.bottom)/2]})()"
       },
       {
-        "js": "document.querySelector('[data-look=light]').click()"
+        "js": "document.querySelector('[data-look=lab]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -2153,7 +2153,7 @@
         ]
       },
       {
-        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
+        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=lab]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -2176,7 +2176,7 @@
         "click": "(()=>{const r=document.querySelector('.tb-fold').getBoundingClientRect();return [(r.left+r.right)/2,(r.top+r.bottom)/2]})()"
       },
       {
-        "js": "document.querySelector('[data-look=light]').click()"
+        "js": "document.querySelector('[data-look=lab]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -2351,7 +2351,7 @@
         ]
       },
       {
-        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
+        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=lab]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -2374,7 +2374,7 @@
         "click": "(()=>{const r=document.querySelector('.tb-fold').getBoundingClientRect();return [(r.left+r.right)/2,(r.top+r.bottom)/2]})()"
       },
       {
-        "js": "document.querySelector('[data-look=light]').click()"
+        "js": "document.querySelector('[data-look=lab]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -2549,7 +2549,7 @@
         ]
       },
       {
-        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=light]').click()"
+        "js": "document.getElementById('bPanels').click();document.querySelector('[data-look=lab]').click()"
       },
       {
         "jsFile": "settled.js"
@@ -2572,7 +2572,7 @@
         "click": "(()=>{const r=document.querySelector('.tb-fold').getBoundingClientRect();return [(r.left+r.right)/2,(r.top+r.bottom)/2]})()"
       },
       {
-        "js": "document.querySelector('[data-look=light]').click()"
+        "js": "document.querySelector('[data-look=lab]').click()"
       },
       {
         "jsFile": "settled.js"

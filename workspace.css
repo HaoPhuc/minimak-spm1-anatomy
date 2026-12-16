@@ -503,14 +503,9 @@ body.hand-mode #gSelected { display: none; }
 #inspPanel #tree .ti .name .n, #card .callouts :is(.callout.sel,.callout.land) b,
 #inspPanel .group-count, #inspPanel #partTotal { font-variant-numeric: tabular-nums; }
 
-/* Optional colour workspaces. Rendering modes keep their own surface colours. */
+/* Colour is the lab workspace. The other drawings keep their own surface colours. */
 .top #looks { min-width: 190px; max-height: min(390px, 72svh); overflow-y: auto; }
 .top #looks button { width: 100%; gap: 10px; }
-.top #looks [data-look=light] { border-top: 1px solid var(--edge); margin-top: 4px; }
-.swatch { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgb(128 142 154 / .45); }
-[data-look=lab] .swatch { background: linear-gradient(125deg,#31747b,#384f67 46%,#654666 64%,#ffb475 65%); }
-[data-look=studio] .swatch { background: linear-gradient(125deg,#fff8eb 52%,#ff511e 53%); }
-[data-look=space] .swatch { background: linear-gradient(125deg,#232046,#73e4ff 46%,#ee70d4); }
 
 :root.workbench[data-theme=lab] {
   color-scheme: dark;
@@ -532,39 +527,9 @@ body.hand-mode #gSelected { display: none; }
   --art-base: #103743; --art-line: #91fff8; --art-accent: #ffbc82;
   --legend: #0b1b2ce8; --legend-line: #96c9dd88; --leader: #caf4ff;
 }
-:root.workbench[data-theme=studio] {
-  --r: 2px;
-  --card: #fffcf6; --ink: #232321; --muted: #645e56; --edge: #bfb9ae; --rule: #d9d4ca;
-  --soft: #ebe6db; --chip: #e1dbd0; --field-bg: #fffefb;
-  --tool-bg: #fffcf6; --tool-ink: #292824; --tool-line: #b3aca1; --tool-hover: #ece6dc;
-  --hi: #cc3908; --hi-text: #b22f00; --hi-line: #ed7442; --hi-tint: #ffe1d1; --sel: #c13808; --lit-bg: #ffe2cc;
-  --stage-top: #ede8de; --stage-bot: #ded8cb; --stage-glow: #fffcf4; --grid: rgb(85 72 56 / .25);
-  --ring: #e44a11; --ring-a: .95; --stage-ink: #232321;
-  --accent: #ff6529; --surface: #232321; --surface-ink: #fff9ed; --surface-muted: #d3ccbe;
-  --surface-edge: #595752; --surface-hover: #3e3b37;
-  --primary: #ff6529; --on-primary: #1b1815;
-  --art-base: #ff672b; --art-line: #37180d; --art-accent: #fff7db;
-  --legend: #fffdf6; --legend-line: #38342e; --leader: #433c34;
-}
-:root.workbench[data-theme=space] {
-  color-scheme: dark;
-  --r: 11px;
-  --card: #10152b; --ink: #f3f5ff; --muted: #adb7db; --rule: #293351; --edge: #374467;
-  --soft: #212a49; --chip: #29375a; --field-bg: #101831;
-  --tool-bg: #161e3a; --tool-ink: #d2e0ff; --tool-line: #43557b; --tool-hover: #26345b;
-  --hi: #75e7ff; --hi-text: #81ecff; --hi-line: #5da7d9; --hi-tint: #193f5c; --sel: #77f3ff; --lit-bg: #1c3c57;
-  --stage-top: #070b23; --stage-bot: #0d1026; --stage-glow: #147cce; --grid: transparent;
-  --ring: #5cf8ff; --ring-a: 1; --stage-ink: #dcefff;
-  --accent: #7aeeff; --surface: #0c1026; --surface-ink: #f6f4ff; --surface-muted: #b4c0e0;
-  --surface-edge: #323c61; --surface-hover: #263157;
-  --primary: #84f0ff; --on-primary: #10233d;
-  --art-base: #211a48; --art-line: #65ecff; --art-accent: #ff8cde;
-  --legend: #111835; --legend-line: #547ab4; --leader: #abf8ff;
-}
-
 /* The dark surfaces share a local set of text, border and focus colours. */
 .workbench :is(.app > .top, .app > .statbar, #keyFigs, #inspPanel .insp-foot),
-.workbench:not([data-theme=studio]) #toolbar {
+.workbench #toolbar {
   --card: var(--surface); --bar-bg: var(--surface); --tool-bg: var(--surface);
   --ink: var(--surface-ink); --muted: var(--surface-muted); --tool-ink: var(--surface-ink);
   --edge: var(--surface-edge); --rule: var(--surface-edge); --tool-line: var(--surface-edge);
@@ -678,7 +643,7 @@ body.hand-mode #gSelected { display: none; }
 [data-theme=lab] #inspPanel[data-tab=machine] .machine-sub { color: #d0e7f2; }
 [data-theme=lab] .machine-sub .maker { color: #afc8dc; }
 [data-theme=lab] #inspPanel :is(.overview-info summary,.viewport-link) { color: #ffcdac; }
-[data-theme=lab] .winding, [data-theme=space] .winding { transform: rotate(12deg); }
+[data-theme=lab] .winding { transform: rotate(12deg); }
 [data-theme=lab] .winding { filter: drop-shadow(0 0 5px #63ece877); }
 [data-theme=lab] .winding .coil { stroke-width: 1.65; }
 [data-theme=lab] .winding .rib { opacity: .44; }
@@ -790,53 +755,6 @@ body.hand-mode #gSelected { display: none; }
 @media (max-width:350px) {
   [data-theme=lab] #kfRow .machine-figure { padding-left: 12px; }
 }
-
-/* Industrial studio — printed plate, flush rules and squared index tabs. */
-[data-theme=studio] #inspPanel[data-tab=machine] > #inspBody {
-  --ink: #1d1915; --muted: #302013; --hi-text: #1d1915;
-  border-bottom: 1px solid var(--ink);
-  background-image: repeating-linear-gradient(135deg,#251f1a 0 3px,transparent 3px 6px);
-  background-position: top left; background-size: 7px 100%; background-repeat: no-repeat;
-}
-[data-theme=studio] #inspPanel[data-tab=machine] #inspBody > h2 { font-weight: 780; }
-[data-theme=studio] #inspPanel .machine-sub { font-weight: 520; }
-[data-theme=studio] .winding { transform: none; stroke-width: 1; }
-[data-theme=studio] #inspPanel .tabs button[aria-selected=true] { border-bottom-width: 4px; }
-[data-theme=studio] #tree .tg .tg-head { border-block: 1px solid var(--ink); background: transparent; }
-[data-theme=studio] #tree .tg .tg-head .caret, [data-theme=studio] #keyFigs .kf-title {
-  font: 650 12px var(--mono); letter-spacing: .055em; text-transform: uppercase;
-}
-[data-theme=studio] #tree .ti .thumb::before { filter: sepia(.24); }
-[data-theme=studio] #card .callouts :is(.callout.sel,.callout.land) b {
-  color: #20170d; background: var(--accent); padding: 3px 5px; margin-left: -5px; border-radius: 1px;
-}
-[data-theme=studio] #card .label-name { border-left: 0; padding-left: 0; }
-[data-theme=studio] #toolbar :is(#rowExplore,.viewbar) {
-  border-color: #49463e; box-shadow: 2px 3px 0 #211f1a33;
-}
-[data-theme=studio] #kfRow .machine-figure .value { font-family: var(--mono); letter-spacing: -.05em; }
-[data-theme=studio] #keyFigs .ref { color: #ff9466; }
-
-/* Observatory — spectra, night-adapted plates and luminous filament lines. */
-[data-theme=space] #inspPanel[data-tab=machine] > #inspBody {
-  background-image: radial-gradient(ellipse at 87% 14%,#522265,transparent 52%), linear-gradient(45deg,#121c3e,#282055);
-}
-[data-theme=space] .winding { filter: drop-shadow(0 0 4px #6dd6ff80); }
-[data-theme=space] .winding .coil { stroke-width: 1.8; }
-[data-theme=space] #inspPanel .tabs button[aria-selected=true] { border-image: linear-gradient(90deg,#65eaff,#f98add) 1; }
-[data-theme=space] #tree .ti { padding-inline: 5px; border: 0; border-radius: 8px; }
-[data-theme=space] #tree .ti:not(.hot,.sel,:hover) { background: linear-gradient(100deg,#1b2544,transparent); }
-[data-theme=space] #tree .ti + .ti, [data-theme=space] #tree .tg-head + .ti { margin-top: 4px; }
-[data-theme=space] :is(#tree .ti,.rec-head) .thumb::before { background-image: var(--p-dark); }
-[data-theme=space] #keyFigs { background: linear-gradient(115deg,#161f40,#17132e); }
-[data-theme=space] #kfRow .machine-figure:nth-child(2n) .figure-mark,
-[data-theme=space] #tree .ti .name .n { color: #f7a0e1; stroke: #f7a0e1; }
-[data-theme=space] #card .overlay .sel-lead .dot { fill: #ff9add; }
-[data-theme=space] #card .callouts :is(.callout.sel,.callout.land) { box-shadow: 0 0 15px #70b6ff26; }
-[data-theme=space] #toolbar :is(#rowExplore,.viewbar) {
-  border-color: #556992; box-shadow: 0 3px 24px #100c2c88, inset 0 1px 2px #cbd9ff36;
-}
-[data-theme=space] .top .brand .coil-mark { filter: drop-shadow(1px 2px 3px #f76cd6ad); }
 
 /* ---------- Panel sections, Greyscale and Blueprint ----------
    The panel built like Fusion lab's: the machine on a plate with the coil drawn on it, the
@@ -958,3 +876,8 @@ body.hand-mode #gSelected { display: none; }
 .top .brand .coil-mark .cm-coil { stroke: currentColor; }
 .greyscale .top .brand .coil-mark { color: var(--primary); }
 .blueprint .top .brand .coil-mark { color: #8fd3ff; }
+
+/* Greyscale's backdrop: Industrial studio's warm drafting paper, its dot grid and crosses. */
+:root.greyscale {
+  --stage-top: #ede8de; --stage-bot: #ded8cb; --stage-glow: #fffcf4; --paper-grid: rgb(85 72 56 / .25);
+}

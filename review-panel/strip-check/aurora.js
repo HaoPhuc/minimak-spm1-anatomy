@@ -5,6 +5,7 @@ const periods = [37, 53, 71, 89, 113, 137];
 const animations = () => root.getAnimations().filter(a => names.includes(a.animationName));
 const has = name => root.classList.contains('holo-' + name);
 const pick = async theme => {
+  if (theme === 'light') theme = 'lab'; // the old white Colour's name opens Colour, the lab
   $('bLook').click(); $('looks').querySelector('[data-look="' + theme + '"]').click(); await settled();
 };
 // Use mounted surfaces where present, CSS fixtures for unmounted sheets/desk.
