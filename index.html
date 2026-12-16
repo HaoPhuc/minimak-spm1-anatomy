@@ -8410,10 +8410,10 @@ window.addEventListener('keydown', (e) => {
   else if (k === 's' && iso.part) setScreens(!HUD.on);
   else if (k === 'l' && iso.part) tidySheets();
   else if (k === 'backspace' && iso.history.length) goBack();
-  else if (k === 'f') togglePanels();
+  else if (k === 'f') { if (!hand.on) togglePanels(); } // hand mode keeps the study UI folded
   else if (k === 'v') toggleVoice();
   else if (k === 'x') toggleHand();
-  else if (k === '/') findPart();
+  else if (k === '/') { if (!hand.on) findPart(); }
   else if ((k === ',' || k === '.') && iso.part) stepPiece(k === '.' ? 1 : -1);
   else if (k === 'z' && showCandidate()) { const c = showCandidate(); showMe(c.part, c.sub, c.pc); }
   // Esc steps back, one rung at a time: the preview, the Show me frame, the joint opened, the step shown, one piece to
@@ -9050,8 +9050,12 @@ function stopListening() {
   $('bVoice').setAttribute('aria-pressed', 'false');
   try { voice.recognition?.stop(); } catch { /* already stopped */ }
 }
+// What "this" and "it" mean: in hand mode the part under the ring, else the part inspected or selected.
+function voiceContext() {
+  return (hand.on && hand.hoverPart) || iso.part || state.select;
+}
 function handleVoiceTranscript(raw) {
-  const cmd = Voice.parseCommand(raw, DOCS.PARTS, voicePieces(), iso.part || state.select);
+  const cmd = Voice.parseCommand(raw, DOCS.PARTS, voicePieces(), voiceContext());
   const part = cmd.partId ? partById.get(cmd.partId) : null;
   const piece = cmd.pieceLabel
     ? (piecesOf.get(cmd.partId) || []).find((pc) => pc.userData.label === cmd.pieceLabel) || null
@@ -9080,7 +9084,7 @@ function handleVoiceTranscript(raw) {
       break;
     }
     case 'question': {
-      const result = Voice.answerQuestion(cmd.question, DOCS.PARTS, iso.part || state.select);
+      const result = Voice.answerQuestion(cmd.question, DOCS.PARTS, voiceContext());
       if (result.partId) select(result.partId);
       setVoiceState(heard, result.answer, result.sources);
       announce(result.answer);
@@ -9212,7 +9216,7 @@ function startListening() {
     // Prefer the first hearing that names a real part or command.
     const pieces = voicePieces();
     const chosen = alternatives.find(
-      (text) => Voice.parseCommand(text, DOCS.PARTS, pieces, iso.part || state.select).action !== 'unknown',
+      (text) => Voice.parseCommand(text, DOCS.PARTS, pieces, voiceContext()).action !== 'unknown',
     ) || alternatives[0];
     handleVoiceTranscript(chosen);
   };
@@ -9287,7 +9291,7 @@ const hand = {
   tracker: null, profile: store.get('spm1-hand-profile') || null,
   hoverPart: null, hoverPiece: null, hotTarget: null,
   pinchTarget: null, pinchPart: null, pinchPiece: null,
-  calibrating: null, savedPanels: null, targetSig: '',
+  calibrating: null, savedPanels: null, targetSig: '', session: 0, starting: false,
 };
 function handBounds() {
   try {
@@ -9332,18 +9336,19 @@ function renderHandTargets() {
 function updateHandCard() {
   const id = hand.hoverPart || iso.part || state.select;
   const card = $('handCard');
-  if (!id || !partById.has(id)) { card.hidden = true; hand.cardSig = ''; return; }
+  if (!id || !partById.has(id)) { if (!card.hidden) card.hidden = true; hand.cardSig = ''; return; }
   const part = partById.get(id);
-  $('handCardName').textContent = part.count > 1 ? `${part.name} ×${part.count}` : part.name;
-  const first = (part.what || '').split(/(?<=[.!?])\s/)[0] || '';
   const hint = iso.part === id ? 'Pinch-drag to turn · open palm to step back'
     : state.select === id ? 'Pinch again to inspect it' : 'Pinch to select';
+  // Called on every camera frame: the card is written only when its part or hint changes.
   const sig = `${id}|${hint}`;
   if (hand.cardSig !== sig) {
     hand.cardSig = sig;
+    $('handCardName').textContent = part.count > 1 ? `${part.name} ×${part.count}` : part.name;
+    const first = (part.what || '').split(/(?<=[.!?])\s/)[0] || '';
     $('handCardText').textContent = `${first} ${hint}.`;
   }
-  card.hidden = false;
+  if (card.hidden) card.hidden = false;
 }
 // A hand is less precise than a mouse: pick at the ring, then in a ring around it.
 function pickHand(x, y) {
@@ -9391,8 +9396,11 @@ function handleHandEvents(events) {
         label.textContent = target.tagName === 'BUTTON' ? target.textContent.trim() : '';
         label.hidden = !label.textContent;
       } else if (!hand.tracker.pinching
-          && (!hand.lastPick || Math.hypot(event.x - hand.lastPick.x, event.y - hand.lastPick.y) > 0.004)) {
-        hand.lastPick = { x: event.x, y: event.y };
+          && (!hand.lastPick || Math.hypot(event.x - hand.lastPick.x, event.y - hand.lastPick.y) > 0.008
+            || performance.now() - hand.lastPick.t > 400)) {
+        // Pick again when the ring has moved past tracking jitter (about 10 px), or now and then so a
+        // view that turned under a still ring is named afresh.
+        hand.lastPick = { x: event.x, y: event.y, t: performance.now() };
         const mesh = pickHand(event.x, event.y);
         setHover(mesh, pickInst);
         hand.hoverPart = mesh?.userData.part || null;
@@ -9408,14 +9416,19 @@ function handleHandEvents(events) {
       if (!hand.calibrating) setHandStatus(GESTURE_WORDS[event.gesture] || 'Hand seen');
       updateHandCard();
     } else if (event.type === 'pinchStart') {
-      if (hand.calibrating) { calibrationPinch(event); continue; }
+      // A calibration pinch only marks its corner: it neither turns the machine nor clicks.
+      if (hand.calibrating) { hand.pinchTarget = CALIBRATION_PINCH; calibrationPinch(event); continue; }
       hand.pinchTarget = handTargetAt(event.x, event.y);
       hand.pinchPart = hand.hoverPart;
       hand.pinchPiece = hand.hoverPiece;
     } else if (event.type === 'pinchMove') {
       if (!hand.pinchTarget && event.moved > 0.015) orbitBy(event.dx * width, event.dy * height);
     } else if (event.type === 'pinchEnd') {
-      if (event.cancelled || event.moved > 0.025) continue;
+      const click = !event.cancelled && event.moved <= 0.025;
+      if (!click || hand.pinchTarget === CALIBRATION_PINCH) {
+        hand.pinchTarget = null; hand.pinchPart = null; hand.pinchPiece = null;
+        continue;
+      }
       if (hand.pinchTarget) {
         if (hand.pinchTarget.id === 'bHandExit') stopHand();
         else if (hand.pinchTarget.tagName === 'BUTTON') hand.pinchTarget.click();
@@ -9437,9 +9450,10 @@ function handleHandEvents(events) {
     } else if (event.type === 'voice') {
       // The keyboard is out of reach in hand mode, so the V sign is the
       // voice switch: raise it to listen, raise it again to stop.
-      if (voice.listening) { stopListening(); setVoiceState('Stopped listening.'); }
+      const wasListening = voice.listening;
+      if (wasListening) { stopListening(); setVoiceState('Stopped listening.'); }
       else startListening();
-      announce(voice.listening ? 'Voice control listening.' : 'Voice control ready.');
+      announce(wasListening ? 'Voice control stopped.' : 'Voice control starting.');
     } else if (event.type === 'swipe') {
       if (iso.part) stepPiece(event.dir);
     } else if (event.type === 'lost') {
@@ -9467,6 +9481,12 @@ const CAL_CORNERS = [
   { label: 'top left', x: 0.06, y: 0.08 }, { label: 'top right', x: 0.94, y: 0.08 },
   { label: 'bottom right', x: 0.94, y: 0.92 }, { label: 'bottom left', x: 0.06, y: 0.92 },
 ];
+const CALIBRATION_PINCH = { id: 'calibration' };
+function cancelCalibration() {
+  hand.calibrating = null;
+  $('handCal').hidden = true;
+  setHandStatus('Calibration cancelled — keeping the previous reach');
+}
 function startCalibration() {
   hand.calibrating = { step: 0, points: [] };
   showCalibrationStep();
@@ -9487,11 +9507,14 @@ function calibrationPinch(event) {
   const pts = hand.calibrating.points;
   hand.calibrating = null;
   $('handCal').hidden = true;
-  const bounds = {
-    x0: Math.min(...pts.map((p) => p.x)), x1: Math.max(...pts.map((p) => p.x)),
-    y0: Math.min(...pts.map((p) => p.y)), y1: Math.max(...pts.map((p) => p.y)),
-  };
-  if (bounds.x1 - bounds.x0 < 0.15 || bounds.y1 - bounds.y0 < 0.15) {
+  // The rings sit inside the view (CAL_CORNERS), not on its edges: where each was pinched is
+  // stretched out to where the view's edges would be, so a ring maps back onto that ring.
+  const [tl, tr, br, bl] = pts;
+  const left = (tl.x + bl.x) / 2, right = (tr.x + br.x) / 2, top = (tl.y + tr.y) / 2, bottom = (bl.y + br.y) / 2;
+  const cx0 = CAL_CORNERS[0].x, cx1 = CAL_CORNERS[1].x, cy0 = CAL_CORNERS[0].y, cy1 = CAL_CORNERS[2].y;
+  const spanX = (right - left) / (cx1 - cx0), spanY = (bottom - top) / (cy1 - cy0);
+  const bounds = { x0: left - cx0 * spanX, x1: left - cx0 * spanX + spanX, y0: top - cy0 * spanY, y1: top - cy0 * spanY + spanY };
+  if (!(spanX >= 0.15 && spanY >= 0.15)) {
     setHandStatus('Calibration too small — keeping the previous reach');
     return;
   }
@@ -9568,35 +9591,49 @@ function enterHandMode() {
   updateHandCard();
   resize();
 }
+// One camera at a time: a second Start while the first is still opening does nothing, and a start
+// that outlives its hand mode (Exit, or Exit and back in) stops its own camera instead of keeping it.
 async function runHand() {
   $('handSetup').hidden = true;
-  if (hand.running) return;
-  setHandStatus('Starting camera…');
+  if (hand.running || hand.starting) return;
+  hand.starting = true;
+  const session = hand.session;
+  const current = () => hand.on && session === hand.session;
   try {
-    hand.stream = await navigator.mediaDevices.getUserMedia({
-      video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false,
-    });
-  } catch {
-    setHandStatus('Camera blocked — allow it in the browser, or exit hand mode');
-    announce('Camera access was blocked.');
-    return;
+    setHandStatus('Starting camera…');
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false,
+      });
+    } catch {
+      if (current()) {
+        setHandStatus('Camera blocked — allow it in the browser, or exit hand mode');
+        announce('Camera access was blocked.');
+      }
+      return;
+    }
+    if (!current()) { stream.getTracks().forEach((track) => track.stop()); return; }
+    hand.stream = stream;
+    const video = $('handVideo');
+    video.srcObject = stream;
+    await video.play().catch(() => {});
+    if (!current()) return;
+    setHandStatus('Loading hand tracking…');
+    try {
+      await loadHandLandmarker();
+    } catch {
+      if (current()) setHandStatus('Hand tracking could not load — check the connection and try again');
+      return;
+    }
+    if (!current()) return;
+    hand.running = true;
+    setHandStatus('No hand — raise one in front of the camera');
+    announce('Hand control on. Point to hover, pinch to select.');
+    handLoop();
+  } finally {
+    if (session === hand.session) hand.starting = false;
   }
-  if (!hand.on) { hand.stream.getTracks().forEach((track) => track.stop()); hand.stream = null; return; }
-  const video = $('handVideo');
-  video.srcObject = hand.stream;
-  await video.play().catch(() => {});
-  setHandStatus('Loading hand tracking…');
-  try {
-    await loadHandLandmarker();
-  } catch {
-    setHandStatus('Hand tracking could not load — check the connection and try again');
-    return;
-  }
-  if (!hand.on) return;
-  hand.running = true;
-  setHandStatus('No hand — raise one in front of the camera');
-  announce('Hand control on. Point to hover, pinch to select.');
-  handLoop();
 }
 function showHandSetup() {
   const box = $('handProfiles');
@@ -9627,6 +9664,8 @@ function stopHand() {
   if (!hand.on) return;
   hand.on = false;
   hand.running = false;
+  hand.session += 1; // a camera still opening for this session stops itself
+  hand.starting = false;
   cancelAnimationFrame(hand.raf);
   hand.stream?.getTracks().forEach((track) => track.stop());
   hand.stream = null;
@@ -9668,11 +9707,10 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && hand.on) stopHand();
 });
 window.addEventListener('keydown', (event) => {
-  if (hand.on && event.key === 'Escape' && !iso.part && !hand.calibrating && $('voiceBar').hidden) {
-    event.preventDefault();
-    event.stopPropagation();
-    stopHand();
-  }
+  if (!hand.on || event.key !== 'Escape' || !$('voiceBar').hidden) return;
+  // Esc steps back like the open palm; once there is nothing left to step back, it leaves hand mode.
+  if (hand.calibrating) { cancelCalibration(); event.preventDefault(); event.stopPropagation(); return; }
+  if (!iso.part && !state.select && !state.live) { event.preventDefault(); event.stopPropagation(); stopHand(); }
 }, true);
 
 setSpinAxis(spinAxis);

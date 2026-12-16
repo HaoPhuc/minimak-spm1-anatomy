@@ -31,6 +31,11 @@
   // a distance, so it means the same near the camera and far from it.
   function readHand(landmarks) {
     if (!landmarks || landmarks.length < 21) return null;
+    // A frame with a missing or non-finite point is skipped, so it cannot poison the cursor.
+    for (let i = 0; i < 21; i++) {
+      const p = landmarks[i];
+      if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
+    }
     const wrist = landmarks[WRIST];
     const size = Math.max(dist(wrist, landmarks[MCP.middle]), 1e-4);
     const extended = {};
@@ -44,13 +49,14 @@
     else if (!extended.index && !extended.middle && !extended.ring && !extended.pinky) gesture = 'fist';
     else if (extended.index && extended.middle && !extended.ring && !extended.pinky) gesture = 'vee';
     else if (extended.index && !extended.middle && !extended.ring) gesture = 'point';
-    const anchor = pinchRatio < 0.48
-      ? { x: (landmarks[THUMB].x + landmarks[INDEX].x) / 2, y: (landmarks[THUMB].y + landmarks[INDEX].y) / 2 }
-      : gesture === 'fist' ? landmarks[MCP.middle] : landmarks[INDEX];
+    // Mirrored: raising your right hand moves the cursor right. The tracker picks one of three
+    // anchors: the fingertip while pointing, the pinch point while pinching, the knuckle in a fist.
+    const mirror = (p) => ({ x: 1 - p.x, y: p.y });
+    const tip = mirror(landmarks[INDEX]);
     return {
-      // Mirrored: raising your right hand moves the cursor right.
-      raw: { x: 1 - anchor.x, y: anchor.y },
-      mid: { x: 1 - (landmarks[THUMB].x + landmarks[INDEX].x) / 2, y: (landmarks[THUMB].y + landmarks[INDEX].y) / 2 },
+      raw: tip, tip,
+      mid: mirror({ x: (landmarks[THUMB].x + landmarks[INDEX].x) / 2, y: (landmarks[THUMB].y + landmarks[INDEX].y) / 2 }),
+      knuckle: mirror(landmarks[MCP.middle]),
       size, pinchRatio, gesture, extended,
     };
   }
@@ -76,7 +82,9 @@
     let lastSwipe = -1e9;
     let veeSince = null;
     let zoomEndedAt = -1e9;
-    let fistOffset = null;
+    let anchorKind = null;      // which anchor the cursor follows: tip, mid or knuckle
+    let offset = { x: 0, y: 0 }; // keeps the cursor still when the anchor changes
+    let zoomLatch = false;      // after a two-hand zoom, a pinch must open before it can click
     let veeArmed = true;
     let lost = true;
 
@@ -95,7 +103,7 @@
         }
         lost = true; pinching = false; pinchFrames = 0; zoomDist = null; palmSince = null; veeSince = null;
         // Lowering the hand ends the raise: the next open palm or V sign counts again.
-        palmArmed = true; veeArmed = true;
+        palmArmed = true; veeArmed = true; zoomLatch = false; anchorKind = null; offset = { x: 0, y: 0 };
         cursor = null; lastRaw = null; lastT = t;
         return events;
       }
@@ -114,7 +122,9 @@
         }
         zoomDist = d;
         zoomEndedAt = t;
-        pinching = false; pinchFrames = 0; palmSince = null;
+        // A one-hand pinch that becomes a zoom ends here, cancelled, so nothing is left half done.
+        if (pinching) events.push({ type: 'pinchEnd', ...cursor, moved: pinchMoved, cancelled: true });
+        pinching = false; pinchFrames = 0; palmSince = null; zoomLatch = true; anchorKind = 'zoom';
         cursor = centre;
         events.push({ type: 'hover', ...centre, gesture: 'zoom', pinchRatio: 0 });
         return events;
@@ -127,13 +137,18 @@
       if (read.length > 1 && lastRaw) {
         hand = read.reduce((a, b) => (dist(a.raw, lastRaw) <= dist(b.raw, lastRaw) ? a : b));
       }
-      let target = map(hand.raw);
-      // A fist's anchor sits far from the pointing fingertip; offset it so
-      // closing the hand to pan does not jump the cursor first.
-      if (hand.gesture === 'fist' && cursor) {
-        if (!fistOffset) fistOffset = { x: cursor.x - target.x, y: cursor.y - target.y };
-        target = { x: clamp(target.x + fistOffset.x, 0, 1), y: clamp(target.y + fistOffset.y, 0, 1) };
-      } else fistOffset = null;
+      // The fingertip points; a pinch follows the pinch point and a fist its knuckle, so neither the
+      // closing thumb nor the folding fingers drag the cursor. When the anchor changes, an offset keeps
+      // the cursor where it was: held while pinching or panning, eased away when pointing again.
+      const kind = pinching ? 'mid' : hand.gesture === 'fist' ? 'knuckle' : 'tip';
+      const base = map(hand[kind]);
+      if (kind !== anchorKind) {
+        offset = cursor ? { x: cursor.x - base.x, y: cursor.y - base.y } : { x: 0, y: 0 };
+        anchorKind = kind;
+      } else if (kind === 'tip') {
+        offset = { x: offset.x * 0.8, y: offset.y * 0.8 };
+      }
+      const target = { x: clamp(base.x + offset.x, 0, 1), y: clamp(base.y + offset.y, 0, 1) };
       const speed = cursor ? Math.hypot(target.x - cursor.x, target.y - cursor.y) / (dt / 1000) : 0;
       // One Euro in spirit: steady when slow, responsive when fast.
       const alpha = cursor ? clamp(0.22 + speed * 0.55, 0.22, 0.85) : 1;
@@ -149,8 +164,10 @@
 
       // Pinch, with hysteresis and a two-frame confirm so a held pinch does
       // not flicker and a passing thumb does not click.
+      // A hand still pinched from a two-hand zoom has to open before its next pinch counts.
+      if (zoomLatch && hand.pinchRatio > pinchOff) zoomLatch = false;
       if (!pinching) {
-        pinchFrames = hand.pinchRatio < pinchOn && t - zoomEndedAt > 500 ? pinchFrames + 1 : 0;
+        pinchFrames = hand.pinchRatio < pinchOn && !zoomLatch && t - zoomEndedAt > 500 ? pinchFrames + 1 : 0;
         if (pinchFrames >= 2) {
           pinching = true; pinchStart = { ...cursor }; pinchMoved = 0;
           events.push({ type: 'pinchStart', ...cursor });
