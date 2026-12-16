@@ -1,4 +1,5 @@
-const names = { light: 'Colour', greyscale: 'Greyscale', blueprint: 'Blueprint', dark: 'Hologram' };
+const names = { lab: 'Fusion lab', studio: 'Industrial studio', space: 'Observatory', light: 'Colour', greyscale: 'Greyscale', blueprint: 'Blueprint', dark: 'Hologram' };
+const windingAngles = {};
 for (const [theme, name] of Object.entries(names)) {
   $('bLook').click();
   ok(name + ': menu opens', shown($('looks')) && $('bLook').getAttribute('aria-expanded') === 'true');
@@ -6,7 +7,12 @@ for (const [theme, name] of Object.entries(names)) {
   b.focus(); b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); await sleep(300);
   ok(name + ': pick applies and names the theme', document.documentElement.dataset.theme === theme && $('lookName').textContent === name && b.getAttribute('aria-checked') === 'true');
   ok(name + ': pick closes and returns focus', $('looks').hidden && document.activeElement === $('bLook'));
+  const winding = document.querySelector('.winding');
+  // Every theme but Colour and Hologram shows the winding plate: the three workspaces, Greyscale and Blueprint.
+  ok(name + ': winding diagram visibility', shown(winding) === ['lab', 'studio', 'space', 'greyscale', 'blueprint'].includes(theme));
+  if (shown(winding)) windingAngles[theme] = new DOMMatrix(getComputedStyle(winding).transform).b;
 }
+ok('Fusion lab and Observatory share the clockwise torus tilt', windingAngles.lab > 0 && windingAngles.lab === windingAngles.space);
 // A mouse click leaves focus on the launcher: Esc must work there too.
 $('bLook').focus(); $('bLook').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); key('Escape');
 ok('Esc from launcher closes menu', $('looks').hidden && document.activeElement === $('bLook'));
