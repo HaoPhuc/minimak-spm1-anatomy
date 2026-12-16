@@ -1996,10 +1996,11 @@
   // first: Blueprint moves the view's controls in, and the first view is framed clear of them.
   try {
     const t = (/[#&]theme=(light|greyscale|blueprint|dark|night|lab|studio|space)(?:&|$)/.exec(location.hash) || [])[1] || localStorage.getItem('spm1-theme');
-    if (['lab','studio','space'].includes(t)) document.documentElement.dataset.theme = t;
     if (t === 'greyscale') document.documentElement.classList.add('greyscale');
     else if (t === 'blueprint' || t === 'night') document.documentElement.classList.add('blueprint');
     else if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('holo');
+    // Colour is the lab: the old white Colour (light) and the workspaces that went (studio, space) open it too.
+    else document.documentElement.dataset.theme = 'lab';
   } catch { if (matchMedia('(prefers-color-scheme: dark)').matches) document.documentElement.classList.add('holo'); }
 </script>
 <script type="importmap">
@@ -2051,10 +2052,7 @@
         <div class="ts-menu">
           <button type="button" id="bLook" aria-haspopup="true" aria-expanded="false" aria-controls="looks" title="Choose appearance"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg><span class="lbl" id="lookName">Colour</span><span class="lbl mode" aria-hidden="true">mode</span><i class="car" aria-hidden="true"></i></button>
           <div class="mb lookmenu" role="radiogroup" aria-label="Theme" id="looks" hidden>
-            <button type="button" role="radio" data-look="lab" aria-checked="false" tabindex="-1"><span class="swatch"></span><span class="lbl">Fusion lab</span></button>
-            <button type="button" role="radio" data-look="studio" aria-checked="false" tabindex="-1"><span class="swatch"></span><span class="lbl">Industrial studio</span></button>
-            <button type="button" role="radio" data-look="space" aria-checked="false" tabindex="-1"><span class="swatch"></span><span class="lbl">Observatory</span></button>
-            <button type="button" role="radio" data-look="light" aria-checked="false" tabindex="-1" title="Colour: the drawing in colour"><svg viewBox="0 0 16 16"><circle cx="6" cy="6.3" r="3.6"/><circle cx="10" cy="6.3" r="3.6"/><circle cx="8" cy="9.7" r="3.6"/></svg><span class="lbl">Colour</span></button>
+            <button type="button" role="radio" data-look="lab" aria-checked="false" tabindex="-1" title="Colour: the machine in colour, in the lab"><svg viewBox="0 0 16 16"><circle cx="6" cy="6.3" r="3.6"/><circle cx="10" cy="6.3" r="3.6"/><circle cx="8" cy="9.7" r="3.6"/></svg><span class="lbl">Colour</span></button>
             <button type="button" role="radio" data-look="greyscale" aria-checked="false" tabindex="-1" title="Greyscale: shaded in greys, with cast shadows"><svg viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1"/><path d="M1.5 3.5h4.3v9H1.5z" fill="currentColor"/><path d="M5.8 3.5h4.4v9H5.8z" fill="currentColor" fill-opacity=".45"/></svg><span class="lbl">Greyscale</span></button>
             <button type="button" role="radio" data-look="blueprint" aria-checked="false" tabindex="-1" title="Blueprint: white drafting lines on blue paper, with centre lines and dimensions"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="1"/><path d="M9.5 13.5v-3h5M4 6h5M4 6v4"/></svg><span class="lbl">Blueprint</span></button>
             <button type="button" role="radio" data-look="dark" aria-checked="false" tabindex="-1" title="Hologram: glowing blue on night"><svg viewBox="0 0 16 16"><path d="M8 1.8l5 2.9v6.6l-5 2.9-5-2.9V4.7zM3 4.7l5 2.9 5-2.9M8 7.6v6.6"/></svg><span class="lbl">Hologram</span></button>
@@ -2350,13 +2348,14 @@ document.documentElement.style.setProperty('--ui-scale', String(uiScale));
 // 'light' is the drawing in colour, 'greyscale' the greyscale drawing, 'blueprint' the blueprint and 'dark' the
 // hologram. With no choice saved, the system's light or dark setting picks between the light drawing and the hologram.
 // A theme that has gone (Night) maps to the one that took its place, in a saved choice and in a link.
-// These workspaces use the colour model, with their own lighting backdrop and controls.
-const WORKSPACES = { lab: 1, studio: 2, space: 3 };
-const LOOKS = ['light', 'greyscale', 'blueprint', 'dark', ...Object.keys(WORKSPACES)];
-const LOOK_GONE = { night: 'blueprint' };
+// Colour is the lab workspace: the colour model with its own lighting backdrop and controls. The white Colour (light)
+// and the Industrial studio and Observatory workspaces have gone, and open Colour.
+const WORKSPACES = { lab: 1 };
+const LOOKS = ['lab', 'greyscale', 'blueprint', 'dark'];
+const LOOK_GONE = { night: 'blueprint', light: 'lab', studio: 'lab', space: 'lab' };
 function appearanceName() {
   const t = document.documentElement.dataset.theme;
-  return LOOKS.includes(t) ? t : systemDark.matches ? 'dark' : 'light';
+  return LOOKS.includes(t) ? t : systemDark.matches ? 'dark' : 'lab';
 }
 function themeName() {
   const name = appearanceName();
@@ -3524,7 +3523,7 @@ const post = (() => {
         a += dot(a, a.yzx + 33.33);
         return fract((a.x + a.y) * a.z);
       }
-      // The laboratory and observatory share a single, stationary particle field.
+      // The laboratory's stationary particle field.
       float starsAt(vec2 px) {
         vec2 cell = px / 27.0;
         float star = scatter(floor(cell));
@@ -3563,25 +3562,14 @@ const post = (() => {
           vec2 dx = abs(fract(floorUV - 0.5) - 0.5) / max(fwidth(floorUV), vec2(0.001));
           float grid = 1.0 - smoothstep(0.0, 1.0, min(dx.x, dx.y));
           c += uGridC.rgb * grid * smoothstep(0.13, 0.36, z) * uGridC.a;
-        } else if (uWorkspace < 2.5) {
-          // Warm stock with a centre-registered dot grid and draughting crosses.
+        } else {
+          // Drafting stock with a centre-registered dot grid and draughting crosses (Greyscale's backdrop).
           c = mix(c,uStageGlow,exp(-4.2 * dot(p,p)));
           vec2 paper = px - size * 0.5;
           vec2 crosshair = abs(mod(paper + 60.0,120.0) - 60.0);
           float dots = 1.0 - smoothstep(0.35,1.25,length(mod(paper + 12.0,24.0) - 12.0));
           float plus = (1.0 - step(0.6,min(crosshair.x,crosshair.y))) * step(max(crosshair.x,crosshair.y),4.0);
           c = mix(c,uGridC.rgb,uGridC.a * max(dots,plus * 1.2));
-        } else {
-          // A static star field and an inclined band of plasma filaments.
-          float y = p.y - p.x * 0.26 + 0.06 * sin(7.0*p.x);
-          vec3 gas = mix(uStageGlow,vec3(0.89,0.21,0.62),smoothstep(-0.3,0.55,p.x));
-          c += gas * exp(-4.0 * dot(p,p)) * 0.52;
-          for (int i = 0; i < 4; i++) {
-            float f = float(i);
-            float h = y + 0.047 * sin(7.0*p.x+f*0.52) + 0.043 * f;
-            c += gas * (0.057 * exp(-abs(h)*13.0) + 0.05 * exp(-abs(h)*160.0));
-          }
-          c += vec3(0.76,0.9,1.0) * starsAt(px);
         }
         return c + grain * 0.024;
       }
@@ -3706,7 +3694,7 @@ const post = (() => {
             // Keep the bright floor marks visible against dark backgrounds.
             if (uWorkspace == 1.0) {
               col = mix(col, vec3(0.93,0.68,0.46), clamp((ratio.r - ratio.b) * 1.15, 0.0, 1.0));
-            } else if (uWorkspace == 3.0) col += max(0.0, ratio.g - ratio.r) * vec3(0.16,0.46,0.66);
+            }
           }
           vec3 c = mix(col, uInk, e * uInkAlpha);
           // Two tones of one hue: a soft light glow outside the part, a crisp line on its edge, pale under the pointer
@@ -7582,7 +7570,7 @@ function renderHelp(box) {
       ['Space', 'show or hide it'],
     ]],
     ['Theme buttons (one Tab stop)', [
-      ['← →', 'switch between Fusion lab, Industrial studio, Observatory, Colour, Greyscale, Blueprint and Hologram'],
+      ['← →', 'switch between Colour, Greyscale, Blueprint and Hologram'],
       ['Blueprint title-block chevron: click, Enter or Space', 'unfold or fold the title block; it starts folded and remembers your choice. While folded, its readout appears in the hint at the foot of the view on wide windows'],
     ]],
     ['Keys (click the model first; with single-letter keys off, only the arrows, Esc and Backspace)', [
@@ -7928,8 +7916,9 @@ function applyTheme() {
   const look = appearanceName();
   $('lookName').textContent = lookBtns.find(b => b.dataset.look === look).querySelector('.lbl').textContent;
   $('bLook').setAttribute('aria-label', 'Appearance: ' + $('lookName').textContent);
-  workspaceMode.value = WORKSPACES[look] || 0;
-  document.documentElement.classList.toggle('workbench', !!workspaceMode.value);
+  // Greyscale draws on the warm drafting paper (the backdrop's second kind) that Industrial studio had.
+  workspaceMode.value = WORKSPACES[look] || (t === 'greyscale' ? 2 : 0);
+  document.documentElement.classList.toggle('workbench', !!WORKSPACES[look]);
   const pal = THEME[t];
   holo = t === 'dark';
   greyscale = t === 'greyscale';
@@ -7977,7 +7966,7 @@ function applyTheme() {
   pu.uStageGlow.value.set(cv('--stage-glow') || pal.paper);
   pu.uGlowA.value = parseFloat(cv('--glow-a')) || 0;
   // The grid's colour, as --grid gives it: rgb(r g b / a), or none.
-  const gm = cv('--grid').match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*[\/,]\s*([\d.]+)/);
+  const gm = (cv('--paper-grid') || cv('--grid')).match(/rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*[\/,]\s*([\d.]+)/);
   pu.uGridC.value.set(gm ? gm[1] / 255 : 0, gm ? gm[2] / 255 : 0, gm ? gm[3] / 255 : 0, gm ? +gm[4] : 0);
   const ring = new THREE.Color(cv('--ring') || '#000000');
   shadow.uniforms.uRing.value.set(ring.r, ring.g, ring.b, holo ? 0 : parseFloat(cv('--ring-a')) || 0);

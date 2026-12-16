@@ -1,4 +1,6 @@
-const names = { lab: 'Fusion lab', studio: 'Industrial studio', space: 'Observatory', light: 'Colour', greyscale: 'Greyscale', blueprint: 'Blueprint', dark: 'Hologram' };
+// Four themes: Colour is the lab workspace. The white Colour, Industrial studio and Observatory have gone.
+const names = { lab: 'Colour', greyscale: 'Greyscale', blueprint: 'Blueprint', dark: 'Hologram' };
+ok('the menu offers the four themes only', [...$('looks').querySelectorAll('[data-look]')].map((b) => b.dataset.look).join() === Object.keys(names).join());
 const windingAngles = {};
 for (const [theme, name] of Object.entries(names)) {
   $('bLook').click();
@@ -8,11 +10,11 @@ for (const [theme, name] of Object.entries(names)) {
   ok(name + ': pick applies and names the theme', document.documentElement.dataset.theme === theme && $('lookName').textContent === name && b.getAttribute('aria-checked') === 'true');
   ok(name + ': pick closes and returns focus', $('looks').hidden && document.activeElement === $('bLook'));
   const winding = document.querySelector('.winding');
-  // Every theme but Colour and Hologram shows the winding plate: the three workspaces, Greyscale and Blueprint.
-  ok(name + ': winding diagram visibility', shown(winding) === ['lab', 'studio', 'space', 'greyscale', 'blueprint'].includes(theme));
+  // Every theme but Hologram shows the winding plate.
+  ok(name + ': winding diagram visibility', shown(winding) === ['lab', 'greyscale', 'blueprint'].includes(theme));
   if (shown(winding)) windingAngles[theme] = new DOMMatrix(getComputedStyle(winding).transform).b;
 }
-ok('Fusion lab and Observatory share the clockwise torus tilt', windingAngles.lab > 0 && windingAngles.lab === windingAngles.space);
+ok('Colour, Greyscale and Blueprint share the clockwise torus tilt', windingAngles.lab > 0 && windingAngles.lab === windingAngles.greyscale && windingAngles.lab === windingAngles.blueprint);
 // A mouse click leaves focus on the launcher: Esc must work there too.
 $('bLook').focus(); $('bLook').dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); key('Escape');
 ok('Esc from launcher closes menu', $('looks').hidden && document.activeElement === $('bLook'));
