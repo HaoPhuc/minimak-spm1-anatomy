@@ -111,4 +111,135 @@ A.handStop();
 await settled();
 ok('exit restores the study UI', $('handLayer').hidden && !document.body.classList.contains('hand-mode'));
 
+// ---- Review fixes ----
+A.handTest();
+await settled();
+A.select(null);
+feed([], 2);
+// The view has turned and zoomed since: find the pump again.
+pumpPoint = null;
+{
+  const r = R($('stage'));
+  for (let fy = 0.1; fy < 0.95 && !pumpPoint; fy += 0.02) {
+    for (let fx = 0.15; fx < 0.95; fx += 0.02) {
+      const hit = A.pickAt(r.left + fx * r.width, r.top + fy * r.height);
+      // Not under the hand mode's own buttons or preview, which the ring would point at instead.
+      const over = document.elementFromPoint(r.left + fx * r.width, r.top + fy * r.height);
+      if (hit && hit.part === 'pump' && !over?.closest('.hand-targets, .hand-exit, .hand-preview')) { pumpPoint = [fx, fy]; break; }
+    }
+  }
+}
+ok('the pump is still in view for the review checks', !!pumpPoint);
+
+// After a two-hand zoom, the hand still pinched must open before it can click.
+feed([handAt(pumpPoint[0] - 0.05, pumpPoint[1], 'point', true), handAt(pumpPoint[0] + 0.05, pumpPoint[1], 'point', true)], 4);
+feed([handAt(pumpPoint[0] - 0.08, pumpPoint[1], 'point', true), handAt(pumpPoint[0] + 0.08, pumpPoint[1], 'point', true)], 4);
+feed([handAt(pumpPoint[0] - 0.08, pumpPoint[1], 'point', true)], 30);
+feed([handAt(pumpPoint[0] - 0.08, pumpPoint[1])], 3);
+ok('releasing the last hand of a zoom selects nothing', !A.state.select && !A.iso.part, String(A.state.select));
+feed([], 2);
+
+// Closing the thumb to pinch does not move the ring off the part pointed at.
+feed([handAt(pumpPoint[0], pumpPoint[1])], 8);
+const ringBefore = { ...A.hand.tracker.cursor };
+feed([handAt(pumpPoint[0], pumpPoint[1], 'point', true)], 4);
+const ringAfter = A.hand.tracker.cursor;
+ok('starting a pinch keeps the ring still', Math.hypot(ringAfter.x - ringBefore.x, ringAfter.y - ringBefore.y) < 0.003);
+feed([handAt(pumpPoint[0], pumpPoint[1])], 3);
+A.select(null);
+feed([], 2);
+
+// A hand that enters as a fist and opens to point glides; it does not jump.
+feed([handAt(0.5, 0.5, 'fist')], 5);
+const fistRing = { ...A.hand.tracker.cursor };
+feed([handAt(0.5, 0.5)], 1);
+const openRing = A.hand.tracker.cursor;
+ok('opening a fist to point does not jump the ring', Math.hypot(openRing.x - fistRing.x, openRing.y - fistRing.y) < 0.03);
+feed([], 2);
+
+// A frame with a broken point is skipped and leaves the ring usable.
+feed([handAt(0.5, 0.5)], 3);
+feed([Array.from({ length: 21 }, () => ({ x: NaN, y: NaN }))], 1);
+feed([handAt(0.5, 0.5)], 3);
+ok('a broken frame does not break the ring', Number.isFinite(A.hand.tracker.cursor.x) && !$('handCursor').hidden);
+feed([], 2);
+
+// The part card is written only when its part changes, not on every frame.
+feed([handAt(pumpPoint[0], pumpPoint[1])], 4);
+let writes = 0;
+const watch = new MutationObserver((list) => { writes += list.length; });
+watch.observe($('handCard'), { subtree: true, childList: true, characterData: true, attributes: true });
+feed([handAt(pumpPoint[0], pumpPoint[1])], 30);
+await sleep(30);
+watch.disconnect();
+ok('a still ring does not rewrite the part card', writes === 0, String(writes));
+
+// Voice: "this" is the part under the ring.
+A.voice.speak = false;
+const asked = A.voiceCommand('What does this do?');
+ok('"what does this do?" answers for the part under the ring', asked.answer && asked.answer.partId === 'pump', `under the ring: ${A.hand.hoverPart}; answered: ${asked.answer && asked.answer.partId}`);
+A.voiceCommand('close');
+A.select(null);
+feed([], 2);
+
+// F and / do not bring the study UI back in hand mode.
+key('f', document.body);
+key('/', document.body);
+await settled();
+ok('F and / keep the study UI folded in hand mode', !A.panels.top && !A.panels.insp && A.hand.on);
+
+// Esc steps back like the open palm, and leaves hand mode only when nothing is left.
+A.select('pump');
+key('Escape', document.body);
+ok('Esc first clears the selection in hand mode', !A.state.select && A.hand.on);
+key('Escape', document.body);
+ok('Esc then leaves hand mode', !A.hand.on);
+
+// Calibration: pinching the four rings maps each ring back onto itself.
+A.handTest();
+await settled();
+$('bHandCalibrate').click();
+for (const [fx, fy] of [[0.06, 0.08], [0.94, 0.08], [0.94, 0.92], [0.06, 0.92]]) {
+  feed([handAt(fx, fy)], 6);
+  feed([handAt(fx, fy, 'point', true)], 3);
+  feed([handAt(fx, fy)], 3);
+}
+feed([handAt(0.06, 0.08)], 25);
+const calRing = A.hand.tracker.cursor;
+ok('after calibrating, pointing at a ring lands on it', Math.abs(calRing.x - 0.06) < 0.01 && Math.abs(calRing.y - 0.08) < 0.01, `${calRing.x.toFixed(3)},${calRing.y.toFixed(3)}`);
+localStorage.removeItem('spm1-hand-cal');
+A.handStop();
+await settled();
+
+// One camera at a time: a second Start while the first is opening opens nothing, and Exit stops it.
+const streams = [];
+const realGetUserMedia = navigator.mediaDevices.getUserMedia;
+navigator.mediaDevices.getUserMedia = async () => {
+  await sleep(300);
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 48; c.getContext('2d').fillRect(0, 0, 8, 8);
+  const stream = c.captureStream(5);
+  streams.push(stream);
+  return stream;
+};
+A.hand.landmarker = { detectForVideo: () => ({ landmarks: [] }) };
+localStorage.setItem('spm1-hand-profile', 'monitor');
+$('bHand').click();
+await sleep(30);
+$('bHandSetup').click();
+$('bHandStart').click();
+await sleep(1200);
+ok('a second Start opens no second camera', streams.length === 1, String(streams.length));
+A.handStop();
+await sleep(100);
+ok('exit stops every camera track', streams.every((st) => st.getTracks().every((tr) => tr.readyState === 'ended')));
+// Exit while the camera is still opening: the late camera stops itself.
+$('bHand').click();
+await sleep(30);
+A.handStop();
+await sleep(600);
+ok('a camera that opens after exit stops itself', streams.length === 2 && streams[1].getTracks().every((tr) => tr.readyState === 'ended'));
+navigator.mediaDevices.getUserMedia = realGetUserMedia;
+localStorage.removeItem('spm1-hand-profile');
+
 return finish();
