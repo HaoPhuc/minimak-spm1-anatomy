@@ -2205,7 +2205,7 @@
         <h3>Hand control</h3>
         <p>Point to hover, pinch to select (pinch again to inspect), pinch and drag to turn,
         fist and drag to pan, two pinching hands to zoom, open palm held still to step back,
-        swipe an open palm sideways for the next piece. Video is processed on this device only
+        swipe an open palm sideways for the next piece, and hold a V sign (index and middle finger) to start or stop voice control. Video is processed on this device only
         and never uploaded; the preview stays visible while the camera is on.</p>
         <div class="profiles" id="handProfiles"></div>
         <button type="button" class="start" id="bHandStart">Start camera</button>
@@ -7369,6 +7369,7 @@ function renderHelp(box) {
       ['Fist and drag', 'pan'],
       ['Two hands, both pinching, move apart or together', 'zoom'],
       ['Open palm held still', 'step back one level, as Esc. Swipe it sideways while inspecting for the previous or next piece'],
+      ['V sign held still (index and middle finger)', 'start or stop voice control, since the keyboard is out of reach in hand mode'],
       ['Calibrate (in the camera preview)', 'point at each corner ring and pinch, so the comfortable reach in front of your camera maps to the whole view'],
     ]],
     ['Made of rows', [
@@ -9349,7 +9350,8 @@ function handTargetAt(x, y) {
   return elAt?.closest?.('[data-hand-target], #bHandExit') || null;
 }
 const GESTURE_WORDS = { point: 'Pointing — pinch to select', pinch: 'Pinching', fist: 'Fist — drag to pan',
-  open: 'Open palm — hold still to step back', zoom: 'Two hands — zoom', hand: 'Hand seen' };
+  open: 'Open palm — hold still to step back', vee: 'V sign — hold to toggle voice',
+  zoom: 'Two hands — zoom', hand: 'Hand seen' };
 function handleHandEvents(events) {
   for (const event of events) {
     if (event.type === 'hover') {
@@ -9416,6 +9418,12 @@ function handleHandEvents(events) {
       else if (iso.part) endInspect();
       else select(null);
       announce('Back one level.');
+    } else if (event.type === 'voice') {
+      // The keyboard is out of reach in hand mode, so the V sign is the
+      // voice switch: raise it to listen, raise it again to stop.
+      if (voice.listening) { stopListening(); setVoiceState('Stopped listening.'); }
+      else startListening();
+      announce(voice.listening ? 'Voice control listening.' : 'Voice control ready.');
     } else if (event.type === 'swipe') {
       if (iso.part) stepPiece(event.dir);
     } else if (event.type === 'lost') {

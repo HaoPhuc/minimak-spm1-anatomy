@@ -14,7 +14,7 @@ function handAt(fx, fy, pose = 'point', pinch = false) {
   const lm = Array.from({ length: 21 }, () => ({ x: cx, y: cy }));
   lm[0] = { x: cx, y: cy + 0.18 };
   const fingers = { index: [5, 8, -0.045], middle: [9, 12, -0.015], ring: [13, 16, 0.015], pinky: [17, 20, 0.045] };
-  const extended = { point: ['index'], open: ['index', 'middle', 'ring', 'pinky'], fist: [] }[pose] || ['index'];
+  const extended = { point: ['index'], vee: ['index', 'middle'], open: ['index', 'middle', 'ring', 'pinky'], fist: [] }[pose] || ['index'];
   for (const [name, [mcp, tip, off]] of Object.entries(fingers)) {
     lm[mcp] = { x: cx + off, y: cy + 0.02 };
     lm[tip] = extended.includes(name) ? { x: cx + off, y: cy - 0.12 } : { x: cx + off, y: cy + 0.08 };
@@ -90,6 +90,11 @@ const zoomBefore = A.goal.zoom;
 feed([handAt(0.42, 0.5, 'point', true), handAt(0.58, 0.5, 'point', true)], 2);
 feed([handAt(0.36, 0.5, 'point', true), handAt(0.64, 0.5, 'point', true)], 3);
 ok('two hands zoom', A.goal.zoom > zoomBefore, `${zoomBefore} -> ${A.goal.zoom}`);
+
+// A held V sign toggles voice control without the keyboard.
+feed([handAt(0.5, 0.5, 'vee')], 30);
+ok('V sign opens voice control', !$('voiceBar').hidden);
+A.voiceCommand('close');
 
 // Losing the hand hides the cursor and clicks nothing.
 feed([], 2);

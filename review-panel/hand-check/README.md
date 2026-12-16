@@ -12,5 +12,5 @@ MediaPipe needs a real camera, so the checks feed synthetic landmark fixtures th
 hand mode folds the study UI away, pointing names the pump, pinch selects, pinch again inspects,
 pinch-drag orbits, a one-frame false pinch clicks nothing, an open palm steps back, pinching the
 Explode edge target explodes, two pinching hands zoom, a lost hand hides the cursor, and exit
-restores the study UI. Desktop and phone, 16 checks each including the no-console-errors line.
+restores the study UI. Desktop and phone, 17 checks each including the no-console-errors line.
 `out/` is not committed.

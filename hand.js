@@ -42,6 +42,7 @@
     let gesture = 'hand';
     if (extended.index && extended.middle && extended.ring && extended.pinky) gesture = 'open';
     else if (!extended.index && !extended.middle && !extended.ring && !extended.pinky) gesture = 'fist';
+    else if (extended.index && extended.middle && !extended.ring && !extended.pinky) gesture = 'vee';
     else if (extended.index && !extended.middle && !extended.ring) gesture = 'point';
     return {
       // Mirrored: raising your right hand moves the cursor right.
@@ -70,6 +71,8 @@
     let palmArmed = true;
     let lastBack = -1e9;
     let lastSwipe = -1e9;
+    let veeSince = null;
+    let veeArmed = true;
     let lost = true;
 
     const map = (raw) => ({
@@ -85,7 +88,7 @@
           if (pinching) events.push({ type: 'pinchEnd', ...cursor, moved: pinchMoved, cancelled: true });
           events.push({ type: 'lost' });
         }
-        lost = true; pinching = false; pinchFrames = 0; zoomDist = null; palmSince = null;
+        lost = true; pinching = false; pinchFrames = 0; zoomDist = null; palmSince = null; veeSince = null;
         cursor = null; lastRaw = null; lastT = t;
         return events;
       }
@@ -148,6 +151,19 @@
 
       if (!pinching && hand.gesture === 'fist' && (dx || dy)) {
         events.push({ type: 'pan', ...cursor, dx, dy });
+      }
+
+      // V sign held still: voice control, for when the keyboard is out of
+      // reach. Fires once per raise, like the open palm.
+      if (!pinching && hand.gesture === 'vee' && speed < 0.3) {
+        if (veeSince == null) veeSince = t;
+        if (veeArmed && t - veeSince > 550) {
+          veeArmed = false;
+          events.push({ type: 'voice', ...cursor });
+        }
+      } else {
+        veeSince = null;
+        if (hand.gesture !== 'vee') veeArmed = true;
       }
 
       // Open palm: held still, it steps back; swept sideways, it swipes.
