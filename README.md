@@ -111,9 +111,15 @@ The command parser and answer retrieval are in [`voice.js`](voice.js), kept free
 
 ### Hand control
 
-**Hand** on the top bar (or `X`) turns the webcam into the pointer. It is for a laptop or a big screen, so a phone's top bar leaves it out. It is not mouse emulation over the study UI: the panel, top bar and tool bar fold away, the model takes the view, and a cursor ring follows your index finger over a few large edge targets. Point to hover (the part lights and is named, with a card giving its first lines), pinch and release to select, pinch again on the selected part to inspect it, pinch and drag to turn, fist and drag to pan, two pinching hands moving apart or together to zoom, an open palm held still to step back as Esc does, and an open-palm swipe sideways while inspecting for the previous or next piece, and a held V sign (index and middle finger) to start or stop voice control, since the keyboard is out of reach in hand mode. The edge targets are Explode, Cutaway, Home and Voice, or while inspecting Take apart, Ghost, previous/next piece and Done; voice stays available for naming parts and asking questions. Esc steps back the same way as the open palm and leaves hand mode once nothing is left to step back; in hand mode, “this” and “it” in a voice command mean the part under the ring.
+On a laptop or larger display, press **X** or choose **Hand**. Choose your screen profile and start the camera. The webcam needs HTTPS or localhost. The page loads MediaPipe’s Hand Landmarker on first use and processes video on your device. The preview stays visible while the camera is running. **Exit hand mode** stops the camera.
 
-Tracking is MediaPipe's Hand Landmarker, loaded lazily from a CDN the first time hand mode starts, running on the device: no account, no API key, and no video leaves the machine. The camera preview with the hand skeleton stays visible while the camera is on, and exiting stops the camera tracks at once. The camera needs HTTPS or localhost, as the microphone does. Setup asks for the screen (laptop webcam, external monitor, or big screen/projector), which sets the comfortable reach in front of the camera that maps to the whole view and the target size; **Calibrate** in the preview refines that reach by pointing at four corner rings and pinching. The gesture state machine is in [`hand.js`](hand.js), kept free of DOM and three.js code like `voice.js`, so it is checked with synthetic landmark fixtures and no camera.
+- **Point** to see a part’s name. Hold the ring still on the same part for half a second to select it, then **pinch** to inspect. Point at an edge button and pinch to use it. During inspection use Previous piece, Next piece and Done.
+- **Curve your fingers around an imaginary apple** to turn the machine. **Close your fist** to pan. Hold either pose for 0.2 seconds before moving. The front follows your hand.
+- **Open your palm** to release immediately. A brief tracking glitch pauses a turn or pan for up to 180 ms. If your grip returns nearby, movement resumes from that position.
+- **Make two apple grips** and spread them to zoom in or bring them together to zoom out. Close both hands into fists and move them together to pan at the new scale. Open either palm to stop.
+- **Hold a V sign** with your index and middle fingers to switch voice control on or off.
+
+**Calibrate** is optional. Point at each corner ring and pinch. Then present one hand and hold each pose still until the prompt advances, in order from open palm to apple grip to fist. Your browser saves the profile, reach limits and three finger-bend values. **Cancel** or **Esc** keeps your previous settings. See [hand.js](hand.js) for the gesture rules.
 
 ### Install
 
@@ -145,7 +151,7 @@ node review-panel/shot.mjs . review-panel/hand-check/checks.json review-panel/ha
 - [`review-panel/guide-check/`](review-panel/guide-check/README.md): the viewport example on desktop, with reduced motion and on a phone; 61 checks.
 - [`review-panel/install-check/`](review-panel/install-check/README.md): the joint data against the model, the kit's arithmetic, Install on screen, keyboard, three layouts, print and the A4 and Letter PDFs; 111 checks.
 - [`review-panel/voice-check/`](review-panel/voice-check/README.md): voice transcripts driven through the page — go to, inspect, take apart, grounded questions, explode, reset, views and the typed fallback; 22 checks each on desktop and phone.
-- [`review-panel/hand-check/`](review-panel/hand-check/README.md): synthetic hand landmarks driven through the page — hover, pinch select and inspect, pinch-drag orbit, false-pinch rejection, open-palm back one level at a time, edge targets, two-hand zoom, lost hand and exit, then one camera at a time, calibration, the zoom release, Esc and voice in hand mode; 31 checks each on desktop and phone.
+- [Hand checks](review-panel/hand-check/README.md) exercise selection, inspection, grip and fist movement, release, zoom with two apple grips, calibration, voice, preview alignment and tracking loss with synthetic landmarks.
 
 ### Words explained where they are used
 
@@ -285,7 +291,7 @@ Arrows turn, Shift+arrows pan, `+`/`−` zoom, `0` resets, `A` fits everything, 
 | [`review-panel/install-check/`](review-panel/install-check/README.md) | Install: joint data, kit arithmetic, screen, keyboard, layouts, print and PDFs: 111 checks |
 | [`review-panel/desk-check/`](review-panel/desk-check/README.md) | How a run works and old desk links: 28 checks |
 | [`review-panel/voice-check/`](review-panel/voice-check/README.md) | Voice commands and grounded questions, desktop and phone: 22 checks each |
-| [`review-panel/hand-check/`](review-panel/hand-check/README.md) | Hand gestures from synthetic landmarks, desktop and phone: 31 checks each |
+| [`review-panel/hand-check/`](review-panel/hand-check/README.md) | Hand gestures from synthetic landmarks on desktop and phone |
 | [`docs/user-guide.pdf`](docs/user-guide.pdf) | The user guide. [`docs/guide/`](docs/guide/README.md) has its page, the scenarios its screenshots are taken from, and how to print it again |
 
 ## Sources

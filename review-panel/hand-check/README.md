@@ -7,15 +7,26 @@ checked, `PASS` or `FAIL`. From the repository's root:
 node review-panel/shot.mjs . review-panel/hand-check/checks.json review-panel/hand-check/out
 ```
 
-MediaPipe needs a real camera, so the checks feed synthetic landmark fixtures through
-`__spm1.handLandmarks`, the same entry point the camera loop uses, and assert what the page does:
-hand mode folds the study UI away, pointing names the pump, pinch selects, pinch again inspects,
-pinch-drag orbits, a one-frame false pinch clicks nothing, an open palm steps back, pinching the
-Explode edge target explodes, two pinching hands zoom, a lost hand hides the cursor, and exit
-restores the study UI. Then the fixes from an adversarial review: releasing the last hand of a zoom
-clicks nothing, starting a pinch and opening a fist do not move the ring, a broken frame is
-skipped, a still ring does not rewrite the part card, "what does this do?" means the part under
-the ring, F and / keep the study UI folded, Esc steps back before it leaves hand mode, a
-calibrated ring lands on its ring, and only one camera opens and every camera stops on exit.
-Desktop and phone, 31 checks each including the no-console-errors line.
+The checks feed synthetic landmarks through `__spm1.handLandmarks`, the same entry point
+the camera loop uses. They cover pointing and holding to select, pinching to inspect or
+press a button, turning with an apple grip, panning with a fist, releasing with an open
+palm, zooming with two apple grips, switching to two fists to pan, relaxed pointing,
+voice control and restoring the study view.
+
+Pointing checks replay noisy holds, small adjustments, sweeps and stops at 24, 30 and
+60 frames per second. They measure frame-to-frame cursor movement in a 1440 × 900
+reference view. These are simulated inputs, so they do not measure webcam accuracy.
+
+The scenarios also check finger depth, wide and uneven grips, fast movement, recovery
+from brief interruptions without another hold, personal calibration, false triggers, tracking loss, wrapped status text
+and mirrored fingertip placement on 4:3, widescreen and portrait feeds. A simulated
+camera exercises irregular frame timing, duplicate frames, stalls and cancellation.
+They run without webcam access. Try the poses on a live camera to evaluate recognition
+under your own lighting and at your normal distance from the screen.
 `out/` is not committed.
+
+For live testing, `window.__spm1.hand.stats` holds counters for the current or most
+recent hand session. Compare callback gaps above 100 ms and stalls at 200 ms with
+detection time, transitions to zero hands, unclear poses and pauses during a drag.
+A transition to zero hands also counts deliberately lowering the hand. The counters
+reset on entering hand mode and contain no images or landmark coordinates.

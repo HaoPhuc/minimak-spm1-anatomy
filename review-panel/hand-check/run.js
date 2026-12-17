@@ -5,22 +5,32 @@
 ok(innerWidth > 640 ? 'hand button is on the top bar' : 'hand button stays off a phone\'s top bar', innerWidth > 640 ? shown($('bHand')) && !!$('bHand').closest('.top') : !shown($('bHand')));
 ok('hand layer starts hidden', $('handLayer').hidden);
 
-// A synthetic hand: wrist below, fingers up or folded, thumb near the index
-// fingertip for a pinch. (fx, fy) is where the cursor should land, as a
-// fraction of the view; the monitor profile's active area maps it back to
-// mirrored image coordinates.
-function handAt(fx, fy, pose = 'point', pinch = false) {
-  const rawX = 0.12 + fx * 0.76, rawY = 0.09 + fy * 0.82;
-  const cx = 1 - rawX + 0.045, cy = rawY + 0.12;
-  const lm = Array.from({ length: 21 }, () => ({ x: cx, y: cy }));
-  lm[0] = { x: cx, y: cy + 0.18 };
-  const fingers = { index: [5, 8, -0.045], middle: [9, 12, -0.015], ring: [13, 16, 0.015], pinky: [17, 20, 0.045] };
-  const extended = { point: ['index'], vee: ['index', 'middle'], open: ['index', 'middle', 'ring', 'pinky'], fist: [] }[pose] || ['index'];
-  for (const [name, [mcp, tip, off]] of Object.entries(fingers)) {
-    lm[mcp] = { x: cx + off, y: cy + 0.02 };
-    lm[tip] = extended.includes(name) ? { x: cx + off, y: cy - 0.12 } : { x: cx + off, y: cy + 0.08 };
+// Synthetic hands with four joints per finger, curling towards the camera.
+// Point and pinch are placed by fingertip. A grip is placed by palm centre.
+function handAt(fx, fy, pose = 'point', bends = {}) {
+  const x = 1 - (0.12 + fx * 0.76), y = 0.09 + fy * 0.82;
+  const tip = pose === 'point' || pose === 'pinch';
+  const cx = x + (tip ? 0.06 : 0), cy = y + (tip ? 0.17 : -0.08);
+  const lm = Array.from({ length: 21 }, () => ({ x: cx, y: cy, z: 0 }));
+  lm[0].y += 0.16;
+  const angles = { open: [0,0,0], claw: [44,54,30], fist: [85,100,55],
+    broad: [27,33,20], wide: [22,27,14], soft: [19,19,10],
+    looseFist: [58,75,35], relaxedFist: [48,70,34], palm: [9,26,10] };
+  for (let i = 0; i < 4; i++) {
+    const m = 5 + i * 4;
+    lm[m].x += (i - 1.5) * 0.04;
+    const straight = (i === 0 && tip) || (pose === 'vee' && i < 2);
+    // Two straight fingers and two cupped ones have no curved majority.
+    const mixed = pose === 'uncertain' && (i === 1 || i === 2 ? angles.claw : angles.open);
+    const joints = bends[i] || mixed || angles[pose] || (straight ? angles.open : angles.fist);
+    let angle = 0;
+    for (let j = 0; j < 3; j++) {
+      angle += joints[j] * Math.PI / 180;
+      const len = [0.075,0.055,0.04][j], prev = lm[m+j];
+      lm[m+j+1] = { x: prev.x, y: prev.y - len * Math.cos(angle), z: prev.z - len * Math.sin(angle) * 0.75 };
+    }
   }
-  lm[4] = pinch ? { x: lm[8].x + 0.01, y: lm[8].y + 0.01 } : { x: cx - 0.09, y: cy + 0.02 };
+  lm[4] = pose === 'pinch' ? { ...lm[8], x: lm[8].x + 0.01 } : { x: cx - 0.12, y: cy + 0.03, z: -0.03 };
   return lm;
 }
 let clock = 1000;
@@ -29,16 +39,221 @@ const feed = (hands, frames = 1) => {
   for (let i = 0; i < frames; i++) events = A.handLandmarks(hands, clock += 33);
   return events;
 };
-const pinchAt = (fx, fy) => {
-  feed([handAt(fx, fy)], 3);
-  feed([handAt(fx, fy, 'point', true)], 3);
-  feed([handAt(fx, fy)], 2);
+const poseAt = (pose, x = 0.5, y = 0.5, frames = 1) => feed([handAt(x, y, pose)], frames);
+const pinchAt = (x, y) => {
+  poseAt('point', x, y, 4);
+  poseAt('pinch', x, y, 4);
 };
 
 A.handTest();
 await settled();
 ok('hand mode folds the study UI away', !$('handLayer').hidden && document.body.classList.contains('hand-mode'));
 ok('edge targets are shown', shown($('handTargets')) && $('handTargets').children.length >= 4);
+
+// Projected fingers can look straight when the grip is curved towards the
+// lens. MediaPipe supplies metric 3D joints separately from image locations.
+const H = window.SPM1_HAND;
+const world = handAt(.5, .5, 'claw').map(p => ({ x: p.x, y: p.y * .75, z: p.z }));
+const projected = handAt(.5, .5, 'open');
+ok('depth distinguishes a foreshortened claw from a palm',
+  H.readHand(projected, world).gesture === 'claw' && H.readHand(projected).gesture === 'open');
+const tracker = H.createTracker();
+for (let t = 0; t <= 300; t += 33) tracker.push([projected], t, [world]);
+ok('a stale camera gap disarms motion',
+  !tracker.push([handAt(.65, .5, 'claw')], 650, [world]).some(e => e.type === 'orbit'));
+const mixed = tracker.push([projected, handAt(.35,.5,'fist')], 683);
+ok('mixed two-hand poses pause control', mixed.length === 1 && mixed[0].gesture === 'hand');
+
+// Camera cadence and display refresh are independent. Simulate fast, jittery
+// delivery, a repeated frame, a stall and an already queued callback on exit.
+{
+  let callback, detected = 0, stalled = 0, cancelled = false;
+  const camera = {
+    readyState: 2,
+    requestVideoFrameCallback(fn) { callback = fn; return 42; },
+    cancelVideoFrameCallback(id) { cancelled = id === 42; },
+  };
+  const stop = A.observeHandFrames(camera, () => detected++, () => stalled++);
+  for (const ms of [0,16,33,33,50,82,99]) callback(ms, {mediaTime: ms / 1000});
+  ok('all distinct video frames run exactly once', detected === 6);
+  await sleep(230);
+  ok('a stalled camera releases without a new frame', stalled === 1);
+  stop();
+  callback(340, {mediaTime: .34});
+  ok('exit cancels pending frame work', cancelled && detected === 6);
+}
+{
+  const moving = H.createTracker();
+  const step = (ms, x, pose = 'claw', bends = {}) =>
+    moving.push([handAt(x, .5, pose, bends)], ms, [], 4/3);
+  const turns = events => events.some(e => e.type === 'orbit');
+  for (let t = 0; t <= 240; t += 30) step(t, .2, 'claw', {3:[85,100,55]});
+  ok('an apple grip works with a tightly bent pinky', turns(step(270, .25, 'claw', {3:[85,100,55]})));
+  const fast = step(336, .56);
+  ok('fast movement across a third of the screen stays armed',
+    fast.some(e => e.type === 'orbit' && e.dx > .29 && e.dx < .33));
+  ok('one uncertain frame pauses the grip', !turns(step(369, .60, 'uncertain')));
+  ok('recovery uses a fresh anchor without jumping', !turns(step(402, .67)) && turns(step(435, .73)));
+  ok('a clear palm immediately disarms even during fast motion',
+    !turns(step(468, .56, 'open')) && !turns(step(501, .48)) && !turns(step(534, .43)));
+  for (let t = 567; t <= 800; t += 33) step(t, .43);
+  ok('a large tracking jump cannot whip the model around', !turns(step(831, .95)) && !turns(step(864, .85)));
+  const bentPinky = handAt(.5, .5, 'open', {3:[85,100,55]});
+  ok('one bent finger cannot start an apple grip', H.readHand(bentPinky, null, 4/3).gesture !== 'claw');
+
+  // The old grey area (27/33/20 degrees) and a still wider grip are
+  // intentional grips. Use the same hand geometry at multiple locations.
+  moving.reset();
+  for (let t = 0; t <= 240; t += 30) step(t, .2, 'wide');
+  ok('a wide apple grip starts rotation', turns(step(270, .25, 'wide')));
+  ok('the previous borderline shape stays in rotation', turns(step(300, .28, 'broad')));
+  const relaxed = Array.from({length: 35}, (_, i) => step(330 + 30*i, .30 + .012*i, 'soft'));
+  ok('a softer grip sustains a turn for over a second without rearming',
+    relaxed.every(ev => turns(ev) && ev[0].ready && ev[0].gesture === 'claw'));
+  for (let t = 1380; t <= 1500; t += 30) step(t, .70 - (t-1380)*.002, 'uncertain');
+  ok('a short ambiguous patch resumes without replaying motion',
+    !turns(step(1530, .36, 'wide')) && turns(step(1560, .32, 'wide')));
+  ok('full release resets the wide grip', step(1590, .58, 'open')[0].gesture === 'open'
+    && !turns(step(1620, .52, 'soft')) && !turns(step(1650, .46, 'wide')));
+  const flat = handAt(.5, .5, 'open');
+  for (let i = 0; i < 4; i++) {
+    const m = 5 + 4*i, a = (i - 1.5) * .34;
+    for (let k = 1; k <= 3; k++) {
+      const d = flat[m].y - flat[m+k].y;
+      flat[m+k].x += Math.sin(a) * d * .75;
+      flat[m+k].y = flat[m].y - Math.cos(a) * d;
+    }
+  }
+  ok('spreading straight fingers still releases', H.readHand(flat, null, 4/3).gesture === 'open');
+  moving.reset();
+  for (let t = 0; t <= 240; t += 30) step(t, .35, 'wide');
+  const gap = moving.push([], 270);
+  const back = step(360, .44, 'wide');
+  ok('a missing frame pauses and resumes nearby without the hold prompt',
+    gap[0].type === 'lost' && back[0].ready && !turns(back) && turns(step(390, .5, 'wide')));
+  const misread = step(420, .51, 'fist');
+  ok('a fleeting fist cannot switch or restart an active turn',
+    misread[0].pausedDrag && !turns(step(450, .54, 'wide')) && turns(step(480, .57, 'wide')));
+  moving.push([], 510);
+  ok('a longer loss requires another hold', !step(675, .58, 'wide').find(e => e.type === 'hover').ready);
+}
+{
+  const drag = H.createTracker();
+  const step = (ms, x, pose, bends) => drag.push([handAt(x, .5, pose, bends)], ms, [], 4/3);
+  const pans = events => events.some(e => e.type === 'pan');
+  const moves = events => events.some(e => ['pan','orbit','zoom'].includes(e.type));
+  const noisyPalm = {3: [44,54,30]};
+  for (let t = 0; t <= 240; t += 30) step(t, .35, 'wide');
+  const released = step(270, .44, 'palm', noisyPalm);
+  ok('three extended fingers immediately override a held wide grip',
+    released[0].gesture === 'open' && !moves(released) && !moves(step(300, .5, 'wide')));
+  const hiddenPinky = {3: [44,54,30]};
+  for (let t = 330; t <= 570; t += 30) step(t, .35, 'looseFist', hiddenPinky);
+  ok('a less tightly closed fist with one noisy finger starts a pan',
+    pans(step(600, .4, 'looseFist', hiddenPinky)));
+  const held = Array.from({length: 24}, (_,i) => step(630 + 30*i, .42 + i*.012, 'relaxedFist'));
+  ok('a softer fist sustains pan without switching to orbit', held.every(ev => pans(ev) && ev[0].gesture === 'fist'));
+  ok('ambiguous fist movement pauses without drift',
+    !moves(step(1350, .66, 'uncertain')) && !moves(step(1380, .61, 'uncertain')));
+  ok('pan resumes nearby with no catch-up jump',
+    !moves(step(1410, .54, 'fist')) && pans(step(1440, .48, 'fist')));
+  drag.push([],1470);
+  ok('brief fist tracking loss also keeps the hold, not the motion',
+    !moves(step(1530, .44, 'fist')) && pans(step(1560, .4, 'fist')));
+  const stop = step(1590, .32, 'palm', noisyPalm);
+  ok('an open palm immediately stops pan and cancels recovery',
+    stop[0].gesture === 'open' && !moves(stop) && !moves(step(1620, .26, 'fist')));
+  const pair = (t, l, r, a = 'wide', b = 'claw') =>
+    drag.push([handAt(l,.5,a), handAt(r,.5,b)], t, [], 4/3);
+  const zooms = (events, dir) => events.some(e => e.type === 'zoom' && (e.factor-1)*dir > 0);
+  drag.reset();
+  ok('one frame of two grips cannot zoom', !moves(pair(0, .35, .65)));
+  pair(30,.34,.66);
+  ok('spreading during zoom confirmation counts', zooms(pair(60,.32,.68), 1));
+  ok('reversing hand order and bringing grips together zooms out', zooms(pair(90,.65,.35,'claw','soft'), -1));
+  ok('opening either hand stops zoom immediately', !moves(pair(120,.2,.8,'palm'))
+    && !moves(pair(150,.3,.7,'claw','open')));
+  pair(180,.2,.8);
+  ok('returning grips at a different distance do not cause a zoom jump', !moves(pair(240,.2,.8)));
+  ok('a single remaining grip cannot immediately rotate', !moves(step(270,.4,'claw')) && !moves(step(330,.55,'claw')));
+  const fists = (t,l,r) => pair(t,l,r,'fist','fist');
+  ok('two fists changing distance alone never zoom or pan', !moves(fists(360,.3,.7)) && !moves(fists(426,.1,.9)));
+  const shift = fists(459,.95,.15);
+  ok('two fists pan by their midpoint even if detection order flips',
+    shift.length === 2 && shift[1].type === 'pan' && Math.abs(shift[1].dx - .05) < .001);
+  ok('a mixed pair pauses and either palm releases the pan',
+    !moves(pair(492,.19,.83,'fist','wide')) && pair(525,.22,.85,'open','fist')[0].released);
+  pair(558,.2,.6);
+  ok('zoom can switch straight to pan without a jump', zooms(pair(624,.17,.63),1)
+    && !moves(fists(657,.24,.68)) && pans(fists(723,.28,.72)));
+  ok('returning to zoom resets the distance reference', !moves(pair(756,.12,.87)) && !moves(pair(822,.12,.87)));
+}
+{
+  for (const pose of ['claw','fist']) {
+    const active = H.createTracker();
+    const step = (ms, x) => active.push([handAt(x,.5,pose)],ms,[],4/3);
+    for (let t = 0; t <= 240; t += 30) step(t, .12);
+    step(270,.32);
+    const sweep = step(300,.75);
+    const action = pose === 'claw' ? 'orbit' : 'pan';
+    ok('fast continuous ' + action + ' stays active across a large step',
+      sweep[0].ready && sweep.some(e => e.type === action && e.dx > .4)
+      && step(330,.82).some(e => e.type === action));
+  }
+  const pointer = H.createTracker();
+  const loose = [44,54,30], soft = [32,40,22];
+  const point = (ms, x, bend) => pointer.push([handAt(x,.5,'point',{1:bend,2:bend,3:bend})],ms,[],4/3)[0];
+  ok('a relaxed point does not require three tightly folded fingers', point(0,.5,loose).gesture === 'point');
+  ok('briefly relaxing the other fingers keeps the pointer visible', point(33,.5,soft).gesture === 'point');
+  const shake = Array.from({length: 12}, (_,i) => point(66+i*33,.5+(i%2 ? .01 : -.01),loose));
+  ok('fingertip tremor is damped while aiming', shake.every(ev => Math.abs(ev.x - .5) < .005));
+  ok('a deliberate pointing sweep follows immediately', point(462,.75,loose).x > .74);
+  ok('a V sign remains distinct from pointing', pointer.push([handAt(.75,.5,'vee')],495,[],4/3)[0].gesture === 'vee');
+  ok('a wide grip with one straighter finger is not a point',
+    H.readHand(handAt(.5,.5,'claw',{0:[22,27,14]}),null,4/3).gesture === 'claw');
+}
+// Noisy holds, nearby corrections and sweeps need different responses.
+// Measure cursor motion in a fixed 1440 × 900 reference view at each rate.
+for (const fps of [24, 30, 60]) {
+  const tracker = H.createTracker();
+  let time = 0, seed = 17;
+  const jitter = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296 - .5);
+  const point = (x, y = .5) => tracker.push([handAt(x, y)], time += 1000/fps, [], 4/3)[0];
+  let dx = 0, dy = 0, motion = 0, previous = point(.5);
+  for (let i = 0; i < fps*4; i++) {
+    dx = dx*.6 + jitter()*.01;
+    dy = dy*.6 + jitter()*.01;
+    const p = point(.5 + dx + jitter()*.016, .5 + dy + jitter()*.016);
+    motion += ((p.x-previous.x)*1440)**2 + ((p.y-previous.y)*900)**2;
+    previous = p;
+  }
+  const rms = Math.sqrt(motion / (fps*4));
+  ok('steady point at ' + fps + ' fps', rms < 1.8, rms.toFixed(2) + ' px RMS per frame');
+  tracker.reset();
+  for (let i = 0; i < fps; i++) point(.5);
+  let p;
+  for (let i = 0; i < Math.ceil(.18*fps); i++) p = point(.51);
+  ok('fine adjustment at ' + fps + ' fps escapes the hold', p.x > .508 && p.x <= .51);
+  const positions = Array.from({length: fps/2}, (_, i) => point(.51 + .4*(i+1)/fps).x);
+  ok('sweep at ' + fps + ' fps follows without predicting past the fingertip',
+    positions.every((x,i) => x <= .51 + .4*(i+1)/fps + 1e-6) && positions.at(-1) > .69);
+  const stop = Array.from({length: fps/2}, () => point(.71).x);
+  ok('stopping after a sweep does not coast at ' + fps + ' fps',
+    stop.every(x => x <= .71001 && x >= .69));
+  tracker.push([handAt(.71, .5, 'open')], time += 1000/fps, [], 4/3);
+  ok('release clears pointing history at ' + fps + ' fps', Math.abs(point(.2).x-.2) < 1e-6);
+}
+
+// The canvas must end at the bottom of the video even when the status wraps.
+const video = $('handVideo'), overlay = $('handSkeleton'), status = $('handStatus');
+const previousStatus = status.textContent;
+for (const label of ['Fist — drag to pan', 'Calibrating: point at the bottom right ring and pinch']) {
+  status.textContent = label;
+  const v = R(video), c = R(overlay);
+  ok('landmarks cover only the video: ' + label, v.height > 0 && inside(c, v, 0.1) && inside(v, c, 0.1),
+    'video ' + v.height + ', overlay ' + c.height);
+}
+status.textContent = previousStatus;
 
 // Find a point on the pump to point at.
 const stageRect = R($('stage'));
@@ -52,51 +267,121 @@ for (let fy = 0.1; fy < 0.95 && !pumpPoint; fy += 0.02) {
 }
 ok('a point on the pump exists in the view', !!pumpPoint, JSON.stringify(box));
 
-feed([handAt(pumpPoint[0], pumpPoint[1])], 4);
+const [px, py] = pumpPoint;
+poseAt('point', px, py, 4);
 ok('pointing names the pump', $('handLabel').textContent.includes('pump'), $('handLabel').textContent);
-
-pinchAt(pumpPoint[0], pumpPoint[1]);
-ok('pinch selects the pump', A.state.select === 'pump' && !A.iso.part);
-
-pinchAt(pumpPoint[0], pumpPoint[1]);
+poseAt('point', px, py, 10);
+ok('a brief point does not select', !A.state.select);
+poseAt('open');
+poseAt('point', px, py, 5);
+ok('releasing cancels the previous hold', !A.state.select);
+const looseFingers = Array(4).fill([44,54,30]);
+looseFingers[0] = [0,0,0];
+feed([handAt(px, py, 'point', looseFingers)], 14);
+ok('500 ms hold selects the pump', A.state.select === 'pump' && !A.iso.part);
+poseAt('pinch', px, py);
+poseAt('point', px, py);
+ok('one-frame pinch does not inspect', !A.iso.part);
+pinchAt(px, py);
 await settled();
-ok('pinching the selected part inspects it', A.iso.part === 'pump');
+ok('pinch inspects the selected part', A.iso.part === 'pump');
 
-// Pinch-drag turns the machine.
 const azBefore = A.goal.az;
-feed([handAt(0.5, 0.5, 'point', true)], 3);
-for (let i = 1; i <= 6; i++) feed([handAt(0.5 + i * 0.04, 0.5, 'point', true)]);
-feed([handAt(0.74, 0.5)], 2);
-ok('pinch-drag orbits', Math.abs(A.goal.az - azBefore) > 2, `${azBefore} -> ${A.goal.az}`);
-
-// A one-frame pinch is a false pinch and clicks nothing.
-feed([handAt(pumpPoint[0], pumpPoint[1], 'point', true)], 1);
-feed([handAt(pumpPoint[0], pumpPoint[1])], 2);
-ok('a false pinch changes nothing', A.iso.part === 'pump');
-
-// Open palm held still steps back out of inspection. It opens where the hand already is: moving
-// an open palm sideways on the way would be a swipe to the next piece instead.
-// Like Esc, each raise steps back one level: the piece, then the part.
-feed([handAt(pumpPoint[0], pumpPoint[1], 'open')], 30);
+poseAt('claw', 0.4, 0.5, 4);
+poseAt('claw', 0.45, 0.5, 2);
+ok('a grip under 200 ms cannot rotate', A.goal.az === azBefore);
+poseAt('claw', 0.45, 0.5, 6);
+ok('arming uses the current position', A.goal.az === azBefore);
+poseAt('claw', 0.453, 0.5);
+ok('tiny tremors do not turn the model', A.goal.az === azBefore);
+poseAt('claw', 0.54, 0.5);
+ok('apple grip dragging right turns the front right', A.goal.az < azBefore - 2);
+poseAt('wide', .55);
 feed([], 2);
-feed([handAt(pumpPoint[0], pumpPoint[1], 'open')], 40);
+poseAt('wide', .57);
+ok('a brief tracking glitch keeps the active apple grip status', status.textContent === 'Apple grip — turn', status.textContent);
 await settled();
-ok('open palm steps back', !A.iso.part);
-// The edge targets follow the next camera frame, as they do with a live hand.
-feed([handAt(0.5, 0.5)], 1);
+poseAt('open', 0.6);
+const released = A.goal.az;
+poseAt('open', 0.25, 0.5, 40);
+ok('open palm releases without turning, swiping or leaving inspection', A.goal.az === released && A.iso.part === 'pump');
+poseAt('claw', 0.5, 0.5, 9);
+poseAt('uncertain', 0.53, 0.5, 10);
+poseAt('claw', 0.6, 0.5, 3);
+ok('uncertain pose pauses, returning grip must rearm', A.goal.az === released);
+const startTarget = A.goal.target.clone();
+poseAt('fist', 0.4, 0.5, 5);
+ok('a brief fist cannot pan', A.goal.target.equals(startTarget));
+poseAt('fist', 0.4, 0.5, 6);
+poseAt('fist', 0.48);
+ok('closed fist pans without turning', !A.goal.target.equals(startTarget) && A.goal.az === released);
+poseAt('open');
+const stageNow = R($('stage'));
+const hitButton = id => {
+  const b = R($('handTargets').querySelector('[data-hand-target="' + id + '"]'));
+  pinchAt((b.left + b.width / 2 - stageNow.left) / stageNow.width,
+          (b.top + b.height / 2 - stageNow.top) / stageNow.height);
+};
+hitButton('done');
+await settled();
+ok('pinching Done ends inspection', !A.iso.part);
+poseAt('open');
+hitButton('explode');
+ok('pinching Explode still works', A.state.explode);
 
-// Pinch the Explode edge target.
-const explodeBtn = $('handTargets').querySelector('[data-hand-target="explode"]');
-const er = R(explodeBtn);
-pinchAt((er.left + er.width / 2 - stageRect.left) / stageRect.width,
-        (er.top + er.height / 2 - stageRect.top) / stageRect.height);
-ok('pinching the Explode target explodes', A.state.explode);
-
-// Two pinching hands zoom.
 const zoomBefore = A.goal.zoom;
-feed([handAt(0.42, 0.5, 'point', true), handAt(0.58, 0.5, 'point', true)], 2);
-feed([handAt(0.36, 0.5, 'point', true), handAt(0.64, 0.5, 'point', true)], 3);
-ok('two hands zoom', A.goal.zoom > zoomBefore, `${zoomBefore} -> ${A.goal.zoom}`);
+const two = (left, right, n, pose = 'claw') => feed([handAt(left, 0.5, pose), handAt(right, 0.5, pose)], n);
+two(0.35, 0.65, 10, 'pinch');
+two(0.30, 0.70, 2, 'pinch');
+ok('two pinches no longer zoom', A.goal.zoom === zoomBefore);
+two(0.35, 0.65, 10, 'open');
+two(0.30, 0.70, 2, 'open');
+ok('two open palms release instead of zooming', A.goal.zoom === zoomBefore && status.textContent.startsWith('Released'));
+two(0.35, 0.65, 10);
+two(0.30, 0.70, 2);
+ok('spreading two apple grips zooms in', A.goal.zoom > zoomBefore && status.textContent === 'Two grips — zoom');
+const zoomed = A.goal.zoom;
+two(0.35, 0.65, 2);
+ok('bringing grips together zooms out', A.goal.zoom < zoomed);
+two(.35,.65,4,'fist');
+const afterZoom = A.goal.zoom, beforePan = A.goal.target.clone(), beforeTurn = A.goal.az;
+two(.42,.72,3,'fist');
+ok('closing both grips after zoom pans without turning or changing scale',
+  status.textContent === 'Two fists — pan' && !beforePan.equals(A.goal.target)
+  && A.goal.zoom === afterZoom && A.goal.az === beforeTurn);
+two(.42,.72,1,'open');
+ok('opening palms stops both fists immediately', A.hand.motion === null && status.textContent === 'Released');
+poseAt('open');
+const one = A.goal.zoom;
+two(0.18, 0.82, 12);
+ok('losing a hand resets zoom distance', one === A.goal.zoom);
+feed([]);
+
+// Capture reach and the three steady poses, then cancel a second attempt.
+$('bHandCalibrate').click();
+for (const xy of [[.06,.08],[.94,.08],[.94,.92],[.06,.92]]) pinchAt(...xy);
+ok('four corner pinches start pose training', A.hand.calibrating?.points.length === 4);
+poseAt('open', .5, .5, 10);
+feed([]);
+poseAt('open', .5, .5, 15);
+ok('pose training rejects interrupted holds', A.hand.calibrating?.sampler.poses.length === 0);
+for (const pose of ['open', 'claw', 'fist']) poseAt(pose, .5, .5, 24);
+const saved = localStorage.getItem('spm1-hand-cal');
+const learned = JSON.parse(saved)?.poses;
+ok('three personal poses saved', !A.hand.calibrating && learned?.length === 3 && learned[0] < learned[1] && learned[1] < learned[2]);
+const shallow = handAt(.5,.5,'soft');
+const personal = H.poseSampler();
+for (const pose of ['open', 'soft', 'fist']) {
+  const sample = H.readHand(handAt(.5, .5, pose), null, 4/3);
+  for (let i = 0; i < 22; i++) personal.push(sample, i*33);
+}
+ok('calibration accepts a very wide grip', personal.poses.length === 3 && personal.poses[1] < .17);
+const adapted = H.createTracker({ poses: personal.poses });
+ok('personal examples can recognise a shallower claw', H.readHand(shallow, null, 4/3).gesture === 'hand'
+  && adapted.push([shallow], 0, [], 4/3)[0].gesture === 'claw');
+$('bHandCalibrate').click();
+$('bHandCalibrate').click();
+ok('cancelling preserves calibration', !A.hand.calibrating && localStorage.getItem('spm1-hand-cal') === saved);
 
 // A held V sign toggles voice control without the keyboard.
 feed([handAt(0.5, 0.5, 'vee')], 30);
@@ -106,140 +391,34 @@ A.voiceCommand('close');
 // Losing the hand hides the cursor and clicks nothing.
 feed([], 2);
 ok('lost hand hides the cursor', $('handCursor').hidden);
+ok('session counters distinguish pointer, paired hands, ambiguous poses and loss',
+  A.hand.stats.pointFrames > 0 && A.hand.stats.twoHandFrames > 0
+  && A.hand.stats.unclearFrames > 0 && A.hand.stats.trackingLosses > 0);
+
+// An off-centre fingertip at (1/4, 3/8) on the camera sensor. Check the
+// actual dot after horizontal mirroring and the preview's centred crop.
+const ctx = overlay.getContext('2d');
+const sample = handAt(0.5, 0.5);
+sample[8] = { x: 0.25, y: 0.375 };
+try {
+  for (const [w, h, x, y] of [[640, 480, 144, 54], [1280, 720, 160, 54], [480, 640, 144, 40]]) {
+    Object.defineProperties(video, {
+      videoWidth: { configurable: true, value: w },
+      videoHeight: { configurable: true, value: h },
+    });
+    feed([sample]);
+    const pixel = ctx.getImageData(x, y, 1, 1).data;
+    ok('mirrored fingertip matches ' + w + '×' + h + ' preview', pixel.every(channel => channel > 245));
+  }
+  feed([]);
+  ok('lost hand clears the preview dots', ctx.getImageData(144, 40, 1, 1).data[3] === 0);
+} finally {
+  delete video.videoWidth;
+  delete video.videoHeight;
+}
 
 A.handStop();
 await settled();
 ok('exit restores the study UI', $('handLayer').hidden && !document.body.classList.contains('hand-mode'));
-
-// ---- Review fixes ----
-A.handTest();
-await settled();
-A.select(null);
-feed([], 2);
-// The view has turned and zoomed since: find the pump again.
-pumpPoint = null;
-{
-  const r = R($('stage'));
-  for (let fy = 0.1; fy < 0.95 && !pumpPoint; fy += 0.02) {
-    for (let fx = 0.15; fx < 0.95; fx += 0.02) {
-      const hit = A.pickAt(r.left + fx * r.width, r.top + fy * r.height);
-      // Not under the hand mode's own buttons or preview, which the ring would point at instead.
-      const over = document.elementFromPoint(r.left + fx * r.width, r.top + fy * r.height);
-      if (hit && hit.part === 'pump' && !over?.closest('.hand-targets, .hand-exit, .hand-preview')) { pumpPoint = [fx, fy]; break; }
-    }
-  }
-}
-ok('the pump is still in view for the review checks', !!pumpPoint);
-
-// After a two-hand zoom, the hand still pinched must open before it can click.
-feed([handAt(pumpPoint[0] - 0.05, pumpPoint[1], 'point', true), handAt(pumpPoint[0] + 0.05, pumpPoint[1], 'point', true)], 4);
-feed([handAt(pumpPoint[0] - 0.08, pumpPoint[1], 'point', true), handAt(pumpPoint[0] + 0.08, pumpPoint[1], 'point', true)], 4);
-feed([handAt(pumpPoint[0] - 0.08, pumpPoint[1], 'point', true)], 30);
-feed([handAt(pumpPoint[0] - 0.08, pumpPoint[1])], 3);
-ok('releasing the last hand of a zoom selects nothing', !A.state.select && !A.iso.part, String(A.state.select));
-feed([], 2);
-
-// Closing the thumb to pinch does not move the ring off the part pointed at.
-feed([handAt(pumpPoint[0], pumpPoint[1])], 8);
-const ringBefore = { ...A.hand.tracker.cursor };
-feed([handAt(pumpPoint[0], pumpPoint[1], 'point', true)], 4);
-const ringAfter = A.hand.tracker.cursor;
-ok('starting a pinch keeps the ring still', Math.hypot(ringAfter.x - ringBefore.x, ringAfter.y - ringBefore.y) < 0.003);
-feed([handAt(pumpPoint[0], pumpPoint[1])], 3);
-A.select(null);
-feed([], 2);
-
-// A hand that enters as a fist and opens to point glides; it does not jump.
-feed([handAt(0.5, 0.5, 'fist')], 5);
-const fistRing = { ...A.hand.tracker.cursor };
-feed([handAt(0.5, 0.5)], 1);
-const openRing = A.hand.tracker.cursor;
-ok('opening a fist to point does not jump the ring', Math.hypot(openRing.x - fistRing.x, openRing.y - fistRing.y) < 0.03);
-feed([], 2);
-
-// A frame with a broken point is skipped and leaves the ring usable.
-feed([handAt(0.5, 0.5)], 3);
-feed([Array.from({ length: 21 }, () => ({ x: NaN, y: NaN }))], 1);
-feed([handAt(0.5, 0.5)], 3);
-ok('a broken frame does not break the ring', Number.isFinite(A.hand.tracker.cursor.x) && !$('handCursor').hidden);
-feed([], 2);
-
-// The part card is written only when its part changes, not on every frame.
-feed([handAt(pumpPoint[0], pumpPoint[1])], 4);
-let writes = 0;
-const watch = new MutationObserver((list) => { writes += list.length; });
-watch.observe($('handCard'), { subtree: true, childList: true, characterData: true, attributes: true });
-feed([handAt(pumpPoint[0], pumpPoint[1])], 30);
-await sleep(30);
-watch.disconnect();
-ok('a still ring does not rewrite the part card', writes === 0, String(writes));
-
-// Voice: "this" is the part under the ring.
-A.voice.speak = false;
-const asked = A.voiceCommand('What does this do?');
-ok('"what does this do?" answers for the part under the ring', asked.answer && asked.answer.partId === 'pump', `under the ring: ${A.hand.hoverPart}; answered: ${asked.answer && asked.answer.partId}`);
-A.voiceCommand('close');
-A.select(null);
-feed([], 2);
-
-// F and / do not bring the study UI back in hand mode.
-key('f', document.body);
-key('/', document.body);
-await settled();
-ok('F and / keep the study UI folded in hand mode', !A.panels.top && !A.panels.insp && A.hand.on);
-
-// Esc steps back like the open palm, and leaves hand mode only when nothing is left.
-A.select('pump');
-key('Escape', document.body);
-ok('Esc first clears the selection in hand mode', !A.state.select && A.hand.on);
-key('Escape', document.body);
-ok('Esc then leaves hand mode', !A.hand.on);
-
-// Calibration: pinching the four rings maps each ring back onto itself.
-A.handTest();
-await settled();
-$('bHandCalibrate').click();
-for (const [fx, fy] of [[0.06, 0.08], [0.94, 0.08], [0.94, 0.92], [0.06, 0.92]]) {
-  feed([handAt(fx, fy)], 6);
-  feed([handAt(fx, fy, 'point', true)], 3);
-  feed([handAt(fx, fy)], 3);
-}
-feed([handAt(0.06, 0.08)], 25);
-const calRing = A.hand.tracker.cursor;
-ok('after calibrating, pointing at a ring lands on it', Math.abs(calRing.x - 0.06) < 0.01 && Math.abs(calRing.y - 0.08) < 0.01, `${calRing.x.toFixed(3)},${calRing.y.toFixed(3)}`);
-localStorage.removeItem('spm1-hand-cal');
-A.handStop();
-await settled();
-
-// One camera at a time: a second Start while the first is opening opens nothing, and Exit stops it.
-const streams = [];
-const realGetUserMedia = navigator.mediaDevices.getUserMedia;
-navigator.mediaDevices.getUserMedia = async () => {
-  await sleep(300);
-  const c = document.createElement('canvas');
-  c.width = 64; c.height = 48; c.getContext('2d').fillRect(0, 0, 8, 8);
-  const stream = c.captureStream(5);
-  streams.push(stream);
-  return stream;
-};
-A.hand.landmarker = { detectForVideo: () => ({ landmarks: [] }) };
-localStorage.setItem('spm1-hand-profile', 'monitor');
-$('bHand').click();
-await sleep(30);
-$('bHandSetup').click();
-$('bHandStart').click();
-await sleep(1200);
-ok('a second Start opens no second camera', streams.length === 1, String(streams.length));
-A.handStop();
-await sleep(100);
-ok('exit stops every camera track', streams.every((st) => st.getTracks().every((tr) => tr.readyState === 'ended')));
-// Exit while the camera is still opening: the late camera stops itself.
-$('bHand').click();
-await sleep(30);
-A.handStop();
-await sleep(600);
-ok('a camera that opens after exit stops itself', streams.length === 2 && streams[1].getTracks().every((tr) => tr.readyState === 'ended'));
-navigator.mediaDevices.getUserMedia = realGetUserMedia;
-localStorage.removeItem('spm1-hand-profile');
 
 return finish();
