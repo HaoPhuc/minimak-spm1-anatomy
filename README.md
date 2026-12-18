@@ -150,7 +150,7 @@ node review-panel/shot.mjs . review-panel/hand-check/checks.json review-panel/ha
 - [`review-panel/desk-check/`](review-panel/desk-check/README.md): **How a run works** and old desk links; 28 checks.
 - [`review-panel/guide-check/`](review-panel/guide-check/README.md): the viewport example on desktop, with reduced motion and on a phone; 61 checks.
 - [`review-panel/install-check/`](review-panel/install-check/README.md): the joint data against the model, the kit's arithmetic, Install on screen, keyboard, three layouts, print and the A4 and Letter PDFs; 111 checks.
-- [`review-panel/voice-check/`](review-panel/voice-check/README.md): voice transcripts driven through the page — go to, inspect, take apart, grounded questions, explode, reset, views and the typed fallback; 22 checks each on desktop and phone.
+- [`review-panel/voice-check/`](review-panel/voice-check/README.md): voice transcripts driven through the page — go to, inspect, take apart, grounded questions across parts, sub-part sheets, glossary, joins, run guide and upgrades, explode, reset, views, steps, joints and the typed fallback; 44 checks each on desktop and phone.
 - [Hand checks](review-panel/hand-check/README.md) exercise selection, inspection, grip and fist movement, release, zoom with two apple grips, calibration, voice, preview alignment and tracking loss with synthetic landmarks.
 
 ### Words explained where they are used

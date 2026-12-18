@@ -17,6 +17,31 @@
     && p[0] >= 0 && p[0] < 0.25 && p[1] > 0.14 && p[1] < 0.68 && p[2] > 0.64 && p[2] <= 1
     && p[1] - p[0] >= 0.09 && p[2] - p[1] >= 0.19;
 
+  // Invert inset corner markers (e.g. 0.06..0.94, 0.08..0.92) back to full
+  // [0..1] viewport bounds so repeated calibration stays idempotent instead of
+  // shrinking the active area by 12-16% on every run.
+  function calibrateBounds(points, corners) {
+    if (!Array.isArray(points) || points.length < 4) return null;
+    const xs = points.map(p => p.x), ys = points.map(p => p.y);
+    const rawX0 = Math.min(...xs), rawX1 = Math.max(...xs);
+    const rawY0 = Math.min(...ys), rawY1 = Math.max(...ys);
+    if (rawX1 - rawX0 < 0.15 || rawY1 - rawY0 < 0.15) return null;
+    const cx0 = corners?.length ? Math.min(...corners.map(c => c.x)) : 0;
+    const cx1 = corners?.length ? Math.max(...corners.map(c => c.x)) : 1;
+    const cy0 = corners?.length ? Math.min(...corners.map(c => c.y)) : 0;
+    const cy1 = corners?.length ? Math.max(...corners.map(c => c.y)) : 1;
+    const dx = Math.max(0.2, cx1 - cx0);
+    const dy = Math.max(0.2, cy1 - cy0);
+    const spanX = (rawX1 - rawX0) / dx;
+    const spanY = (rawY1 - rawY0) / dy;
+    const x0 = clamp(rawX0 - cx0 * spanX, 0, 0.45);
+    const x1 = clamp(rawX1 + (1 - cx1) * spanX, 0.55, 1);
+    const y0 = clamp(rawY0 - cy0 * spanY, 0, 0.45);
+    const y1 = clamp(rawY1 + (1 - cy1) * spanY, 0.55, 1);
+    if (x1 - x0 < 0.18 || y1 - y0 < 0.18) return null;
+    return { x0, y0, x1, y1 };
+  }
+
   // Deflection at b. Straight bones give zero, a right angle gives pi/2.
   function bend(a, b, c) {
     const ab = length(a, b), bc = length(b, c);
@@ -44,10 +69,13 @@
     for (const i of bases) {
       const tip = p[i+3], base = p[i];
       const chain = length(base,p[i+1]) + length(p[i+1],p[i+2]) + length(p[i+2],tip);
-      const reach = length(p[0],tip) / length(p[0],base);
+      const baseDist = length(p[0],base);
+      if (chain < 1e-6 || baseDist < 1e-6) continue;
+      const reach = length(p[0],tip) / baseDist;
       const straightness = length(base,tip) / chain;
       const [dx,dy,dz] = vector(base,tip);
-      const depth = Math.abs(dx*nx + dy*ny + dz*nz) / (norm * chain);
+      // Guard collinear/edge-on palm normals so depth never becomes NaN.
+      const depth = norm > 1e-6 ? Math.abs(dx*nx + dy*ny + dz*nz) / (norm * chain) : 0;
       if (i === 5) indexExtended = reach > 1.28 && straightness > 0.91;
       if (reach > 1.36 && straightness > 0.945 && depth < 0.47) flat++;
       if (reach < 1.12 && straightness < 0.81) tucked++;
@@ -56,7 +84,14 @@
     return { flat, tucked, compact, indexExtended };
   }
 
-  function readHand(image, world, aspect = 1, poses = defaults) {
+  function handSide(meta) {
+    if (!meta) return null;
+    if (typeof meta === 'string') return meta;
+    if (Array.isArray(meta)) return meta[0]?.categoryName || meta[0]?.displayName || null;
+    return meta.categoryName || meta.displayName || null;
+  }
+
+  function readHand(image, world, aspect = 1, poses = defaults, side = null) {
     if (!image || image.length !== 21 || image.some(p => !p || !Number.isFinite(p.x) || !Number.isFinite(p.y))) return null;
     // MediaPipe's fallback image z uses the same units as x.
     const p = world?.length === 21 ? world : image.map(v => ({ x: v.x, y: v.y / aspect, z: v.z }));
@@ -72,16 +107,32 @@
     const curl = (sorted[1] + sorted[2]) / 2;
     const spread = sorted[3] - sorted[0];
     const [open, claw, fist] = poses;
-    // A wide grip calibration must not move the fist boundary towards an
-    // ordinary apple grip or shrink the pointing range.
+    // A wide grip calibration should still keep pointing distinct while letting
+    // shallower personal grips adjust the fist boundary gently.
+    const refClaw = Math.max(claw, 0.36);
     const low = (open + Math.max(claw, defaults[1])) / 2;
-    const high = (Math.max(claw, defaults[1]) + fist) / 2;
+    const high = (refClaw + fist) / 2;
     const pinchRatio = length(p[4], p[8]) / size;
+    // Depth is noisy when thumb and index overlap. Allow a little extra
+    // depth only if the tips are close in the image and outside the fist.
+    const planar = (i,j) => Math.hypot(image[i].x - image[j].x, (image[i].y - image[j].y) / aspect);
+    const imageSize = Math.max(planar(0,9), planar(5,17), 1e-5);
+    const visibleGap = planar(4,8) / imageSize;
+    const indexFree = length(p[0],p[8]) > 1.07 * size && index < 0.66;
+    const contact = indexFree && (pinchRatio < 0.36 || (pinchRatio < 0.48 && visibleGap < 0.25));
     const shape = fingerShape(p);
     // Give release first priority, including during an active drag or zoom.
     const palmOpen = pinchRatio > 0.34 && (shape.flat >= 3 || (arc < 20 && sorted[2] < low - 0.025));
     const straight = c => c < low - 0.025;
     const folded = c => c > high - 0.07;
+    // A V sign must not have index and middle pressed tightly together, while
+    // tolerating extensor tendon coupling on the ring finger.
+    const veeTipSep = length(p[8], p[12]);
+    const veeMcpSep = length(p[5], p[9]);
+    const veeSpread = veeMcpSep > 1e-5 && veeTipSep >= veeMcpSep * 0.92;
+    const veeRingFolded = folded(ring) || (ring > 0.44 && ring - middle > 0.24);
+    const veeLittleFolded = folded(little) || (little > 0.44 && little - middle > 0.24);
+    const isVee = straight(index) && straight(middle) && veeSpread && veeRingFolded && veeLittleFolded;
     // A natural point can leave the other fingers loosely curled. Compare
     // their median to the index rather than requiring three fully folded tips.
     const others = [middle, ring, little].sort((a,b) => a-b)[1];
@@ -107,7 +158,7 @@
     if (palmOpen) gesture = 'open';
     else if (closed || (folded(index) && folded(middle) && folded(ring) && folded(little) && curl > high + 0.045)) gesture = 'fist';
     else if (pinchRatio < 0.34) gesture = 'pinch';
-    else if (straight(index) && straight(middle) && folded(ring) && folded(little)) gesture = 'vee';
+    else if (isVee) gesture = 'vee';
     else if (pointing || (straight(index) && folded(middle) && folded(ring) && folded(little))) gesture = 'point';
     else if (grip && curl < high - 0.025) gesture = 'claw';
 
@@ -115,37 +166,74 @@
     const centre = axis => (image[0][axis] + bases.reduce((s, i) => s + image[i][axis], 0) / 4) / 2;
     const palm = { x: 1 - centre('x'), y: centre('y') };
     const raw = { x: 1 - image[8].x, y: image[8].y };
-    return { gesture, raw, palm, curl, arc, spread, pinchRatio, keepGrip, keepFist, keepPoint, coreSpread: sorted[2] - sorted[1] };
+    const joint = { x: 1 - image[7].x, y: image[7].y };
+    return { gesture, raw, joint, palm, curl, arc, spread, pinchRatio, contact, indexFree,
+      keepGrip, keepFist, keepPoint, coreSpread: sorted[2] - sorted[1],
+      imageSize, side: handSide(side) };
   }
 
   // Learn three stable examples without retaining images or individual joints.
+  // Exposes live progress (0..1) and a diagnostic hint when a hold is rejected.
   function poseSampler() {
     const samples = [], poses = [];
+    let progress = 0, hint = '';
     function push(hand, t) {
       const i = poses.length;
-      const valid = hand && (i === 1 ? hand.coreSpread < 0.24 : hand.spread < 0.34) && [
-        hand.curl < 0.25 && hand.gesture === 'open',
+      if (!hand) { samples.length = 0; progress = 0; hint = 'Show one hand clearly'; return; }
+      const even = i === 1 ? hand.coreSpread < 0.24 : hand.spread < 0.34;
+      const inRange = [
+        hand.curl < 0.25 && (hand.gesture === 'open' || hand.arc < 24),
         hand.curl > 0.14 && hand.curl < 0.68 && hand.arc >= 25 && hand.pinchRatio > 0.35
           && (hand.gesture === 'claw' || hand.gesture === 'hand'),
         hand.curl > 0.64,
-      ][i] && (!i || hand.curl >= poses[i-1] + (i === 1 ? 0.09 : 0.19));
-      if (!valid || (samples.length && (t - samples.at(-1).t > 200 || Math.abs(hand.curl - samples[0].curl) > 0.08))) {
+      ][i];
+      const distinct = !i || hand.curl >= poses[i-1] + (i === 1 ? 0.09 : 0.19);
+      const valid = even && inRange && distinct;
+      if (!valid) {
         samples.length = 0;
+        progress = 0;
+        if (!even) hint = 'Keep all four fingers even';
+        else if (i === 0) hint = 'Open your palm flatter';
+        else if (i === 1) hint = hand.pinchRatio <= 0.35 ? 'Keep thumb clear of index' : 'Curve fingers like holding an apple';
+        else hint = 'Close fingers tighter into a fist';
+        return;
       }
-      if (!valid) return;
+      if (samples.length && (t - samples.at(-1).t > 320 || Math.abs(hand.curl - samples[0].curl) > 0.08)) {
+        samples.length = 0;
+        hint = 'Hold steady';
+      }
       samples.push({ t, curl: hand.curl });
-      if (samples.length < 5 || t - samples[0].t < 650) return;
+      const elapsed = t - samples[0].t;
+      progress = clamp(elapsed / 650, 0, 1);
+      hint = 'Holding…';
+      if (samples.length < 4 || elapsed < 650) return;
       poses.push(samples.reduce((s, v) => s + v.curl, 0) / samples.length);
       samples.length = 0;
+      progress = 0;
+      hint = '';
     }
-    return { push, poses };
+    return { push, poses, get progress() { return progress; }, get hint() { return hint; } };
+  }
+
+  // The nail can wobble while the joint just behind it is steady. Filter
+  // only their relative offset, so moving the whole hand has no extra lag.
+  // Scales window slightly on slower webcams so 10-15 fps still filters spikes.
+  function supportedTip(history, hand, t, frameDt = 33) {
+    const {raw, joint} = hand;
+    const windowMs = clamp(frameDt * 3.8, 130, 340);
+    history.push({ x: raw.x-joint.x, y: raw.y-joint.y, t });
+    while (history.length > 3 || t - history[0].t > windowMs) history.shift();
+    if (history.length < 3) return raw;
+    const median = axis => history.map(p => p[axis]).sort((a,b) => a-b)[1];
+    return { x: joint.x + median('x'), y: joint.y + median('y') };
   }
 
   // Only the pointing cursor has this filter. Keep a short history in view
   // coordinates so calibration, the skeleton and other gestures stay raw.
-  function steadyPoint(samples, cursor, target, t, dt) {
+  function steadyPoint(samples, cursor, target, t, dt, frameDt = 33) {
+    const windowMs = clamp(frameDt * 3.8, 130, 320);
     samples.push({ ...target, t });
-    while (t - samples[0].t > 130) samples.shift();
+    while (t - samples[0].t > windowMs) samples.shift();
     const n = samples.length;
     if (n === 1) return target;
     const offset = dist(cursor, target);
@@ -177,7 +265,7 @@
     // The holding radius grows with measured scatter. Repeated samples in
     // one new position shrink it again, allowing fine corrections.
     const scatter = samples.reduce((sum, p) => sum + dist(p, mean), 0) / n;
-    const radius = Math.min(0.014, 0.0007 + 1.3 * scatter);
+    const radius = Math.min(0.016, 0.0015 + 1.5 * scatter);
     const drift = dist(cursor, mean);
     if (drift <= radius) return cursor;
     return mix(mean, (1 - radius / drift) * (1 - Math.exp(-dt / (scatter < 0.002 ? 18 : 40))));
@@ -194,8 +282,8 @@
     let anchor = null, zoomDist = null, fired = false, aim = null;
     let lastVoice = -Infinity, lastGrip = -Infinity, lastRaw = null, dragging = false;
     let lastPoint = -Infinity, previousStep = null;
-    const pointSamples = [];
-    const resumeMs = 180;
+    let frameDt = 33;
+    const pointSamples = [], tipOffsets = [];
     function reset() {
       cursor = anchor = zoomDist = aim = null;
       mode = '';
@@ -204,8 +292,49 @@
       lastPoint = -Infinity;
       previousStep = null;
       pointSamples.length = 0;
+      tipOffsets.length = 0;
       lastRaw = null;
       dragging = false;
+    }
+
+    // Point -> closing -> contact. A bent index can look like a fist in
+    // isolation. Only a recent point from the same nearby hand arms a click.
+    // Keep that point until the thumb opens, even after the click fires.
+    // If all fingers curl symmetrically into an apple grip without contact,
+    // exit immediately so Point -> Orbit never feels stuck.
+    function pinchAtAim(a, t) {
+      if (!aim) return null;
+      const age = t - aim.t;
+      const held = aim.clicked && a.pinchRatio < 0.54 && (a.indexFree || t - aim.lastContact <= 100);
+      if (a.gesture === 'open' || a.gesture === 'vee' || (!held && !a.contact && a.gesture === 'claw')
+          || dist(a.palm, aim.palm) > 0.15 || (!held && age > 380)) {
+        aim = null;
+        return null;
+      }
+      const closing = a.pinchRatio < 0.74 && aim.gap - a.pinchRatio > 0.13
+        && (a.indexFree || age <= 110);
+      const obscured = a.gesture === 'hand' && age <= 100;
+      if (!held && !a.contact && !closing && !obscured) {
+        aim = null;
+        return null;
+      }
+      // Partial closure can keep the circle visible, but cannot select.
+      // Never use an ambiguous frame as evidence of contact.
+      if (a.contact) {
+        aim.start ??= t;
+        aim.contacts++;
+        aim.lastContact = t;
+      } else if (aim.start != null && t - aim.lastContact > 70) {
+        aim.start = null;
+        aim.contacts = 0;
+      }
+      const events = [{ type: 'hover', x: aim.x, y: aim.y, raw: aim.raw, t, sample: a,
+        gesture: a.contact || held ? 'pinch' : 'point', locked: true, pinchRatio: a.pinchRatio }];
+      if (!aim.clicked && a.contact && aim.contacts >= 2 && t - aim.start >= 30) {
+        aim.clicked = true;
+        events.push({ type: 'pinch', x: aim.x, y: aim.y, raw: aim.raw, t });
+      }
+      return events;
     }
 
     // Both pair metrics are independent of detection order. Grips change
@@ -229,8 +358,9 @@
       lastT = t;
       frames++;
       const ready = mode !== 'pair' && frames >= 2 && t - since >= 60;
+      const armProgress = mode !== 'pair' ? clamp((t - since) / 60, 0, 1) : 0;
       const events = [{ type: 'hover', ...centre, gesture: mode === 'pair' ? 'hand' : mode,
-        pair: true, released, ready, t, sample: null }];
+        pair: true, released, ready, armProgress, t, sample: null }];
       if (!ready) return events;
       if (mode === 'pairPan') {
         const distance = dist(centre, anchor);
@@ -240,17 +370,22 @@
         return events;
       }
       // Include movement during confirmation. Small changes accumulate until
-      // distinguishable from jitter. Never replay a gap after losing a grip.
+      // distinguishable from jitter. Dampen close-gap ratio sensitivity.
       if (Math.abs(gap - zoomDist) >= Math.max(0.005, zoomDist * 0.018)) {
-        events.push({ type: 'zoom', factor: clamp(gap / zoomDist, 0.8, 1.25), ...centre });
+        const rawRatio = gap / zoomDist;
+        const maxStep = zoomDist < 0.16 ? 1.16 : 1.25;
+        const minStep = zoomDist < 0.16 ? 0.86 : 0.8;
+        events.push({ type: 'zoom', factor: clamp(rawRatio, minStep, maxStep), ...centre });
         zoomDist = gap;
       }
       return events;
     }
 
-    function push(hands, t, worlds = [], aspect = 1) {
+    function push(hands, t, worlds = [], aspect = 1, handedness = []) {
       const events = [];
-      const read = (hands || []).map((h, i) => readHand(h, worlds[i], aspect, poses));
+      const read = (hands || []).map((h, i) => readHand(h, worlds[i], aspect, poses, handedness[i]));
+      const resumeMs = clamp(frameDt * 5.2, 180, 420);
+      const staleMs = clamp(frameDt * 3.6, 200, 650);
       // Only an already active drag can survive a brief dropout. Retain the
       // hold, never the displacement. A distant reappearance fails the jump
       // check below, and a longer absence requires the full hold again.
@@ -259,7 +394,15 @@
         events.push({ type: 'lost' });
       }
       if (!read.length || read.some(h => !h)) {
-        if (dragging && read.length < 2 && t > lastT && t - lastGrip <= resumeMs) {
+        // A brief occlusion as the fingers meet may hold the visible aim,
+        // but cannot count as contact or advance dwell selection.
+        if (aim && read.length < 2 && lastT != null && t > lastT && t - lastT <= Math.max(95, frameDt * 2.5)) {
+          aim.start = null;
+          aim.contacts = 0;
+          return [{ type: 'hover', gesture: aim.clicked ? 'pinch' : 'point', locked: true,
+            x: aim.x, y: aim.y, raw: aim.raw, t, sample: null }];
+        }
+        if (dragging && read.length < 2 && lastT != null && t > lastT && t - lastGrip <= resumeMs) {
           anchor = null;
           return [{ type: 'lost', pausedDrag: true }];
         }
@@ -267,19 +410,41 @@
         reset();
         return events;
       }
-      if (lastT != null && (t - lastT > 200 || t <= lastT)) {
+      if (lastT != null && t > lastT) {
+        const gapMs = t - lastT;
+        // Track sustained camera cadence (including 5-15 fps dim-light/CPU feeds)
+        // without letting a true stall or sudden long pause inflate frameDt.
+        if (gapMs <= 260 && (gapMs <= frameDt * 2.4 || frames < 2)) {
+          frameDt = clamp(frameDt * 0.72 + gapMs * 0.28, 16, 220);
+        }
+      }
+      const adaptiveStale = clamp(frameDt * 3.6, 200, 650);
+      if (lastT != null && (t - lastT > adaptiveStale || t <= lastT)) {
         reset();
         events.push({ type: 'lost' });
       }
-      const [a, b] = read;
+      let [a, b] = read;
+      // Bystander rejection: two hands with the same handedness (two Left or
+      // two Right hands) or a >2.2× scale ratio cannot belong to the same user.
+      // Keep the larger foreground hand instead of hijacking into two-hand mode.
+      if (b) {
+        const sameSide = a.side && b.side && a.side === b.side;
+        const ratio = Math.max(a.imageSize, b.imageSize) / Math.max(1e-5, Math.min(a.imageSize, b.imageSize));
+        if (sameSide || ratio > 2.2) {
+          a = a.imageSize >= b.imageSize ? a : b;
+          b = null;
+        }
+      }
       if (b) return events.concat(twoHands(a, b, t, aspect));
       if (mode === 'zoom' || mode === 'pair' || mode === 'pairPan') reset();
-      const dt = lastT == null ? 33 : t - lastT;
+      const dt = lastT == null ? frameDt : Math.max(1, t - lastT);
       lastT = t;
+      const locked = pinchAtAim(a, t);
+      if (locked) return locked;
       let next = a.gesture;
       if (next === 'point') lastPoint = t;
       if (mode === 'point' && a.keepPoint && (next === 'hand' || next === 'claw')
-          && t - lastPoint <= 100) next = 'point';
+          && t - lastPoint <= Math.max(100, frameDt * 2.5)) next = 'point';
       if (mode === 'pinch' && a.pinchRatio < 0.45 && next !== 'fist' && next !== 'open') next = 'pinch';
       // A confirmed drag tolerates a softer version of the initiating pose.
       // A fist can hide the thumb against the index, mimicking a pinch.
@@ -288,8 +453,8 @@
       // Ignore a flicker into another gesture, but never debounce a release
       // or a second hand. There is no motion while the pose is uncertain.
       const ambiguous = next === 'hand' && (mode === 'claw' || mode === 'fist')
-        && t - lastGrip <= (dragging ? resumeMs : 110);
-      const flicker = dragging && next !== mode && next !== 'open' && t - lastGrip <= 85;
+        && t - lastGrip <= (dragging ? resumeMs : Math.max(110, frameDt * 2.8));
+      const flicker = dragging && next !== mode && next !== 'open' && t - lastGrip <= Math.max(85, frameDt * 2.2);
       if (ambiguous || flicker) {
         cursor = map(a.palm);
         anchor = null;
@@ -298,8 +463,8 @@
       }
       const travelMs = dragging && !anchor ? t - lastGrip : dt;
       if (next === 'claw' || next === 'fist') lastGrip = t;
-      if (!['point', 'pinch', 'hand'].includes(next) || (aim && t - aim.t > 300)) aim = null;
-      const raw = next === 'point' || next === 'pinch' ? a.raw : a.palm;
+      if (next !== mode) tipOffsets.length = 0;
+      const raw = next === 'point' ? supportedTip(tipOffsets, a, t, frameDt) : next === 'pinch' ? a.raw : a.palm;
       const target = map(raw);
       // Measure on the sensor, before calibration magnifies movement. A
       // fast sweep can cross the normal jump threshold. Accept the measured
@@ -318,29 +483,26 @@
         mode = next; since = t; frames = 0; fired = false;
         pointSamples.length = 0;
         cursor = target; anchor = null; zoomDist = null;
-        if (jump && next !== 'pinch') aim = null;
       }
       if (dragging && !anchor) cursor = target;
       const offset = dist(target, cursor);
       const speed = offset * 1000 / dt;
-      if (mode === 'point') cursor = steadyPoint(pointSamples, cursor, target, t, dt);
+      if (mode === 'point') cursor = steadyPoint(pointSamples, cursor, target, t, dt, frameDt);
       else {
         const alpha = clamp(0.22 + speed * 0.75, 0.22, 1);
         cursor = { x: cursor.x + (target.x - cursor.x) * alpha, y: cursor.y + (target.y - cursor.y) * alpha };
       }
       frames++;
-      const ready = t - since >= 200 && frames >= 3;
+      const minFrames = frameDt > 90 ? 2 : 3;
+      const ready = t - since >= 200 && frames >= minFrames;
       dragging = (mode === 'claw' || mode === 'fist') && ready;
-      if (mode === 'point') aim = { ...cursor, raw, t };
-      const pointer = mode === 'pinch' && aim ? aim : cursor;
-      events.push({ type: 'hover', x: pointer.x, y: pointer.y, raw: pointer.raw || raw,
-        gesture: mode, ready, pinchRatio: a.pinchRatio, t, sample: a });
+      if (mode === 'point') aim = { ...cursor, raw, t, palm: a.palm, gap: a.pinchRatio, contacts: 0 };
+      const armProgress = (mode === 'claw' || mode === 'fist') ? clamp((t - since) / 200, 0, 1)
+        : mode === 'vee' ? clamp((t - since) / 550, 0, 1) : 0;
+      events.push({ type: 'hover', x: cursor.x, y: cursor.y, raw,
+        gesture: mode, ready, armProgress, pinchRatio: a.pinchRatio, t, sample: a });
 
-      if (mode === 'pinch' && !fired && frames >= 2 && t - since >= 45) {
-        fired = true;
-        if (aim) events.push({ type: 'pinch', ...aim });
-        aim = null;
-      } else if (dragging) {
+      if (dragging) {
         if (anchor && dist(cursor, anchor) < 0.006) return events;
         if (anchor) events.push({ type: mode === 'claw' ? 'orbit' : 'pan', dx: cursor.x - anchor.x, dy: cursor.y - anchor.y });
         anchor = cursor;
@@ -357,5 +519,5 @@
     return { push, reset };
   }
 
-  root.SPM1_HAND = { PROFILES, readHand, createTracker, poseSampler };
+  root.SPM1_HAND = { PROFILES, readHand, createTracker, poseSampler, calibrateBounds };
 })(typeof window !== 'undefined' ? window : globalThis);
