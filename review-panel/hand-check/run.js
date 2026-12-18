@@ -209,6 +209,19 @@ ok('mixed two-hand poses pause control', mixed.length === 1 && mixed[0].gesture 
   ok('fingertip tremor is damped while aiming', shake.every(ev => Math.abs(ev.x - .5) < .005));
   ok('a deliberate pointing sweep follows immediately', point(462,.75,loose).x > .74);
   ok('a V sign remains distinct from pointing', pointer.push([handAt(.75,.5,'vee')],495,[],4/3)[0].gesture === 'vee');
+  const pressedTwo = handAt(.5, .5, 'vee');
+  pressedTwo[8].x = pressedTwo[12].x - 0.01;
+  ok('two pressed-together fingers do not trigger V sign', H.readHand(pressedTwo, null, 4/3).gesture !== 'vee');
+  ok('tendon-coupled ring finger still triggers V sign', H.readHand(handAt(.5, .5, 'vee', { 2: [50, 62, 32] }), null, 4/3).gesture === 'vee');
+  const edgePalm = handAt(.5, .5, 'palm');
+  for (let i = 0; i < 21; i++) edgePalm[i].x = edgePalm[0].x;
+  ok('edge-on open palm still releases without NaN depth', H.readHand(edgePalm, null, 4/3).gesture === 'open');
+  const slowFeed = H.createTracker();
+  const slowRes = Array.from({ length: 6 }, (_, i) => slowFeed.push([handAt(.3 + i * .05, .5, 'claw')], i * 195, [], 4/3));
+  ok('5 fps camera sustains orbit without resetting every frame', slowRes.some(ev => ev.some(e => e.type === 'orbit')));
+  const bystander = H.createTracker();
+  const sameSide = bystander.push([handAt(.5, .5, 'claw'), handAt(.2, .5, 'claw')], 100, [], 4/3, ['Right', 'Right']);
+  ok('same-handedness second hand is ignored as a bystander', !sameSide[0].pair && sameSide[0].gesture === 'claw');
   ok('a wide grip with one straighter finger is not a point',
     H.readHand(handAt(.5,.5,'claw',{0:[22,27,14]}),null,4/3).gesture === 'claw');
 }
@@ -242,6 +255,50 @@ for (const fps of [24, 30, 60]) {
     stop.every(x => x <= .71001 && x >= .69));
   tracker.push([handAt(.71, .5, 'open')], time += 1000/fps, [], 4/3);
   ok('release clears pointing history at ' + fps + ' fps', Math.abs(point(.2).x-.2) < 1e-6);
+}
+
+// Curl only the pointing finger so the fist detector sees the folded
+// fingers while the thumb is still approaching the index.
+function closingHand(x, y, gap, bend = [42,50,24]) {
+  const h = handAt(x, y, 'point', {0:bend});
+  h[4] = {...h[8], x: h[8].x + gap * .122};
+  return h;
+}
+{
+  const tr = H.createTracker();
+  let t = 0;
+  const step = h => tr.push(h ? [h] : [], t += 33, [], 4/3);
+  const point = handAt(.5,.5);
+  const close = closingHand(.5,.5,.18);
+  const clicks = events => events.filter(e => e.type === 'pinch').length;
+  for (let i=0; i<6; i++) step(point);
+  const spike = handAt(.5,.5);
+  spike[8].x += .025;
+  const still = tr.push([spike],t+=33,[point.map(p => ({...p,y:p.y*.75}))],4/3)[0];
+  ok('isolated fingertip errors leave the ring at the steady joint', Math.abs(still.x-.5) < .001);
+  const slow = [.70,.64,.59,.56,.52,.49,.43,.39,.29,.26].map(g => step(closingHand(.5,.5,g)));
+  ok('a slow bent pinch never becomes a pan or drops the cursor', slow.every(es =>
+    es[0].locked && ['point','pinch'].includes(es[0].gesture) && Math.hypot(es[0].x-.5,es[0].y-.5) < .001));
+  const held = Array.from({length: 24}, () => step(close)).flat();
+  ok('holding a pinch clicks once and keeps the original position', clicks(slow.flat()) === 1 &&
+    !clicks(held) && held.every(e => e.gesture === 'pinch' && Math.abs(e.y-.5) < .001));
+  ok('a full palm releases a locked pinch', step(handAt(.5,.5,'open'))[0].gesture === 'open');
+  ok('pinching without pointing does not click', !clicks([...step(close),...step(close)]));
+  step(point);
+  step(close);
+  ok('a dropped frame cannot complete a click', !clicks([...step(null),...step(close)]));
+  ok('contact can recover after a short gap', clicks(step(close)) === 1);
+  step(point);
+  const tucked = closingHand(.5,.5,.10,[85,100,55]);
+  const fist = Array.from({length:14}, () => step(tucked)).flat();
+  ok('thumb against a closed fist pans without clicking', !clicks(fist) && fist.at(-1).gesture === 'fist' && fist.at(-1).ready);
+  for (let i=0; i<4; i++) step(point);
+  const overlapping = handAt(.5,.5,'pinch');
+  overlapping[4].z += .05;
+  ok('nearby visible tips tolerate modest depth error', clicks([...step(overlapping),...step(overlapping)]) === 1);
+  step(point);
+  overlapping[4].z += .05;
+  ok('projected overlap alone does not click', !clicks([...step(overlapping),...step(overlapping)]));
 }
 
 // The canvas must end at the bottom of the video even when the status wraps.
@@ -282,7 +339,14 @@ ok('500 ms hold selects the pump', A.state.select === 'pump' && !A.iso.part);
 poseAt('pinch', px, py);
 poseAt('point', px, py);
 ok('one-frame pinch does not inspect', !A.iso.part);
-pinchAt(px, py);
+const aimed = R($('handCursor'));
+const transition = [.63,.50,.40,.22,.21,.18].map(gap => {
+  feed([closingHand(px,py,gap)]);
+  const r = R($('handCursor'));
+  return !$('handCursor').hidden && Math.abs(r.x+r.width/2-aimed.x-aimed.width/2) < 1
+    && Math.abs(r.y+r.height/2-aimed.y-aimed.height/2) < 1;
+});
+ok('the rendered circle stays centred on the pump through pinch and hold', transition.every(Boolean));
 await settled();
 ok('pinch inspects the selected part', A.iso.part === 'pump');
 
@@ -359,8 +423,13 @@ feed([]);
 
 // Capture reach and the three steady poses, then cancel a second attempt.
 $('bHandCalibrate').click();
+ok('calibration moves preview clear of bottom-right corner', document.body.classList.contains('hand-calibrating') && R($('handPreview')).bottom < R($('handCal')).top + 500);
 for (const xy of [[.06,.08],[.94,.08],[.94,.92],[.06,.92]]) pinchAt(...xy);
 ok('four corner pinches start pose training', A.hand.calibrating?.points.length === 4);
+const calBounds1 = A.hand.calibrating?.bounds;
+ok('inset corner markers invert back to full bounds without shrinkage',
+  calBounds1 && Math.abs(calBounds1.x0 - 0.12) < 0.01 && Math.abs(calBounds1.x1 - 0.88) < 0.01
+  && Math.abs(calBounds1.y0 - 0.09) < 0.01 && Math.abs(calBounds1.y1 - 0.91) < 0.01);
 poseAt('open', .5, .5, 10);
 feed([]);
 poseAt('open', .5, .5, 15);
@@ -383,10 +452,41 @@ $('bHandCalibrate').click();
 $('bHandCalibrate').click();
 ok('cancelling preserves calibration', !A.hand.calibrating && localStorage.getItem('spm1-hand-cal') === saved);
 
-// A held V sign toggles voice control without the keyboard.
+// A held V sign toggles voice control without the keyboard, and voice commands sync hand UI.
 feed([handAt(0.5, 0.5, 'vee')], 30);
 ok('V sign opens voice control', !$('voiceBar').hidden);
-A.voiceCommand('close');
+A.voiceCommand('inspect the vacuum pump');
+await settled();
+ok('voice command in hand mode syncs edge targets and part card',
+  A.iso.part === 'pump' && !!$('handTargets').querySelector('[data-hand-target="done"]')
+  && $('handCardName').textContent.includes('pump'));
+A.voiceCommand('done');
+await settled();
+// Pinching the close button on the voice bar works directly by hand.
+const vbClose = R($('bVoiceClose'));
+const stRect = R($('stage'));
+pinchAt((vbClose.left + vbClose.width / 2 - stRect.left) / stRect.width,
+        (vbClose.top + vbClose.height / 2 - stRect.top) / stRect.height);
+ok('hand pinch can close the voice bar directly', $('voiceBar').hidden);
+
+// Pinching over empty space does not inspect a previously selected part.
+A.select('pump');
+poseAt('open');
+let emptyPoint = null;
+for (let fy = 0.05; fy < 0.2 && !emptyPoint; fy += 0.03) {
+  for (let fx = 0.78; fx < 0.92; fx += 0.03) {
+    const cx = stRect.left + fx * stRect.width, cy = stRect.top + fy * stRect.height;
+    if (!A.pickAt(cx, cy) && !document.elementFromPoint(cx, cy)?.closest('button, .hand-card, .hand-preview')) {
+      emptyPoint = [fx, fy]; break;
+    }
+  }
+}
+if (emptyPoint) {
+  pinchAt(emptyPoint[0], emptyPoint[1]);
+  ok('pinching empty space does not inspect stale selection', !A.iso.part);
+  poseAt('open');
+}
+A.select(null);
 
 // Losing the hand hides the cursor and clicks nothing.
 feed([], 2);

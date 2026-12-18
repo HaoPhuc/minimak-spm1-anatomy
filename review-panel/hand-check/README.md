@@ -17,6 +17,9 @@ Pointing checks replay noisy holds, small adjustments, sweeps and stops at 24, 3
 60 frames per second. They measure frame-to-frame cursor movement in a 1440 × 900
 reference view. These are simulated inputs, so they do not measure webcam accuracy.
 
+Pinch checks cover finger curl during closure, brief occlusion, noisy depth,
+one click per hold, actual ring position and switching to a fist without a click.
+
 The scenarios also check finger depth, wide and uneven grips, fast movement, recovery
 from brief interruptions without another hold, personal calibration, false triggers, tracking loss, wrapped status text
 and mirrored fingertip placement on 4:3, widescreen and portrait feeds. A simulated
