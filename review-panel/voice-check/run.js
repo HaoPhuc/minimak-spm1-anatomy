@@ -128,6 +128,170 @@ ok('typing in the voice bar selects the gasket', A.state.select === 'gaskets');
 $('bVoiceSpeak').focus();
 $('bVoiceSpeak').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
 ok('Esc in the voice bar closes it and keeps the selection', $('voiceBar').hidden && A.state.select === 'gaskets');
+$('voiceBar').hidden = false;
+
+// --- LLM Voice Assistant, Guidance & Advanced Commands (mocked fetch, zero network) ---
+const L = window.SPM1_LLM;
+ok('SPM1_LLM exposes top AI providers and presets',
+  !!L && ['builtin', 'gemini', 'openai', 'anthropic', 'openrouter', 'custom'].every((k) => !!L.PROVIDERS[k])
+  && Object.keys(L.GUIDANCE_PRESETS).length >= 4);
+
+const sysPrompt = L.buildSystemPrompt({
+  docs: window.SPM1_DOCS,
+  joints: window.SPM1_JOINTS,
+  scene: { selectedPart: 'tf', theme: 'lab' },
+  presetId: 'technician',
+  customGuidance: 'Always mention torque data status.',
+});
+ok('system prompt grounds specs, joints, scene snapshot, and user guidance',
+  sysPrompt.includes('40 A') && sysPrompt.includes('AS568-326') && sysPrompt.includes('Awaiting owner data')
+  && sysPrompt.includes('Always mention torque data status.') && sysPrompt.includes('"selectedPart":"tf"'));
+
+const validated = L.validatePlan(
+  '```json\n{"say":"Done.","sources":["S1","S1"],"actions":[{"action":"inspect","partId":"pump"},{"action":"bogus","partId":"nope"},{"action":"setSpread","value":99},{"action":"theme","theme":"hologram"}],"focusPartId":"notAPart"}\n```',
+  window.SPM1_DOCS, [], window.SPM1_JOINTS,
+);
+ok('plan validator parses fenced JSON, drops invalid actions, and clamps values',
+  validated.say === 'Done.' && validated.sources.length === 1
+  && validated.actions.length === 3 && validated.actions[1].value === 2.5
+  && validated.actions[2].theme === 'dark' && validated.focusPartId === null);
+
+// Open AI drawer via UI button, configure provider & custom guidance, and verify layout & key hygiene.
+$('bVoiceAI').click();
+await settled();
+ok('AI button opens the setup & guidance panel', !$('voiceAIPanel').hidden && R($('voiceBar')).width <= innerWidth && R($('voiceBar')).right <= innerWidth + 1);
+
+$('aiProvider').value = 'gemini';
+$('aiProvider').dispatchEvent(new Event('change'));
+$('aiApiKey').value = 'test-key-session-only';
+$('aiApiKey').dispatchEvent(new Event('input'));
+$('aiGuidance').value = 'Answer like a fusion lab coach in 2 sentences.';
+$('aiGuidance').dispatchEvent(new Event('input'));
+ok('API key stays in sessionStorage unless Remember key is checked',
+  sessionStorage.getItem('spm1-voice-ai-key') === 'test-key-session-only'
+  && !localStorage.getItem('spm1-voice-ai-key'));
+ok('header AI badge reflects active provider', $('bVoiceAI').dataset.connected === 'true' && $('bVoiceAI').textContent.includes('Gemini'));
+
+// Esc closes AI panel first while keeping voice bar open.
+$('aiGuidance').focus();
+$('aiGuidance').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+ok('Esc closes AI panel before closing voice bar', $('voiceAIPanel').hidden && !$('voiceBar').hidden);
+
+// Mock window.fetch across Gemini, Anthropic tool_use, and HTTP 401 fallback tests.
+const origFetch = window.fetch;
+let mockCalls = 0;
+try {
+  window.fetch = async (url, init) => {
+    mockCalls++;
+    const body = JSON.parse(init.body || '{}');
+    if (String(url).includes(':generateContent')) {
+      const userTurn = body.contents[body.contents.length - 1].parts[0].text;
+      if (userTurn.includes('magnets')) {
+        return new Response(JSON.stringify({
+          candidates: [{ content: { parts: [{ text: JSON.stringify({
+            say: 'Isolated the magnet group in Blueprint view. The eight TF coils carry 40 amps continuous.',
+            sources: ['S1', 'S4'],
+            actions: [
+              { action: 'isolateGroup', group: 'magnets' },
+              { action: 'theme', theme: 'blueprint' },
+              { action: 'select', partId: 'tf' },
+            ],
+          }) }] } }],
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      if (userTurn.includes('copper gasket')) {
+        return new Response(JSON.stringify({
+          candidates: [{ content: { parts: [{ text: JSON.stringify({
+            say: 'Highlighting the viewport copper gasket and keeping its specification sheet.',
+            sources: ['S9'],
+            actions: [{ action: 'unhideAll' }, { action: 'showSubpart', partId: 'viewport', subLabel: 'copper gasket', keepSheet: true }],
+          }) }] } }],
+        }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response(JSON.stringify({
+        candidates: [{ content: { parts: [{ text: JSON.stringify({
+          say: 'Starting a 2-step vacuum tour.',
+          sources: ['S1', 'S7'],
+          tour: [
+            { say: 'Beat 1: The rotary vane pump evacuates the chamber.', actions: [{ action: 'inspect', partId: 'pump' }], pauseMs: 4000 },
+            { say: 'Beat 2: Next we open the vessel joint reference.', actions: [{ action: 'openJointById', jointId: 'vessel-rb', in3d: false }], pauseMs: 4000 },
+          ],
+        }) }] } }],
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    if (String(url).includes('/v1/messages')) {
+      return new Response(JSON.stringify({
+        content: [{ type: 'tool_use', name: 'spm1_assistant', input: {
+          say: 'Claude switched back to Colour view.',
+          sources: ['S2'],
+          actions: [{ action: 'theme', theme: 'lab' }, { action: 'home' }],
+        } }],
+      }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return new Response(JSON.stringify({ error: { message: 'Bad key' } }), { status: 401 });
+  };
+
+  // Hybrid mode keeps simple local command synchronous without calling fetch.
+  const localFast = A.voiceCommand('Reset');
+  ok('hybrid routing runs simple Reset synchronously without LLM latency', localFast.action === 'home' && mockCalls === 0);
+
+  // Compound advanced command routes to mocked Gemini and applies multi-step actions.
+  const compound = A.voiceCommand('Isolate the magnets, switch to blueprint, and explain the TF coils');
+  ok('compound command routes asynchronously to LLM', compound.action === 'llm' && !!compound.promise);
+  await compound.promise;
+  await settled();
+  ok('mocked LLM executes isolateGroup, theme, and grounded answer',
+    A.hidden.has('pump') && !A.hidden.has('tf')
+    && document.documentElement.dataset.theme === 'blueprint'
+    && A.state.select === 'tf'
+    && $('voiceAnswer').textContent.includes('40 amps'));
+
+  // Sub-part focus action via LLM.
+  const subRun = A.voiceCommand('Show me the copper gasket on the viewport');
+  await subRun.promise;
+  await settled();
+  ok('LLM showSubpart frames the sub-part with Show me', !!A.iso.show && A.iso.part === 'viewport' && !A.hidden.has('pump'));
+
+  // Guided tour via LLM + Next step + Stop tour.
+  const tourRun = A.voiceCommand('Give me a tour of the pumping system');
+  await tourRun.promise;
+  await settled();
+  ok('LLM guided tour executes beat 1 and shows tour controls', !$('voiceTour').hidden && A.iso.part === 'pump' && $('voiceTourStatus').textContent.includes('1 of 2'));
+  $('bVoiceTourNext').click();
+  await settled();
+  ok('tour Next advances to beat 2 and opens joint reference', A.install.open && A.install.joint === 'vessel-rb' && $('voiceTourStatus').textContent.includes('2 of 2'));
+  $('bVoiceTourStop').click();
+  ok('Stop tour clears tour bar cleanly', $('voiceTour').hidden);
+
+  // Switch provider to Anthropic Claude and verify tool_use structured output handling.
+  $('aiProvider').value = 'anthropic';
+  $('aiProvider').dispatchEvent(new Event('change'));
+  const claudeRun = A.voiceCommand('Explain how to return to colour view and reset');
+  await claudeRun.promise;
+  await settled();
+  ok('Anthropic Claude tool_use response executes scene actions cleanly',
+    !A.install.open && document.documentElement.dataset.theme === 'lab' && !$('voiceAnswer').textContent.includes('Error'));
+
+  // Error fallback: switch to OpenAI (mock returns 401) and verify seamless fallback to local parser.
+  $('aiProvider').value = 'openai';
+  $('aiProvider').dispatchEvent(new Event('change'));
+  const errRun = A.voiceCommand('What does the rotary vane pump do?');
+  const errRes = await errRun.promise;
+  await settled();
+  ok('HTTP 401 falls back cleanly to local voice parser without crashing',
+    !!errRes.llmError && A.state.select === 'pump' && $('voiceAnswer').textContent.includes('rotary vane pump'));
+} finally {
+  window.fetch = origFetch;
+  $('bAIKeyClear').click();
+  $('aiProvider').value = 'builtin';
+  $('aiProvider').dispatchEvent(new Event('change'));
+  $('aiGuidance').value = '';
+  $('aiGuidance').dispatchEvent(new Event('input'));
+  if (!$('voiceAIPanel').hidden) $('bVoiceAI').click();
+  A.voiceCommand('show all parts');
+  A.voiceCommand('Reset');
+  A.voiceCommand('show the gasket');
+}
 $('voiceBar').hidden = false; // open again for the screenshot
 
 return finish();
