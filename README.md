@@ -109,6 +109,8 @@ Questions are answered only from material already on the page: each part's purpo
 
 The command parser and answer retrieval are in [`voice.js`](voice.js), kept free of DOM and three.js code so they can be checked on their own; `index.html` performs each action.
 
+**Optional AI assistant (`AI` button in the voice bar):** Users can keep **Built-in (Offline, no key)** or connect their own LLM directly from the browser via [`llm.js`](llm.js) — choosing between **Google Gemini**, **OpenAI GPT**, **Anthropic Claude**, **OpenRouter**, or a **local/custom OpenAI-compatible endpoint** (such as Ollama or LM Studio) — with live model fetching, custom **AI guidance** presets and freeform instructions, **Smart hybrid** or **Always AI (Siri conversation)** routing, **multi-step commands** (subsystem isolation, sub-part close-ups, joint inspection, multi-step visual changes), and **guided 3D tours**. API keys stay in `sessionStorage` unless the user opts into **Remember key**, and every technical claim and action returned by an LLM is grounded against the page's material and validated before running.
+
 ### Hand control
 
 On a laptop or larger display, press **X** or choose **Hand**. Choose your screen profile and start the camera. The webcam needs HTTPS or localhost. The page loads MediaPipe’s Hand Landmarker on first use and processes video on your device. The preview stays visible while the camera is running. **Exit hand mode** stops the camera.
@@ -150,7 +152,7 @@ node review-panel/shot.mjs . review-panel/hand-check/checks.json review-panel/ha
 - [`review-panel/desk-check/`](review-panel/desk-check/README.md): **How a run works** and old desk links; 28 checks.
 - [`review-panel/guide-check/`](review-panel/guide-check/README.md): the viewport example on desktop, with reduced motion and on a phone; 61 checks.
 - [`review-panel/install-check/`](review-panel/install-check/README.md): the joint data against the model, the kit's arithmetic, Install on screen, keyboard, three layouts, print and the A4 and Letter PDFs; 111 checks.
-- [`review-panel/voice-check/`](review-panel/voice-check/README.md): voice transcripts driven through the page — go to, inspect, take apart, grounded questions across parts, sub-part sheets, glossary, joins, run guide and upgrades, explode, reset, views, steps, joints and the typed fallback; 44 checks each on desktop and phone.
+- [`review-panel/voice-check/`](review-panel/voice-check/README.md): voice transcripts driven through the page — go to, inspect, take apart, grounded questions across parts, sub-part sheets, glossary, joins, run guide and upgrades, explode, reset, views, steps, joints, typed fallback, and mocked LLM assistant / guidance / multi-step / tour checks; 59 checks each on desktop and phone.
 - [Hand checks](review-panel/hand-check/README.md) exercise selection, inspection, grip and fist movement, release, zoom with two apple grips, calibration, voice, preview alignment and tracking loss with synthetic landmarks.
 
 ### Words explained where they are used
