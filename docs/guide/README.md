@@ -1,6 +1,6 @@
 # The user guide
 
-[`../user-guide.pdf`](../user-guide.pdf) is printed from [`guide.html`](guide.html), 15 A4 pages: a cover and one page per section. Its pictures are
+[`../user-guide.pdf`](../user-guide.pdf) is printed from [`guide.html`](guide.html), 17 A4 pages: a cover and one page per section. Its pictures are
 screenshots of the app, so after a change to the page they can be taken again and the guide printed again. From the
 repository's root:
 
