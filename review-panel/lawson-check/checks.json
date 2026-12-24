@@ -1,0 +1,128 @@
+[
+  {
+    "name": "lawson-desktop",
+    "w": 1440,
+    "h": 900,
+    "theme": "light",
+    "steps": [
+      {
+        "wait": 350
+      },
+      {
+        "jsFile": [
+          "../strip-check/settled.js",
+          "../strip-check/common.js",
+          "run.js"
+        ]
+      },
+      {
+        "shot": "lawson-desktop"
+      }
+    ]
+  },
+  {
+    "name": "lawson-greyscale",
+    "w": 1440,
+    "h": 900,
+    "theme": "greyscale",
+    "steps": [
+      {
+        "wait": 350
+      },
+      {
+        "jsFile": [
+          "../strip-check/settled.js",
+          "../strip-check/common.js",
+          "run.js"
+        ]
+      },
+      {
+        "shot": "lawson-greyscale"
+      }
+    ]
+  },
+  {
+    "name": "lawson-blueprint",
+    "w": 1280,
+    "h": 800,
+    "theme": "blueprint",
+    "steps": [
+      {
+        "wait": 350
+      },
+      {
+        "jsFile": [
+          "../strip-check/settled.js",
+          "../strip-check/common.js",
+          "run.js"
+        ]
+      },
+      {
+        "shot": "lawson-blueprint"
+      }
+    ]
+  },
+  {
+    "name": "lawson-hologram",
+    "w": 1024,
+    "h": 768,
+    "theme": "dark",
+    "steps": [
+      {
+        "wait": 350
+      },
+      {
+        "jsFile": [
+          "../strip-check/settled.js",
+          "../strip-check/common.js",
+          "run.js"
+        ]
+      },
+      {
+        "shot": "lawson-hologram"
+      }
+    ]
+  },
+  {
+    "name": "lawson-phone",
+    "w": 390,
+    "h": 844,
+    "theme": "light",
+    "steps": [
+      {
+        "wait": 350
+      },
+      {
+        "jsFile": [
+          "../strip-check/settled.js",
+          "../strip-check/common.js",
+          "run.js"
+        ]
+      },
+      {
+        "shot": "lawson-phone"
+      }
+    ]
+  },
+  {
+    "name": "lawson-phone-small",
+    "w": 360,
+    "h": 740,
+    "theme": "light",
+    "steps": [
+      {
+        "wait": 350
+      },
+      {
+        "jsFile": [
+          "../strip-check/settled.js",
+          "../strip-check/common.js",
+          "run.js"
+        ]
+      },
+      {
+        "shot": "lawson-phone-small"
+      }
+    ]
+  }
+]

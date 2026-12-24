@@ -137,7 +137,7 @@ The joints are in [`joints.js`](joints.js). In Install only `/` (find a part, wh
 
 ### Checks
 
-Six suites drive the page in headless Chrome. Run each from the repository root, one at a time, so renderer contention cannot affect the results:
+Seven suites drive the page in headless Chrome. Run each from the repository root, one at a time, so renderer contention cannot affect the results:
 
 ```bash
 node review-panel/shot.mjs . review-panel/strip-check/checks.json review-panel/strip-check/out
@@ -146,6 +146,7 @@ node review-panel/shot.mjs . review-panel/guide-check/checks.json review-panel/g
 node review-panel/shot.mjs . review-panel/install-check/checks.json review-panel/install-check/out
 node review-panel/shot.mjs . review-panel/voice-check/checks.json review-panel/voice-check/out
 node review-panel/shot.mjs . review-panel/hand-check/checks.json review-panel/hand-check/out
+node review-panel/shot.mjs . review-panel/lawson-check/checks.json review-panel/lawson-check/out
 ```
 
 - [`review-panel/strip-check/`](review-panel/strip-check/README.md): the top bar, tool bar, panel, search, selection, inspection, sheets, keyboard and touch, and layout in every theme; 5,366 checks.
@@ -153,6 +154,7 @@ node review-panel/shot.mjs . review-panel/hand-check/checks.json review-panel/ha
 - [`review-panel/guide-check/`](review-panel/guide-check/README.md): the viewport example on desktop, with reduced motion and on a phone; 61 checks.
 - [`review-panel/install-check/`](review-panel/install-check/README.md): the joint data against the model, the kit's arithmetic, Install on screen, keyboard, three layouts, print and the A4 and Letter PDFs; 111 checks.
 - [`review-panel/voice-check/`](review-panel/voice-check/README.md): voice transcripts driven through the page — go to, inspect, take apart, grounded questions across parts, sub-part sheets, glossary, joins, run guide and upgrades, explode, reset, views, steps, joints, typed fallback, and mocked LLM assistant / guidance / multi-step / tour checks; 59 checks each on desktop and phone.
+- [`review-panel/lawson-check/`](review-panel/lawson-check/README.md): the Lawson chart tab on desktop and phone, in every theme.
 - [Hand checks](review-panel/hand-check/README.md) exercise selection, inspection, grip and fist movement, release, zoom with two apple grips, calibration, voice, preview alignment and tracking loss with synthetic landmarks.
 
 ### Words explained where they are used
@@ -291,6 +293,7 @@ Arrows turn, Shift+arrows pan, `+`/`−` zoom, `0` resets, `A` fits everything, 
 | [`review-panel/guide-check/`](review-panel/guide-check/README.md) | The viewport example on desktop, with reduced motion and on a phone: 61 checks |
 | [`review-panel/strip-check/`](review-panel/strip-check/README.md) | Top bar, tool bar, panel, search, inspection, sheets, keyboard, touch and layout: 5,366 checks |
 | [`review-panel/install-check/`](review-panel/install-check/README.md) | Install: joint data, kit arithmetic, screen, keyboard, layouts, print and PDFs: 111 checks |
+| [`review-panel/lawson-check/`](review-panel/lawson-check/README.md) | The Lawson chart tab in every theme, on desktop and phone: 54 checks |
 | [`review-panel/desk-check/`](review-panel/desk-check/README.md) | How a run works and old desk links: 28 checks |
 | [`review-panel/voice-check/`](review-panel/voice-check/README.md) | Voice commands and grounded questions, desktop and phone: 22 checks each |
 | [`review-panel/hand-check/`](review-panel/hand-check/README.md) | Hand gestures from synthetic landmarks on desktop and phone |

@@ -1,0 +1,20 @@
+// The Lawson tab: reference points only, a sentence that says why, sources that open, and no cut tab labels.
+$('tChart').click(); await until(() => A.tab() === 'chart' && document.querySelector('#inspBody svg.lawson'));
+const body = $('inspBody'), svg = body.querySelector('svg.lawson');
+ok('the Lawson tab draws the chart', !!svg && $('tChart').getAttribute('aria-selected') === 'true');
+ok('three reference machines are plotted and the SPM1 is not', svg.querySelectorAll('.pt').length === 3 && !svg.querySelector('.own'));
+const none = body.querySelector('[data-lawson="none"]');
+ok('a sentence says why the SPM1 has no point', none?.textContent.length > 60 && /SPM1/.test(none.textContent));
+ok('every plotted value opens a source', [...body.querySelectorAll('table.specs tr')].length === 4 && [...body.querySelectorAll('table.specs tr')].every((r) => r.querySelector('.ref')));
+const box = svg.getBoundingClientRect();
+ok('every label stays inside the panel', [...svg.querySelectorAll('text')].every((t) => { const r = t.getBoundingClientRect(); return r.left >= box.left - 1 && r.right <= box.right + 1; }));
+ok('nothing scrolls sideways', document.documentElement.scrollWidth <= innerWidth && body.scrollWidth <= body.clientWidth + 1);
+A.select('tf'); await until(() => !$('tPart').hidden);
+const tabs = [...document.querySelectorAll('#inspPanel .panel-head [role=tab]')].filter((t) => t.offsetParent);
+const row = tabs[0].parentElement.getBoundingClientRect();
+ok('four tab labels fit without a cut', tabs.length === 4 && tabs.every((t) => { const r = t.getBoundingClientRect(); return t.scrollWidth <= t.clientWidth + 1 && r.left >= row.left - 1 && r.right <= row.right + 1; }));
+A.select(null); $('tChart').click(); await until(() => document.querySelector('#inspBody svg.lawson'));
+document.querySelector('#inspBody table.specs button.ref').click(); await until(() => A.tab() === 'sources');
+ok('a tag opens the paper in Sources', !!document.getElementById('src-S14'));
+$('tChart').click(); await until(() => document.querySelector('#inspBody svg.lawson'));
+return finish();
