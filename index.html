@@ -2150,6 +2150,10 @@
         <div class="ts-g"><div class="ts-c">
           <button type="button" id="bExplode" class="toggle tb" aria-pressed="false" title="Show the exploded diagram (E)"><svg viewBox="0 0 16 16"><path d="M8 1.2v3.2M6.4 2.8 8 1.2l1.6 1.6M8 14.8v-3.2M6.4 13.2 8 14.8l1.6-1.6M1.2 8h3.2M2.8 6.4 1.2 8l1.6 1.6M14.8 8h-3.2M13.2 6.4 14.8 8l-1.6 1.6"/><rect x="6" y="6" width="4" height="4" rx=".6"/></svg><span class="lbl">Explode</span><span class="ind" aria-hidden="true"></span></button>
           <button type="button" id="bCut" aria-label="Cutaway" class="toggle tb" aria-pressed="false" title="Cut away the top of the vessel to show the plasma (C)"><svg viewBox="0 0 16 16"><path d="M2.5 5.5 8 2.5l5.5 3v5L8 13.5l-5.5-3z"/><path d="M2.5 5.5 8 8.5l5.5-3M8 8.5v5"/></svg><span class="lbl">Cutaway</span><span class="ind" aria-hidden="true"></span></button>
+          <button type="button" class="tb" id="bOuterVessel" aria-pressed="true">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5Z"/><circle cx="8" cy="8" r="2.2"/><path class="slash" d="M2 2l12 12"/></svg>
+            <span class="lbl">Vacuum vessel</span>
+          </button>
           <label class="slide" id="spreadWrap" hidden title="Spacing in the exploded diagram ([ and ])"><span class="sl-head">Spread <output id="oSpread">1.0×</output></span><input type="range" id="sSpread" min="0.4" max="2.5" step="0.05" value="1" aria-label="Explode distance" disabled></label>
         </div><small>Diagram</small></div>
       </div>
@@ -4570,7 +4574,14 @@ function applyClip() {
 
 // ---------- Visibility, ghosts, highlight ----------
 let pickableSolids = null;
+const vesselIds = DOCS.PARTS.filter((p) => p.group === 'vessel').map((p) => p.id);
+function syncVessel() {
+  const n = vesselIds.filter((id) => !hidden.has(id)).length;
+  $('bOuterVessel').setAttribute('aria-pressed', n === 0 ? 'false' : n === vesselIds.length ? 'true' : 'mixed');
+  $('bOuterVessel').title = `${n ? 'Hide' : 'Show'} the vacuum vessel with its flanges, ports and viewports (H, with no part selected)`;
+}
 function refreshPieces() {
+  syncVessel();
   pickableSolids = null;
   const mates = mateSet();
   for (const pc of pieces) {
@@ -6731,6 +6742,9 @@ function setHidden(ids, hide) {
   const names = ids.map((id) => partById.get(id)?.name).filter(Boolean);
   announce(`${names.length > 2 ? `${names.length} parts` : names.join(' and ')} ${hide ? 'hidden' : 'shown'}.`);
 }
+// The whole vessel, beside Cutaway, as on every machine in the hub. The camera stays where it is.
+function toggleVessel() { setHidden(vesselIds, !vesselIds.every((id) => hidden.has(id))); }
+$('bOuterVessel').addEventListener('click', toggleVessel);
 function treeItem(li) {
   li.setAttribute('role', 'treeitem');
   li.tabIndex = -1;
@@ -7931,7 +7945,7 @@ function renderHelp(box) {
       ['F', 'fold or unfold the panel and the top bar'],
       ['X', 'hand control on or off (camera)'],
       ['V', 'voice control: “inspect the TF coils”, “take apart the viewports”, “what does the pump do?” (typing in the voice bar does the same)'],
-      ['H', 'hide the selected part'],
+      ['H', 'hide the selected part, or the vacuum vessel when none is selected'],
       ['Esc', 'step back: the preview, Show me, the joint opened, the step shown, one piece, the part (as Done), then the selection. Kept sheets stay.'],
     ]],
   ];
@@ -8948,6 +8962,7 @@ window.addEventListener('keydown', (e) => {
   }
   else if (k === 'g' && iso.part) setContext(!iso.context);
   else if (k === 'h' && state.select) setHidden([state.select], !hidden.has(state.select));
+  else if (k === 'h' && !iso.part && !e.repeat) toggleVessel();
   else if (k === 's' && iso.part) setScreens(!HUD.on);
   else if (k === 'l' && iso.part) tidySheets();
   else if (k === 'backspace' && iso.history.length) goBack();

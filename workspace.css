@@ -891,3 +891,16 @@ body.hand-mode #gSelected { display: none; }
 /* Four tabs share the row: icons go first, so no label is cut. */
 #inspPanel .tabs:has(#tPart:not([hidden])) button { white-space: nowrap; }
 @media (max-width: 1500px) { #inspPanel .tabs svg { display: none; } #inspPanel .tabs[role=tablist] { gap: 12px; } }
+
+/* The vessel button beside Cutaway, 12 px as the smallest text, and a row of its own for Spread on a phone. */
+#bOuterVessel[aria-pressed=true] .slash { display: none; }
+#bOuterVessel .slash { stroke-width: 2; }
+#bOuterVessel[aria-pressed=mixed] .slash { stroke-dasharray: 3 2; }
+#toolbar #rowExplore #bOuterVessel .lbl { white-space: nowrap; }
+#toolbar .slide, #toolbar .slide output, :root #tree .tg .tg-head .caret, #inspPanel #toDiagram, :root #inspPanel :is(.plan-caption, .plan-caption *, .kf-title .ref, .chip, .published) { font-size: 12px; }
+@media (max-width: 660px) {
+  #toolbar #rowExplore #spreadWrap:not([hidden]) { flex: 1 0 100%; height: auto; min-height: 62px; margin: 4px 0 0; padding: 4px 6px 0; border-left: 0; }
+  #toolbar #rowExplore #spreadWrap input { width: 100%; }
+  #toolbar #rowExplore #bOuterVessel { padding-inline: 5px; gap: 4px; }
+  #toolbar #rowExplore #bCut .lbl { display: none; }
+}
