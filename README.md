@@ -328,3 +328,34 @@ Every part has a basis, shown as the dot in the tree:
 The flange sizes (DN160CF joints, DN100CF lateral ports, DN40CF top and bottom ports, ≈DN63CF gauge port, and the front port's zero-length reducer to a DN63CF viewport, as a photo shows it) are drawn to the MBE-Komponenten CF table (S9) and match the bolt counts in the photos. Every sealing face has its knife edge and gasket recess at the S9 diameters, and every one of the 18 CF joints has its copper gasket. Bolts are drawn at their stock length (the grip, a nut and two threads, rounded up), with nuts on every through-bolted joint; only the DN40 holes on the gauge stack's reducer and the DN63 holes on the front port's reducer are tapped. The KF joints (the gauge on its KF16 adaptor, the bellows hose at the pump port and the pump) are drawn as two flanges, a centring ring with its O-ring, and a clamp; their sizes are the usual ISO-KF ones, marked "assumed", as no SPM1 KF part is published. The vessel is drawn as a 154 × 2 mm DN160CF tube, so its 150 mm bore gives the published 75 mm minor radius. Derived numbers in the inspector (vessel volume, field on axis, cable per coil) are marked "derived", and numbers picked for the drawing are marked "assumed".
 
 To correct the model at the kickoff, change `D` at the top of `device.js` and the `basis` and spec rows in `parts.js`.
+
+<!-- fusion-anatomy-machines:start -->
+## All Fusion Anatomy machines
+
+This repository is one machine in the [Fusion Anatomy Hub](https://github.com/HaoPhuc/fusion-anatomy-hub). Shared viewer code lives in [fusion-anatomy-frame](https://github.com/HaoPhuc/fusion-anatomy-frame), and the build skill is [fusion-machine-anatomy](https://github.com/HaoPhuc/fusion-machine-anatomy).
+
+- [C-2W](https://github.com/HaoPhuc/c-2w-anatomy)
+- [DIII-D](https://github.com/HaoPhuc/diii-d-anatomy)
+- [EU-DEMO](https://github.com/HaoPhuc/eu-demo-anatomy)
+- [FuZE](https://github.com/HaoPhuc/fuze-anatomy)
+- [GDT](https://github.com/HaoPhuc/gdt-anatomy)
+- [ITER](https://github.com/HaoPhuc/iter-anatomy)
+- [JET](https://github.com/HaoPhuc/jet-anatomy)
+- [JT-60SA](https://github.com/HaoPhuc/jt-60sa-anatomy)
+- [LHD](https://github.com/HaoPhuc/lhd-anatomy)
+- [Magnum-PSI](https://github.com/HaoPhuc/magnum-psi-anatomy)
+- [MAST Upgrade](https://github.com/HaoPhuc/mast-u-anatomy)
+- **[MinimaK SPM1](https://github.com/HaoPhuc/minimak-spm1-anatomy) (this repository)**
+- [NIF](https://github.com/HaoPhuc/nif-anatomy)
+- [OMEGA](https://github.com/HaoPhuc/omega-anatomy)
+- [Polaris](https://github.com/HaoPhuc/polaris-anatomy)
+- [RFX-mod](https://github.com/HaoPhuc/rfx-mod-anatomy)
+- [SPARC](https://github.com/HaoPhuc/sparc-anatomy)
+- [SSPX](https://github.com/HaoPhuc/sspx-anatomy)
+- [STEP](https://github.com/HaoPhuc/step-anatomy)
+- [Wendelstein 7-X](https://github.com/HaoPhuc/wendelstein-7x-anatomy)
+- [WEST](https://github.com/HaoPhuc/west-tokamak-anatomy)
+- [Z Machine](https://github.com/HaoPhuc/z-machine-anatomy)
+- [ZETA](https://github.com/HaoPhuc/zeta-anatomy)
+
+<!-- fusion-anatomy-machines:end -->
